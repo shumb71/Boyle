@@ -1,13 +1,13 @@
 {
-  "actualizado": "2026-11-28T03:08:08.986054+00:00",
+  "actualizado": "2026-11-28T15:12:34.708374+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
     "ultimo_dato": {
-      "pasos": "2026-11-27",
-      "fc_reposo": "2026-11-27",
-      "hrv": "2026-11-27",
-      "sueno_total_min": "2026-11-27",
+      "pasos": "2026-11-28",
+      "fc_reposo": "2026-11-28",
+      "hrv": "2026-11-28",
+      "sueno_total_min": "2026-11-28",
       "calorias_dia": "2026-11-28",
       "peso_kg": "2026-11-19"
     }
@@ -3506,11 +3506,7 @@
       "zona_ligera_min": 1366,
       "zona_moderada_min": 33,
       "zona_vigorosa_min": 41,
-      "zona_pico_min": 0,
-      "sueno_total_min": 486,
-      "sueno_profundo_min": 86,
-      "sueno_ligero_min": 322,
-      "sueno_rem_min": 78
+      "zona_pico_min": 0
     },
     "2026-11-21": {
       "pasos": 14430,
@@ -3670,7 +3666,7 @@
     "2026-11-24": {
       "pasos": 23638,
       "distancia_km": 17.59,
-      "minutos_activos": 613,
+      "minutos_activos": 235,
       "calorias_dia": 3456.83,
       "fc_reposo": 52.0,
       "hrv": 38.4,
@@ -3962,8 +3958,64 @@
       "sueno_rem_min": 101
     },
     "2026-11-28": {
-      "calorias_dia": 299.8,
-      "actividadesFitbit": []
+      "calorias_dia": 2038.87,
+      "actividadesFitbit": [
+        {
+          "id": "4029805349115082064",
+          "tipo": "WALKING",
+          "nombre": "Caminar",
+          "inicio": "2026-11-28T12:23:12Z",
+          "fin": "2026-11-28T12:44:12Z",
+          "duracion_min": 21,
+          "calorias": 126,
+          "fc_media": 70,
+          "fc_max": null
+        },
+        {
+          "id": "6789737573905722792",
+          "tipo": "WALKING",
+          "nombre": "Caminar",
+          "inicio": "2026-11-28T11:03:40.800Z",
+          "fin": "2026-11-28T11:20:10.800Z",
+          "duracion_min": 16,
+          "calorias": 115,
+          "fc_media": 76,
+          "fc_max": null
+        },
+        {
+          "id": "7218140913118665480",
+          "tipo": "WALKING",
+          "nombre": "Caminar",
+          "inicio": "2026-11-28T09:50:31.200Z",
+          "fin": "2026-11-28T10:18:51.200Z",
+          "duracion_min": 28,
+          "calorias": 166,
+          "fc_media": 69,
+          "fc_max": null
+        },
+        {
+          "id": "2980197368980165432",
+          "tipo": "WALKING",
+          "nombre": "Caminar",
+          "inicio": "2026-11-28T09:00:51.600Z",
+          "fin": "2026-11-28T09:40:51.600Z",
+          "duracion_min": 40,
+          "calorias": 231,
+          "fc_media": 69,
+          "fc_max": null
+        }
+      ],
+      "pasos": 10958,
+      "distancia_km": 8.13,
+      "minutos_activos": 372,
+      "fc_reposo": 50.0,
+      "hrv": 38.85,
+      "spo2": 92.5,
+      "fr_respiratoria": 15.2,
+      "sueno_total_min": 442,
+      "sueno_profundo_min": 46,
+      "sueno_ligero_min": 306,
+      "sueno_rem_min": 90
     }
   }
 }

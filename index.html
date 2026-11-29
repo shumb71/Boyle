@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_044', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_047', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -3061,10 +3061,46 @@ function getNotaProg(ej,fase,dia){
   var e=(ej||'').replace(/&#39;/g,"'");
   return (NOTAS_PROG[fase]&&NOTAS_PROG[fase][dia]&&NOTAS_PROG[fase][dia][e])||'';
 }
+// [vEXT_047] Figura del libro (New Functional Training for Sports, 3.ª ed.) de cada ejercicio de Boyle 2026 que la tiene.
+// El capítulo sale del número de la figura (6.8 = cap. 6). Solo ejercicios con figura comprobada en el libro.
+var FIG_LIBRO={
+  'Aro Pilates \u2014 aductores':'7.37',
+  'Band pull-aparts':'8.18',
+  'Body Saw':'6.8',
+  'DB Row':'8.5',
+  'Flexi\u00f3n de cadera sentado (iso)':'7.34',
+  'Front Plank':'6.5',
+  'Goblet Squat':'7.10',
+  'Goblet Lateral Squat':'7.27',
+  'Half-kneeling Chop':'6.13',
+  'Half-kneeling Lift':'6.14',
+  'Half-kneeling Overhead Press':'8.15',
+  'One-leg Squat':'7.22 y 7.23',
+  'Single-leg Squat':'7.22 y 7.23',
+  'Push-up progression':'8.13',
+  'Rear-foot-elevated Split Squat':'7.21',
+  'Ring Row':'8.8',
+  'Rotaci\u00f3n ext/int de hombro (banda)':'8.20',
+  'Single-leg RDL (Straight-leg DL)':'7.28',
+  'Skater squat':'7.24',
+  'Split Squat (2 mancuernas)':'7.19',
+  'Trap Bar Deadlift':'7.17',
+  'X-pull-down':'8.4'
+};
+function figLibroHtml(ej){
+  if(!esProg2026()) return '';
+  var e=(ej||'').replace(/&#39;/g,"'");
+  var f=FIG_LIBRO[e];
+  if(!f) return '';
+  var cap=f.split('.')[0];
+  var plural=f.indexOf(' y ')>-1;
+  return '<div style="font-size:11px;color:var(--blue-text);background:var(--blue-bg);border-radius:6px;padding:3px 8px;margin-bottom:5px;line-height:1.4">&#128214; '+(plural?'Figs. ':'Fig. ')+f+' \u00b7 cap. '+cap+'</div>';
+}
 function notaProgHtml(ej,fase,dia){
   var n=getNotaProg(ej,fase,dia);
-  if(!n) return '';
-  return '<div style="font-size:11px;color:var(--blue-text);background:var(--blue-bg);border-radius:6px;padding:3px 8px;margin-bottom:5px;line-height:1.4">&#128214; '+n+'</div>';
+  var fig=figLibroHtml(ej);
+  if(!n) return fig;
+  return '<div style="font-size:11px;color:var(--blue-text);background:var(--blue-bg);border-radius:6px;padding:3px 8px;margin-bottom:5px;line-height:1.4">&#128214; '+n+'</div>'+fig;
 }
 
 const PROGRAMA_BOYLE_2026=(function(){
@@ -10700,7 +10736,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_046';
+const APP_VERSION='vEXT_047';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

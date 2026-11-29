@@ -10700,7 +10700,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_045';
+const APP_VERSION='vEXT_046';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -12387,6 +12387,7 @@ renders.cal=function(){
   const hoyKey=calFechaKey(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
   const grid=document.getElementById('cal-grid');
   let html='';
+  var _progsMes={}, _hayVarMes=false; // [vEXT_046] para la leyenda del mes
   // Celdas vacías iniciales
   for(let i=0;i<offset;i++) html+=`<div></div>`;
   for(let d=1;d<=diasMes;d++){
@@ -12416,9 +12417,11 @@ renders.cal=function(){
       var sem2=histSes.semana&&histSes.semana!=='-'?'S'+histSes.semana:'';
       var dB2=histSes.diaBoyleReal&&histSes.diaBoyleReal!=='Descanso'?histSes.diaBoyleReal:'';
       var badge=fase2&&sem2&&dB2?(fase2+sem2+dB2):dB2||'✓';
-      var badgeColor=histSes.confirmado?'var(--green)':histSes.variacion?'var(--orange)':'var(--blue)';
-      var badgeBg=histSes.confirmado?'var(--green-bg)':histSes.variacion?'var(--orange-bg)':'var(--blue-bg)';
-      dots+=`<div style="font-size:8px;font-weight:700;color:${badgeColor};background:${badgeBg};border-radius:4px;padding:1px 3px;margin:0 1px;line-height:1.3">${badge}</div>`;
+      // [vEXT_046] El color de la etiqueta es el del programa; la variación se marca con un borde naranja
+      var _pk=histSes.prog||'2016', _pi=progChipInfo(_pk);
+      _progsMes[_pk]=1; if(histSes.variacion) _hayVarMes=true;
+      var _vBorde=histSes.variacion?'box-shadow:0 0 0 1.5px var(--orange);':'';
+      dots+=`<div title="${PROGKEY_NOMBRES[_pk]||'Otro'}" style="font-size:8px;font-weight:700;color:var(${_pi.c});background:var(${_pi.c}-bg);${_vBorde}border-radius:4px;padding:1px 3px;margin:0 1px;line-height:1.3">${badge}</div>`;
     }
     // [vEXT_036] Tonelaje de la sesión (peso × reps) → badge neutro
     var _tonS=tonSesion(histSes);
@@ -12455,6 +12458,19 @@ renders.cal=function(){
     </div>`;
   }
   grid.innerHTML=html;
+  // [vEXT_046] Leyenda bajo el mes: solo los programas que hay en el mes que se está viendo
+  try{
+    var _lg=document.getElementById('cal-leyenda');
+    if(!_lg){ _lg=document.createElement('div'); _lg.id='cal-leyenda'; _lg.style.cssText='display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:10px;color:var(--text2);align-items:center'; grid.parentNode.insertBefore(_lg,grid.nextSibling); }
+    var _lh='';
+    ['2016','2026-4','2026-3'].concat(Object.keys(_progsMes).filter(function(k){return !PROGKEY_CHIP[k];})).forEach(function(k){
+      if(!_progsMes[k]) return;
+      var i=progChipInfo(k);
+      _lh+='<span><span style="display:inline-block;font-size:9px;font-weight:700;color:var('+i.c+');background:var('+i.c+'-bg);border-radius:4px;padding:1px 4px;margin-right:4px">F1S1D1</span>'+(PROGKEY_NOMBRES[k]||'Otro')+'</span>';
+    });
+    if(_hayVarMes) _lh+='<span><span style="display:inline-block;font-size:9px;font-weight:700;color:var(--text2);background:var(--bg3);box-shadow:0 0 0 1.5px var(--orange);border-radius:4px;padding:1px 4px;margin-right:4px">F1S1D1</span>con variación</span>';
+    _lg.innerHTML=_lh;
+  }catch(e){ console.warn('leyenda cal',e); }
   // Vacio/detalle
   if(!tieneHist){
     document.getElementById('cal-vacio').style.display='block';

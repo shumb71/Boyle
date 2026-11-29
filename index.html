@@ -428,6 +428,8 @@ document.addEventListener("DOMContentLoaded", initFirebase);
   --orange:#BA7517;--orange-bg:#FAEEDA;--orange-text:#854F0B;
   --red:#A32D2D;--red-bg:#FCEBEB;--red-text:#791F1F;
   --r:12px;--rs:8px;
+  /* [vEXT_045] colores por programa (distintos de los de fase y RPE) */
+  --p16:#4A5F78;--p16-bg:#E3E9F0;--p264:#6B3FA0;--p264-bg:#EEE5F8;--p263:#0F766E;--p263-bg:#DDF3F0;--pot:#6b6b6b;--pot-bg:#e8e8ea;
 }
 @media(prefers-color-scheme:dark){:root{
   --bg:#121214;--bg2:#1e1e21;--bg3:#2a2a2e;
@@ -437,6 +439,7 @@ document.addEventListener("DOMContentLoaded", initFirebase);
   --green:#639922;--green-bg:#162306;--green-text:#97C459;
   --orange:#EF9F27;--orange-bg:#281a00;--orange-text:#FAC775;
   --red:#E24B4A;--red-bg:#280d0d;--red-text:#F09595;
+  --p16:#A9BBD1;--p16-bg:#1d2733;--p264:#C4A5EE;--p264-bg:#2a1b40;--p263:#6FD8CC;--p263-bg:#0e2b28;--pot:#9a9aaa;--pot-bg:#2a2a2e;
 }}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
 .app{display:flex;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;background:var(--bg);position:relative}
@@ -582,6 +585,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .ej-hist-row{padding:.6rem 0;border-bottom:.5px solid var(--border)}
 .ej-hist-row:last-child{border-bottom:none}
 .ej-hist-dia{font-size:11px;color:var(--text2);margin-bottom:3px}
+.prog-chip{display:inline-block;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap;vertical-align:middle}
 .ej-hist-sets{display:flex;gap:6px;flex-wrap:wrap}
 .ej-hist-pill{background:var(--bg3);border-radius:20px;padding:3px 10px;font-size:11px;font-family:monospace;color:var(--text2)}
 .ej-hist-pill.best{background:var(--blue-bg);color:var(--blue-text)}
@@ -3589,6 +3593,17 @@ function aplicarProgramaActivo(){
 // [vEXT_041] Clave del programa: '2016' | '2026-3' | '2026-4' (Boyle 2026 según 3 o 4 días)
 function progKeyActual(){ return (ST&&ST.programaActivo==='2026')?('2026-'+(ST.diasProg2026==='3'?'3':'4')):'2016'; }
 var PROGKEY_NOMBRES={'2016':'Boyle 2016','2026-4':'Boyle 2026 · 4 días','2026-3':'Boyle 2026 · 3 días'};
+// [vEXT_045] Etiqueta de programa con color en el histórico. Lo anterior a vEXT_041 (sin .prog) cuenta como 2016.
+var PROGKEY_CHIP={'2016':{t:'2016',c:'--p16'},'2026-4':{t:'2026·4d',c:'--p264'},'2026-3':{t:'2026·3d',c:'--p263'}};
+function progKeyDeFecha(fecha){
+  var h=ST.historialFechas&&fecha?ST.historialFechas[fecha]:null;
+  return (h&&h.prog)||'2016';
+}
+function progChipInfo(key){ return PROGKEY_CHIP[key]||{t:'Otro',c:'--pot'}; }
+function progChipHtml(key){
+  var i=progChipInfo(key);
+  return '<span class="prog-chip" title="'+(PROGKEY_NOMBRES[key]||'Otro')+'" style="color:var('+i.c+');background:var('+i.c+'-bg)">'+i.t+'</span>';
+}
 function conProgramaTemporal(id,fn){
   var key=(id==='2026')?'2026-'+(ST.diasProg2026==='3'?'3':'4'):id;
   if(key===progKeyActual()) return fn();
@@ -4475,7 +4490,8 @@ function getHistorialEj(ej){
     const maxPeso=sets.length?Math.max(...sets.map(s=>s.p)):0;
     // [vEXT_027] decisión ↑ = ↓ de esa sesión (misma clave que ST.sets)
     const dec=(ST.decEj&&ST.decEj[k])||null;
-    return{dia,sem,fecha,etiqueta,corta,sets,maxPeso,dec};
+    const prog=progKeyDeFecha(fecha);
+    return{dia,sem,fecha,etiqueta,corta,sets,maxPeso,dec,prog};
   }).filter(x=>x.sets.length);
 }
 
@@ -4500,7 +4516,7 @@ function getHistorialEjInline(ejNombre,limit){
       // [vEXT_032] solo el historial de la variante seleccionada ahora
       var _usada=(sv[0]&&sv[0].v)||ejClean;
       if(!varUsadaEsLaActual(_usada,ejNombre)) return;
-      if(sv.length) result.push({fecha:fecha,sets:sv,dec:e.dec||null});
+      if(sv.length) result.push({fecha:fecha,sets:sv,dec:e.dec||null,prog:ses.prog||'2016'});
     });
   });
   // Fallback: ST.sets si historialFechas no tiene datos para este ejercicio
@@ -4521,7 +4537,7 @@ function getHistorialEjInline(ejNombre,limit){
         return String(ST.fechaSesiones[f])===diaStr;
       }).sort().pop():null;
       if(!fecha) return; // sin fecha real, no mostrar
-      result.push({fecha:fecha,sets:sv,dec:(ST.decEj&&ST.decEj[k])||null});
+      result.push({fecha:fecha,sets:sv,dec:(ST.decEj&&ST.decEj[k])||null,prog:progKeyDeFecha(fecha)});
     });
   }
   return result;
@@ -4542,7 +4558,7 @@ function abrirHistEj(ej){
       grafEl.innerHTML='<div style="font-size:11px;color:var(--text2);margin-bottom:4px">Peso maximo por sesion (kg) · ultimas '+Math.min(10,hist.length)+'</div><div class="graf-wrap">'+
         hist.slice(0,10).reverse().map(h=>{
           const px=Math.max(3,Math.round((h.maxPeso/maxPeso)*56));
-          return`<div class="graf-bar-wrap"><div class="graf-val">${h.maxPeso}</div><div class="graf-bar" style="height:${px}px"></div><div class="graf-lbl">${h.corta}</div></div>`;
+          return`<div class="graf-bar-wrap"><div class="graf-val">${h.maxPeso}</div><div class="graf-bar" style="height:${px}px;background:var(${progChipInfo(h.prog).c})"></div><div class="graf-lbl">${h.corta}</div></div>`;
         }).join('')+'</div>';
     }else{
       grafEl.innerHTML='<div style="font-size:11px;color:var(--text3)">Sin peso registrado en este ejercicio</div>';
@@ -4550,7 +4566,7 @@ function abrirHistEj(ej){
     // Lista
     listEl.innerHTML=hist.map(h=>`
       <div class="ej-hist-row">
-        <div class="ej-hist-dia" style="display:flex;align-items:center;justify-content:space-between"><span>${h.etiqueta}</span><span style="color:var(--text);margin-right:2px">${decIconoHtml(h.dec,15)}</span></div>
+        <div class="ej-hist-dia" style="display:flex;align-items:center;justify-content:space-between"><span>${progChipHtml(h.prog)} ${h.etiqueta}</span><span style="color:var(--text);margin-right:2px">${decIconoHtml(h.dec,15)}</span></div>
         <div class="ej-hist-sets">
           ${h.sets.map((s,i)=>{
             const vol=s.p*s.r;
@@ -4829,6 +4845,7 @@ const renders={
                 return '<div style="font-size:11px;display:flex;gap:8px;align-items:baseline;padding:1px 0;'+(idx>0?'color:var(--text2)':'color:var(--text)')+'">'
                   +'<span style="font-weight:700;color:var(--blue-text);min-width:44px;flex-shrink:0">'+fStr+'</span>'
                   +'<span style="width:14px;flex-shrink:0;text-align:center">'+decIconoHtml(h.dec,12)+'</span>'
+                  +'<span style="flex-shrink:0">'+progChipHtml(h.prog||'2016')+'</span>'
                   +'<span style="flex:1;line-height:1.6">'+sStr+'</span>'
                   +'</div>'+comHtml;
               }).join('')
@@ -10683,7 +10700,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_044';
+const APP_VERSION='vEXT_045';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -11731,7 +11748,7 @@ function buscarEnCalendario(){
     var fechaSafe=r.fecha.replace(/'/g,"\\'");
     html+='<div onclick="irAFechaDesdeBusqueda(\''+fechaSafe+'\')" style="padding:.6rem 0;border-bottom:.5px solid var(--border);cursor:pointer">';
     html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">';
-    html+='<span style="font-size:13px;font-weight:700;color:var(--text)">'+r.fecha+'</span>';
+    html+='<span style="font-size:13px;font-weight:700;color:var(--text)">'+r.fecha+' '+progChipHtml(h.prog||'2016')+'</span>';
     html+='<span style="font-size:11px;background:var(--blue-bg);color:var(--blue-text);border-radius:20px;padding:2px 8px;white-space:nowrap">'+(h.fase||'—')+' Sem '+(h.semana!==undefined?h.semana:'—')+' · '+nomBoyle+'</span>';
     html+='</div>';
     if(r.tipo==='ejercicio' && r.ejs){
@@ -12057,7 +12074,7 @@ function calSelDia(fecha){
       var dBsem=typeof dBraw==='object'&&dBraw.sem?dBraw.sem:(ST.sem||1);
       var nomBoyle=dBkey?(BOYLE_DIAS[dBkey]?BOYLE_DIAS[dBkey].n:dBkey):'';
       var semBoyle=dBsem?'S'+dBsem:'';
-      var badgesBoyle=(nomBoyle?'<span style="color:var(--blue-text);background:var(--blue-bg);border-radius:10px;padding:1px 8px;font-size:10px;font-weight:700">'+nomBoyle+'</span>':'')+
+      var badgesBoyle=progChipHtml(progKeyDeFecha(fecha))+' '+(nomBoyle?'<span style="color:var(--blue-text);background:var(--blue-bg);border-radius:10px;padding:1px 8px;font-size:10px;font-weight:700">'+nomBoyle+'</span>':'')+
         (semBoyle?' <span style="color:var(--orange-text);background:var(--orange-bg);border-radius:10px;padding:1px 8px;font-size:10px;font-weight:700">'+semBoyle+'</span>':'');
       if(todoHTML) htmlE=`<div>
         <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.08em;margin-bottom:4px">🏋️ ENTRENO DÍA ${diaNum}${badgesBoyle?' · '+badgesBoyle:''}</div>

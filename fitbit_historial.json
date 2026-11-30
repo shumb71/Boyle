@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-11-30T06:50:53.557326+00:00",
+  "actualizado": "2026-11-30T22:04:34.722456+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
@@ -9,7 +9,7 @@
       "hrv": "2026-11-30",
       "sueno_total_min": "2026-11-30",
       "calorias_dia": "2026-11-30",
-      "peso_kg": "2026-11-19"
+      "peso_kg": "2026-11-30"
     }
   },
   "dias": {
@@ -3650,10 +3650,10 @@
       "zona_moderada_min": 33,
       "zona_vigorosa_min": 10,
       "zona_pico_min": 0,
-      "sueno_total_min": 448,
-      "sueno_profundo_min": 87,
-      "sueno_ligero_min": 285,
-      "sueno_rem_min": 76
+      "sueno_total_min": 51,
+      "sueno_profundo_min": 22,
+      "sueno_ligero_min": 29,
+      "sueno_rem_min": 0
     },
     "2026-11-24": {
       "pasos": 23638,
@@ -3868,7 +3868,7 @@
       ],
       "pasos": 25093,
       "distancia_km": 18.7,
-      "minutos_activos": 675,
+      "minutos_activos": 241,
       "fc_reposo": 50.0,
       "hrv": 38.9,
       "spo2": 95,
@@ -4037,18 +4037,32 @@
       "sueno_rem_min": 133
     },
     "2026-11-30": {
-      "minutos_activos": 6,
-      "pasos": 65,
-      "distancia_km": 0.05,
-      "calorias_dia": 580.57,
+      "minutos_activos": 429,
+      "pasos": 12341,
+      "distancia_km": 9.23,
+      "calorias_dia": 2981.85,
       "fc_reposo": 52.0,
-      "hrv": 32.3,
-      "fr_respiratoria": 14,
-      "sueno_total_min": 212,
-      "sueno_profundo_min": 38,
-      "sueno_ligero_min": 130,
-      "sueno_rem_min": 44,
-      "actividadesFitbit": []
+      "hrv": 32.4,
+      "fr_respiratoria": 13.8,
+      "actividadesFitbit": [
+        {
+          "id": "5887117730177591936",
+          "tipo": "WALKING",
+          "nombre": "Caminar",
+          "inicio": "2026-11-30T11:01:13.800Z",
+          "fin": "2026-11-30T12:15:18.800Z",
+          "duracion_min": 74,
+          "calorias": 668,
+          "fc_media": 108,
+          "fc_max": null
+        }
+      ],
+      "spo2": 93.7,
+      "sueno_total_min": 549,
+      "sueno_profundo_min": 88,
+      "sueno_ligero_min": 352,
+      "sueno_rem_min": 109,
+      "peso_kg": 87.0
     }
   }
 }

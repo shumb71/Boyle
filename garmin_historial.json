@@ -4445,7 +4445,7 @@
     "2026-11-29": {
       "fecha": "2026-11-29",
       "pasos": 1879,
-      "calorias_dia": 2352.0,
+      "calorias_dia": 2597.0,
       "calorias_activas": 498.0,
       "distancia_km": 1.56,
       "minutos_activos": 48,
@@ -4472,13 +4472,23 @@
     },
     "2026-11-30": {
       "fecha": "2026-11-30",
-      "pasos": null,
-      "calorias_dia": null,
-      "calorias_activas": null,
-      "distancia_km": 0.0,
-      "minutos_activos": null,
-      "fc_reposo": null,
-      "estres_medio": null
+      "pasos": 9207,
+      "calorias_dia": 1528.0,
+      "calorias_activas": 341.0,
+      "distancia_km": 6.25,
+      "minutos_activos": 18,
+      "fc_reposo": 63,
+      "estres_medio": 34,
+      "actividades": [
+        {
+          "nombre": "Ojén Senderismo",
+          "tipo": "hiking",
+          "duracion_min": 74,
+          "calorias": 422.0,
+          "fc_media": 104.0,
+          "fc_max": 163.0
+        }
+      ]
     }
   },
   "actualizado": "2026-11-30"

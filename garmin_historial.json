@@ -4445,7 +4445,7 @@
     "2026-11-29": {
       "fecha": "2026-11-29",
       "pasos": 1879,
-      "calorias_dia": 2305.0,
+      "calorias_dia": 2352.0,
       "calorias_activas": 498.0,
       "distancia_km": 1.56,
       "minutos_activos": 48,
@@ -4469,7 +4469,17 @@
         "fc_media": 119.0,
         "fc_max": 170.0
       }
+    },
+    "2026-11-30": {
+      "fecha": "2026-11-30",
+      "pasos": null,
+      "calorias_dia": null,
+      "calorias_activas": null,
+      "distancia_km": 0.0,
+      "minutos_activos": null,
+      "fc_reposo": null,
+      "estres_medio": null
     }
   },
-  "actualizado": "2026-11-29"
+  "actualizado": "2026-11-30"
 }

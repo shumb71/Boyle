@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_049', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_050', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -9318,8 +9318,10 @@ var PROTO_CFG={
 
 function protoEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+// [vEXT_049] En 2026·3 días la elección se guarda con clave propia: lo viejo (p. ej. RAMP sincronizado) no se aplica.
+function protoClaveDia(d){ return (esProg2026()&&modo3d())?('t3_'+d):d; }
 function protoElegido(tipo,numDia){
-  var pd=ST.protocoloDia&&ST.protocoloDia[numDia||ST.dia];
+  var pd=ST.protocoloDia&&ST.protocoloDia[protoClaveDia(numDia||ST.dia)];
   return (pd&&pd[tipo])||'auto';
 }
 function protoOpciones(tipo){
@@ -9416,6 +9418,18 @@ function protoPodar(){
 var protoFaseOpen={}, protoExplOpen={};
 function protoToggleFase(tipo,fi,cur){ var s=protoStore(tipo); protoFaseOpen[tipo+s.sk+'_f'+fi]=!cur; renderProtoSeccion(tipo); }
 function protoExpl(tipo,key){ var s=protoStore(tipo); var k=tipo+s.sk+key; protoExplOpen[k]=!protoExplOpen[k]; renderProtoSeccion(tipo); }
+function protoBorrarAnteriores(tipo){
+  var c=PROTO_CFG[tipo], s=protoStore(tipo);
+  if(!confirm('¿Borrar los '+(tipo==='cal'?'calentamientos':'enfriamientos')+' anteriores?\n\nSe borran las marcas, los ejercicios quitados y los añadidos de días pasados, y se vuelve al protocolo de Boyle. El de hoy no se toca.')) return;
+  ['chk','rem','cus'].forEach(function(x){
+    var o=ST[c[x]]||{};
+    Object.keys(o).forEach(function(k){ if(k!==s.sk) delete o[k]; });
+  });
+  if(!ST.protocoloDia) ST.protocoloDia={};
+  for(var d=1;d<=7;d++){ ['t3_'+d,d].forEach(function(kk){ var cur=Object.assign({},ST.protocoloDia[kk]||{}); cur[tipo]='auto'; ST.protocoloDia[kk]=cur; }); }
+  save(); renderProtoSeccion(tipo);
+  var t=document.getElementById('fb-toast'); if(t){t.textContent='🗑 Anteriores borrados';t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},2500);}
+}
 function toggleEspacioReducido(){ ST.espacioReducido=!ST.espacioReducido; save(); renderProtoSeccion('cal'); }
 
 function renderProtoSeccion(tipo){
@@ -9511,6 +9525,7 @@ function renderProtoSeccion(tipo){
 
   out.push('<div style="display:flex;gap:6px;margin-top:.7rem"><input id="'+c.addId+'" type="text" placeholder="Añadir ejercicio…" style="flex:1;padding:8px 10px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px" onkeydown="if(event.key===\'Enter\')protoAnadir('+T+')"><button onclick="protoAnadir('+T+')" style="border:none;background:var(--blue);color:#fff;border-radius:var(--rs);padding:0 14px;font-size:18px;cursor:pointer">+</button></div>');
   out.push('<div style="display:flex;gap:6px;margin-top:.6rem"><button onclick="protoReset('+T+')" style="flex:1;padding:8px;border:none;background:var(--bg3);color:var(--text3);border-radius:var(--rs);font-size:12px;cursor:pointer">↺ Resetear marcas</button>');
+  out.push('<button onclick="protoBorrarAnteriores('+T+')" style="flex:1;padding:8px;border:none;background:var(--bg3);color:var(--text3);border-radius:var(--rs);font-size:12px;cursor:pointer">🗑 Borrar anteriores</button>');
   if(removed.length) out.push('<button onclick="protoRestaurar('+T+')" style="flex:1;padding:8px;border:none;background:var(--bg3);color:var(--text3);border-radius:var(--rs);font-size:12px;cursor:pointer">Restaurar protocolo</button>');
   out.push('</div>');
   body.innerHTML=out.join('');
@@ -9696,11 +9711,12 @@ function pdfCerrarVisor(){
 }
 
 function protoSet(tipo,val,numDia){
-  var d=numDia||ST.dia;
+  var d=protoClaveDia(numDia||ST.dia);
   if(!ST.protocoloDia) ST.protocoloDia={};
   var cur=Object.assign({},ST.protocoloDia[d]||{});
-  if(val==='auto') delete cur[tipo]; else cur[tipo]=val;
-  if(Object.keys(cur).length) ST.protocoloDia[d]=cur; else delete ST.protocoloDia[d];
+  // [vEXT_049] 'auto' se guarda explícito (antes se borraba y la nube podía devolver el valor viejo)
+  cur[tipo]=val;
+  ST.protocoloDia[d]=cur;
   save();
   try{ renders.entreno(); }catch(e){}
 }
@@ -10811,7 +10827,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_049';
+const APP_VERSION='vEXT_050';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

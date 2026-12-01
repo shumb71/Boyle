@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_048', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_049', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -3477,6 +3477,76 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
   };
 })();
 
+
+
+// [vEXT_049] Calentamiento detallado Boyle 2026 · 3 días (libro: cap. 4, 5 y 11). Rodillo -> estáticos -> movilidad -> dinámico lineal + lateral
+// (el libro pide combinar ambos con 3 días) -> escalera ~5 min. Solo datos del libro: lo que no da, queda como "no consta".
+// own:true = usa su propia descripción; nl:true = "no es del libro"; v = búsqueda de vídeo.
+function calibVideo(q){ return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q); }
+function cal2026_3d(dB){
+  var rod='Hacia abajo, del cuello a los gemelos. Unas 10 pasadas lentas por posición (el libro da 5-10 min en total). Si encuentras un punto sensible, quédate ahí con respiraciones lentas.';
+  var fases=[
+    {fase:'1 · Rodillo (foam roll)',tiempo:'5-10 min',items:[
+      {n:'Rodillo: espalda alta y cuello',d:rod,v:'foam rolling upper back and neck',own:1},
+      {n:'Rodillo: extensión torácica y estiramiento de pectoral',d:rod+' Extiende la columna torácica sobre el rodillo y abre el pecho.',v:'thoracic spine extension foam roller pec stretch',own:1},
+      {n:'Rodillo: hombro posterior',d:rod,v:'foam rolling posterior shoulder',own:1},
+      {n:'Rodillo: pectoral',d:rod,v:'foam rolling pecs',own:1},
+      {n:'Rodillo: zona lumbar',d:rod,v:'foam rolling low back',own:1},
+      {n:'Rodillo: glúteo mayor y rotadores de cadera',d:rod,v:'foam rolling glute and hip rotators',own:1},
+      {n:'Rodillo: TFL y glúteo medio',d:rod,v:'foam rolling TFL gluteus medius',own:1},
+      {n:'Rodillo: aductores',d:rod,v:'foam rolling adductors',own:1}
+    ]},
+    {fase:'2 · Estáticos en frío (3 respiraciones)',tiempo:'~3 min',items:[
+      {n:'Cómo hacer los estáticos',d:'Cada estiramiento: 3 respiraciones, no por tiempo. Inhala 3 s por la nariz y exhala 6 s por la boca con los labios fruncidos. Se hacen antes del dinámico, con el cuerpo aún frío.',own:1},
+      {n:'Estático de aductores (postura en V)',d:'Piernas abiertas en V. 3 respiraciones. El libro menciona la postura en V; el resto del detalle no consta.',v:'adductor stretch v stance',own:1},
+      {n:'Estático de flexores de cadera',d:'3 respiraciones por lado. El libro pide este grupo pero aquí no detalla la postura (no consta).',v:'hip flexor stretch',own:1},
+      {n:'Estático de isquios laterales',d:'3 respiraciones por lado. El libro lo pide como grupo; postura exacta no consta.',v:'lateral hamstring stretch',own:1},
+      {n:'Estático de rotadores de cadera',d:'3 respiraciones por lado. Estiramiento del glúteo/rotadores tumbado, rodilla cruzada hacia el pecho. NO ES DEL LIBRO: el libro pide el grupo pero no describe el ejercicio.',v:'figure 4 hip rotator stretch',own:1,nl:1}
+    ]},
+    {fase:'3 · Movilidad y activación',tiempo:'~5 min',items:[
+      {n:'Ankle rock (movilidad de tobillo)',d:'Balancea el tobillo adelante y atrás sin aguantar el estiramiento y con el talón siempre pegado al suelo (mejor sin zapatillas). 9 repeticiones: 3 hacia fuera (dedo pequeño), 3 rectas y 3 con la rodilla hacia dentro, por delante del dedo gordo.',v:'ankle mobility drill ankle rock',own:1},
+      {n:'Leg swings (tobillo y cadera)',d:'Pie de apoyo siempre en el suelo. El balanceo debe meter movimiento rotatorio en el pie y el tobillo. Repeticiones: no constan.',v:'leg swings mobility',own:1},
+      {n:'Spiderman con rotación (movilidad de cadera y T-spine)',d:'Zancada profunda con la mano al suelo y rotación del tronco hacia arriba. Respiraciones: 2×5 por lado (la cifra que ya usa tu app). Detalle del libro no consta.',v:'spiderman stretch thoracic rotation',own:1},
+      {n:'Split squat sin peso',d:'Activación de cadera y rodilla, muy lento y controlado. Repeticiones: no constan.',v:'bodyweight split squat form',own:1},
+      {n:'Supine floor slide',d:'Tumbado, retrae y deprime las escápulas, manos y muñecas planas en el suelo (idealmente el dorso de ambas manos toca el suelo). Al deslizar arriba presiona suave con los antebrazos. Hasta el punto de molestia, sin forzar. Repeticiones: no constan.',v:'floor slides shoulder mobility',own:1}
+    ]},
+    {fase:'4 · Dinámico lineal (20 m cada uno)',tiempo:'~10 min',items:[
+      {n:'High-knee walk',d:'Al dar el paso, agarra por debajo de la rodilla contraria y llévala al pecho. Estira la pierna que avanza y sube a la punta (estira glúteos y el flexor de cadera contrario).',v:'high knee walk warm up',own:1},
+      {n:'Leg cradle',d:'Mano del mismo lado en la rodilla y la otra en la espinilla; abraza la pierna al pecho rotando externamente la cadera, mientras extiendes la cadera de apoyo y subes a la punta. No pongas las dos manos en la espinilla (la rodilla bajaría a la cintura).',v:'leg cradle walk dynamic warm up',own:1},
+      {n:'Walking heel to butt',d:'Agarra el pie con la mano del mismo lado y lleva el talón al glúteo en cada paso. Con el talón arriba, activa los aductores e intenta tocar rodilla con rodilla (cuádriceps lateral y banda iliotibial).',v:'walking quad stretch heel to butt dynamic',own:1},
+      {n:'Walking heel-up to butt with forward lean',d:'Talón al glúteo, inclínate adelante con el tronco recto y sube la rodilla lo más alto posible. Trabaja cuádriceps y recto femoral y da estímulo al pie y tobillo de apoyo.',v:'walking heel up to butt forward lean',own:1},
+      {n:'Backward lunge walk with hamstring stretch',d:'El más exigente. 3 repeticiones por lado: zancada atrás con los brazos arriba, manos a ambos lados del pie delantero y pierna delantera estirada (isquios), de nuevo zancada atrás y empuja para cambiar de pierna. Hazlo por repeticiones, no por distancia, para no ir con prisa.',v:'backward lunge walk with hamstring stretch',own:1},
+      {n:'Backward straight-leg deadlift walk',d:'Alcanza lo más lejos posible con los dos brazos mientras subes una pierna a la cintura ("hazte lo más largo posible"). Desde ahí, cae un paso atrás aterrizando sobre el pie extendido. Cuidado: puede dar agujetas en isquios a principiantes.',v:'backward straight leg deadlift walk',own:1},
+      {n:'High-knee skip',d:'Salto suave y rítmico, sin buscar altura ni velocidad. Rodilla arriba (hasta la cintura), talón arriba y puntas arriba.',v:'high knee skip drill',own:1},
+      {n:'High-knee run',d:'Como correr en el sitio con un poco de avance. Postura recta y muchos apoyos. Pisa "por encima" de la rodilla contraria; rodilla a la cintura, talón al glúteo, puntas hacia la espinilla.',v:'high knee run drill',own:1},
+      {n:'Heel-up (butt kick)',d:'Lleva el talón activamente al glúteo, con una ligera subida de rodilla. Calienta isquios y lleva el cuádriceps a todo su rango.',v:'butt kicks heel ups drill',own:1},
+      {n:'Straight-leg walk',d:'Pierna recta, flexionando la cadera con fuerza; lo importante es tirar de los isquios hacia abajo, como si clavaras el pie en el suelo.',v:'straight leg walk dynamic hamstring',own:1},
+      {n:'Straight-leg skip',d:'El straight-leg walk con ritmo de skip: más estiramiento dinámico de isquios.',v:'straight leg skip drill',own:1},
+      {n:'Straight-leg run',d:'Corre con la pierna recta usando los isquios como extensores de cadera, "chasqueando" el pie contra el suelo.',v:'straight leg run prime time drill',own:1},
+      {n:'Backpedal (con cuidado)',d:'Caderas bajas y pies bajo el cuerpo o por delante, empuje de cuádriceps sin estirar atrás. Cuidado: puede acabar en caída y lesión de muñeca. No es el backward run.',v:'backpedal drill',own:1},
+      {n:'Backward run',d:'Correr hacia atrás: empuja con la pierna delantera y estira con fuerza la de atrás. Activa isquios y estira la cadera anterior.',v:'backward run drill',own:1}
+    ]},
+    {fase:'5 · Dinámico lateral',tiempo:'~5 min',items:[
+      {n:'Lateral squat',d:'Pies separados 1,2 m, siéntate hacia un lado con la otra pierna recta y el pie plano. Mantente alto y baja lo máximo, con el peso en el talón. Mantén 1 s abajo y cambia de lado.',v:'lateral squat dynamic warm up',own:1},
+      {n:'Lateral skip series',d:'Empieza saltando en el sitio. Para ir a la derecha, empuja con la pierna izquierda (no "pasos" con la derecha): cada contacto izquierdo es un empuje. Es de lo más difícil de aprender.',v:'lateral skip drill',own:1},
+      {n:'Cross-over skip',d:'La pierna de arriba cruza por encima de la de abajo y hace el mismo empuje lateral. Añade un poco de rotación. Cuenta "izquierda, izquierda, izquierda".',v:'cross over skip lateral drill',own:1},
+      {n:'Cross-under skip',d:'Igual que el cross-over, pero el empuje lo hace la pierna que pasa por debajo (aductores). Puede llevar semanas aprenderlo.',v:'cross under skip lateral drill',own:1},
+      {n:'Lateral shuffle',d:'Empuja con la pierna de atrás para ir al lado. Posición atlética con los pies rectos hacia delante.',v:'lateral shuffle drill',own:1},
+      {n:'Carioca',d:'La versión estándar de pies rápidos.',v:'carioca drill warm up',own:1},
+      {n:'Lateral crawl',d:'Gateo lateral: calienta el core y la zona escapulotorácica. Cuidado si tus muñecas se resienten.',v:'lateral crawl exercise',own:1}
+    ]}
+  ];
+  if(dB==='D1'||dB==='D3'){
+    fases.push({fase:'6 · Escalera (agility ladder)',tiempo:'~5 min',items:[
+      {n:'Escalera: normas del libro',d:'Unos 5 min, dos días por semana (aquí D1 y D3). Medias escaleras de unos 5 m. Incluye al menos un ejercicio frontal, uno sagital y uno rotatorio. Lo que empieza de frente, repítelo hacia atrás. Series y repeticiones: no constan. Nota: elegir D1 y D3 es decisión de la app.',own:1},
+      {n:'Escalera: In-in-out-out',d:'Cuatro tiempos. Hacia delante: empiezas con los pies a horcajadas sobre la escalera y avanzas dentro-dentro-fuera-fuera (los dos pies de fuera entran y salen de las cajas). A derecha/izquierda, empiezas de cara a la escalera.',v:'agility ladder in in out out',own:1},
+      {n:'Escalera: Out-out-in-in',d:'Empiezas de lado dentro de la escalera y vas hacia derecha o izquierda saliendo de ella. Parece simple, pero invertir la posición de la escalera sube mucho la dificultad.',v:'agility ladder out out in in',own:1},
+      {n:'Escalera: Scissors',d:'Ejercicio lateral. Empiezas con un pie en la primera caja y avanzas de lado alternando los pies (izquierda-derecha-izquierda-derecha).',v:'agility ladder scissors drill',own:1},
+      {n:'Escalera: Hip switch',d:'Scissors con cruce: al cambiar de pie, el pie lejano cruza a la siguiente caja. Añade un componente rotatorio.',v:'agility ladder hip switch',own:1}
+    ]});
+  }
+  return fases;
+}
 
 // [vEXT_042] Ajustes del calentamiento según el libro nuevo (cap. 4 y 5). No inventa series ni repeticiones que el libro no da.
 function ajustarCalLibroNuevo(fases,lineal){
@@ -9292,7 +9362,8 @@ function protoResolver(tipo,dB){
       fases=cal.map(function(f){return {fase:f.fase,tiempo:f.tiempo,items:f.items};});
       // [vEXT_042] Boyle 2026: receta del libro nuevo (rodillo 5-10 min, estáticos de 3 respiraciones, movilidad de tobillo,
       // más ejercicios en el calentamiento lineal y lateral). Boyle 2016 se queda como estaba. Copias: no se toca el catálogo.
-      if(esProg2026()&&dB!=='Descanso') fases=ajustarCalLibroNuevo(fases,isLinear);
+      if(esProg2026()&&modo3d()&&dB!=='Descanso') fases=cal2026_3d(dB); // [vEXT_049]
+      else if(esProg2026()&&dB!=='Descanso') fases=ajustarCalLibroNuevo(fases,isLinear);
       // [vEXT_039] en Boyle 2026 salen de la sesión de empuje y se hacen aquí
       if(esProg2026()&&!modo3d()&&(dB==='D2'||dB==='D4')) fases.push({fase:'Movilidad superior',tiempo:'3 min',items:[
         {n:'Spiderman pos. lat stretch',d:'2×5 respiraciones por lado.',t:''},
@@ -9307,7 +9378,7 @@ function protoResolver(tipo,dB){
   fases=fases.map(function(f){
     return {fase:f.fase,tiempo:f.tiempo||'',items:f.items.map(function(it){
       var b='n:'+it.n; cnt[b]=(cnt[b]||0)+1;
-      return {n:it.n,d:it.d||'',t:it.t||'',key:cnt[b]>1?b+'#'+cnt[b]:b};
+      return {n:it.n,d:it.d||'',t:it.t||'',v:it.v||'',own:!!it.own,nl:!!it.nl,key:cnt[b]>1?b+'#'+cnt[b]:b};
     })};
   });
   return {fases:fases,etiqueta:etiqueta,k:k};
@@ -9362,6 +9433,7 @@ function renderProtoSeccion(tipo){
   if(tipo==='cal'&&r.k==='auto'&&dB!=='Descanso'){
     var isLinear=dB==='D1'||dB==='D3';
     banner=isLinear?'⚡ LINEAR — Chest Pass + Sprint Lineal':'🔄 MULTI-DIRECTION — Rotatory / Overhead Med Ball';
+    if(esProg2026()&&modo3d()) banner=isLinear?'🔥 CALENTAMIENTO 3 DÍAS — Lineal + Lateral + Escalera':'🔥 CALENTAMIENTO 3 DÍAS — Lineal + Lateral';
     colorTipo=isLinear?'var(--blue)':'var(--orange)';
     bgTipo=isLinear?'var(--blue-bg)':'var(--orange-bg,#faeeda)';
   } else banner=protoEsc(r.etiqueta);
@@ -9378,11 +9450,12 @@ function renderProtoSeccion(tipo){
       +'<span style="font-size:11px;font-weight:700;color:'+(ST.espacioReducido?'var(--green-text)':'var(--text3)')+'">'+(ST.espacioReducido?'ON':'OFF')+'</span></div>');
   }
 
-  function itemRow(key,nom,desc,t){
+  function itemRow(key,nom,desc,t,ex){
+    ex=ex||{};
     var isDone=!!checks[key];
     var isExplOpen=!!protoExplOpen[tipo+s.sk+key];
-    var explText=getExplicacion(nom,desc);
-    var ejImgs=getEjImgs(nom);
+    var explText=ex.own?desc:getExplicacion(nom,desc);
+    var ejImgs=ex.own?[]:getEjImgs(nom);
     var k=protoEsc(key);
     var h='<div style="padding:.45rem 0;border-bottom:.5px solid var(--border)"><div style="display:flex;align-items:flex-start;gap:10px">';
     h+='<div data-k="'+k+'" onclick="protoTick('+T+',this.dataset.k)" style="flex-shrink:0;margin-top:1px;width:22px;height:22px;border-radius:50%;background:'+(isDone?'var(--green-bg)':'var(--bg3)')+';border:.5px solid '+(isDone?'rgba(99,153,34,.4)':'var(--border2)')+';display:flex;align-items:center;justify-content:center;cursor:pointer">'+(isDone?'<i class="ti ti-check" style="font-size:12px;color:var(--green-text)"></i>':'')+'</div>';
@@ -9393,6 +9466,8 @@ function renderProtoSeccion(tipo){
     h+='<i class="ti ti-chevron-'+(isExplOpen?'down':'right')+'" style="font-size:12px;color:var(--text3);flex-shrink:0"></i>';
     h+='</div>';
     if(isExplOpen) h+='<div style="font-size:11px;color:var(--text3);line-height:1.4;margin-top:4px;background:var(--bg3);border-radius:6px;padding:.4rem .55rem">'+protoEsc(explText||'Sin descripción todavía.')+'</div>';
+    if(ex.nl) h+='<span style="font-size:10px;background:var(--orange-bg,#faeeda);color:var(--orange,#b45309);border-radius:10px;padding:1px 7px;margin-top:3px;margin-right:4px;display:inline-block;font-weight:700">no es del libro</span>';
+    if(ex.v) h+='<a href="'+calibVideo(ex.v)+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);text-decoration:none;display:inline-block;margin-top:3px"><i class="ti ti-player-play"></i> Ver vídeo</a>';
     if(t) h+='<span style="font-size:10px;background:var(--bg3);color:'+col+';border-radius:10px;padding:1px 7px;margin-top:3px;display:inline-block">'+protoEsc(t)+'</span>';
     if(tipo==='cal'&&ST.espacioReducido){
       var nota=notaEspacioReducido(nom);
@@ -9421,7 +9496,7 @@ function renderProtoSeccion(tipo){
         +'<div style="display:flex;align-items:center;gap:6px"><i class="ti ti-chevron-'+(isOpen?'down':'right')+'" style="font-size:14px;color:var(--text3)"></i><span style="font-size:12px;font-weight:700;color:'+col+'">'+protoEsc(f.fase)+'</span></div>'
         +'<span style="font-size:11px;color:var(--text3)">'+faseDone+'/'+visibles.length+(f.tiempo?' · '+protoEsc(f.tiempo):'')+'</span></div>');
     }
-    if(isOpen) visibles.forEach(function(it){ out.push(itemRow(it.key,it.n,it.d,it.t)); });
+    if(isOpen) visibles.forEach(function(it){ out.push(itemRow(it.key,it.n,it.d,it.t,it)); });
     out.push('</div>');
   });
 
@@ -10736,7 +10811,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_048';
+const APP_VERSION='vEXT_049';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

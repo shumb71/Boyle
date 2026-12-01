@@ -1,14 +1,14 @@
 {
-  "actualizado": "2026-11-30T22:04:34.722456+00:00",
+  "actualizado": "2026-12-01T14:53:16.452637+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
     "ultimo_dato": {
-      "pasos": "2026-11-30",
-      "fc_reposo": "2026-11-30",
-      "hrv": "2026-11-30",
-      "sueno_total_min": "2026-11-30",
-      "calorias_dia": "2026-11-30",
+      "pasos": "2026-12-01",
+      "fc_reposo": "2026-12-01",
+      "hrv": "2026-12-01",
+      "sueno_total_min": "2026-12-01",
+      "calorias_dia": "2026-12-01",
       "peso_kg": "2026-11-30"
     }
   },
@@ -3649,11 +3649,7 @@
       "zona_ligera_min": 1397,
       "zona_moderada_min": 33,
       "zona_vigorosa_min": 10,
-      "zona_pico_min": 0,
-      "sueno_total_min": 51,
-      "sueno_profundo_min": 22,
-      "sueno_ligero_min": 29,
-      "sueno_rem_min": 0
+      "zona_pico_min": 0
     },
     "2026-11-24": {
       "pasos": 23638,
@@ -3881,7 +3877,7 @@
     "2026-11-27": {
       "pasos": 14566,
       "distancia_km": 10.82,
-      "minutos_activos": 500,
+      "minutos_activos": 433,
       "calorias_dia": 2966.68,
       "fc_reposo": 50.0,
       "hrv": 45.4,
@@ -4040,7 +4036,7 @@
       "minutos_activos": 429,
       "pasos": 12341,
       "distancia_km": 9.23,
-      "calorias_dia": 2981.85,
+      "calorias_dia": 3048.79,
       "fc_reposo": 52.0,
       "hrv": 32.4,
       "fr_respiratoria": 13.8,
@@ -4058,11 +4054,26 @@
         }
       ],
       "spo2": 93.7,
+      "peso_kg": 87.0,
       "sueno_total_min": 549,
       "sueno_profundo_min": 88,
       "sueno_ligero_min": 352,
-      "sueno_rem_min": 109,
-      "peso_kg": 87.0
+      "sueno_rem_min": 109
+    },
+    "2026-12-01": {
+      "pasos": 6401,
+      "distancia_km": 4.77,
+      "minutos_activos": 337,
+      "calorias_dia": 2207.91,
+      "fc_reposo": 54.0,
+      "hrv": 32.3,
+      "spo2": 93.5,
+      "fr_respiratoria": 14.8,
+      "sueno_total_min": 474,
+      "sueno_profundo_min": 81,
+      "sueno_ligero_min": 306,
+      "sueno_rem_min": 87,
+      "actividadesFitbit": []
     }
   }
 }

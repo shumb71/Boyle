@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_051', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_052', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -3490,59 +3490,59 @@ function cal2026_3d(dB){
   var rod='Hacia abajo, del cuello a los gemelos. Unas 10 pasadas lentas por posición (el libro da 5-10 min en total). Si encuentras un punto sensible, quédate ahí con respiraciones lentas.';
   var fases=[
     {fase:'1 · Rodillo (foam roll)',tiempo:'5-10 min',items:[
-      {n:'Rodillo: espalda alta y cuello',d:rod,v:'foam rolling upper back and neck',own:1},
-      {n:'Rodillo: extensión torácica y estiramiento de pectoral',d:rod+' Extiende la columna torácica sobre el rodillo y abre el pecho.',v:'thoracic spine extension foam roller pec stretch',own:1},
-      {n:'Rodillo: hombro posterior',d:rod,v:'foam rolling posterior shoulder',own:1},
-      {n:'Rodillo: pectoral',d:rod,v:'foam rolling pecs',own:1},
-      {n:'Rodillo: zona lumbar',d:rod,v:'foam rolling low back',own:1},
-      {n:'Rodillo: glúteo mayor y rotadores de cadera',d:rod,v:'foam rolling glute and hip rotators',own:1},
-      {n:'Rodillo: TFL y glúteo medio',d:rod,v:'foam rolling TFL gluteus medius',own:1},
-      {n:'Rodillo: aductores',d:rod,v:'foam rolling adductors',own:1}
+      {n:'Rodillo: espalda alta y cuello',f:'4.1',d:rod,v:'foam rolling upper back and neck',own:1},
+      {n:'Rodillo: extensión torácica y estiramiento de pectoral',f:'4.2',d:rod+' Extiende la columna torácica sobre el rodillo y abre el pecho.',v:'thoracic spine extension foam roller pec stretch',own:1},
+      {n:'Rodillo: hombro posterior',f:'4.3',d:rod,v:'foam rolling posterior shoulder',own:1},
+      {n:'Rodillo: pectoral',f:'4.4',d:rod,v:'foam rolling pecs',own:1},
+      {n:'Rodillo: zona lumbar',f:'4.5',d:rod,v:'foam rolling low back',own:1},
+      {n:'Rodillo: glúteo mayor y rotadores de cadera',f:'4.6',d:rod,v:'foam rolling glute and hip rotators',own:1},
+      {n:'Rodillo: TFL y glúteo medio',f:'4.7 (a y b)',d:rod,v:'foam rolling TFL gluteus medius',own:1},
+      {n:'Rodillo: aductores',f:'4.8',d:rod,v:'foam rolling adductors',own:1}
     ]},
     {fase:'2 · Estáticos en frío (3 respiraciones)',tiempo:'~5 min',items:[
       {n:'Cómo hacer los estáticos',d:'Cada estiramiento: 3 respiraciones, no por tiempo. Inhala 3 s por la nariz y exhala 6 s por la boca con los labios fruncidos. Se hacen antes del dinámico, con el cuerpo aún frío.',own:1},
-      {n:'Estático de aductores (postura en V)',d:'Piernas abiertas en V. 3 respiraciones. El libro menciona la postura en V; el resto del detalle no consta.',v:'adductor stretch v stance',own:1},
-      {n:'Spiderman (estático de flexores de cadera)',d:'Posición de flexión: pon la pierna de un lado por fuera de la mano del mismo lado y la otra pierna atrás. La lumbar se mantiene plana. Desde ahí, empuja la cadera de atrás hacia delante con el glúteo para estirar el psoas. Apóyate en los brazos para reducir la presión. 3 respiraciones por lado.',v:'spiderman hip flexor stretch stationary',own:1},
-      {n:'Couch stretch en la pared (flexor de cadera y cuádriceps)',d:'Una rodilla en el suelo y el pie de esa misma pierna apoyado en la pared; acerca la espinilla a la pared todo lo que puedas. Clave: exhala fuerte, activa el abdomen profundo y trae las costillas sobre la pelvis, sin arquear la lumbar. 3 respiraciones por lado.',v:'couch stretch wall quad hip flexor',own:1},
-      {n:'Isquios en la pared (isquios laterales)',d:'Busca la distancia a la pared en la que el glúteo queda en el suelo y la lumbar con un ligero arco (el libro sugiere un pequeño rodillo lumbar). Piernas rectas, tobillos y dedos gordos tocándose: rota hacia dentro desde la cadera. La tensión suele estar en el lado de fuera del isquio; mejor posición neutra o ligera rotación interna. 3 respiraciones.',v:'wall hamstring stretch',own:1},
-      {n:'Isquios de pie (sobre cajón o mesa)',d:'Pie sobre una mesa o cajón algo por debajo de la cintura, con los pies mirando al frente. Para estirar el isquio mueve la pelvis, no flexiones la columna (los isquios se anclan a la pelvis). 3 respiraciones por lado.',v:'standing hamstring stretch box',own:1},
+      {n:'Estático de aductores (postura en V)',f:'4.14',d:'Piernas abiertas en V. 3 respiraciones. El libro menciona la postura en V; el resto del detalle no consta.',v:'adductor stretch v stance',own:1},
+      {n:'Spiderman (estático de flexores de cadera)',f:'4.11',d:'Posición de flexión: pon la pierna de un lado por fuera de la mano del mismo lado y la otra pierna atrás. La lumbar se mantiene plana. Desde ahí, empuja la cadera de atrás hacia delante con el glúteo para estirar el psoas. Apóyate en los brazos para reducir la presión. 3 respiraciones por lado.',v:'spiderman hip flexor stretch stationary',own:1},
+      {n:'Couch stretch en la pared (flexor de cadera y cuádriceps)',f:'4.12',d:'Una rodilla en el suelo y el pie de esa misma pierna apoyado en la pared; acerca la espinilla a la pared todo lo que puedas. Clave: exhala fuerte, activa el abdomen profundo y trae las costillas sobre la pelvis, sin arquear la lumbar. 3 respiraciones por lado.',v:'couch stretch wall quad hip flexor',own:1},
+      {n:'Isquios en la pared (isquios laterales)',f:'4.10',d:'Busca la distancia a la pared en la que el glúteo queda en el suelo y la lumbar con un ligero arco (el libro sugiere un pequeño rodillo lumbar). Piernas rectas, tobillos y dedos gordos tocándose: rota hacia dentro desde la cadera. La tensión suele estar en el lado de fuera del isquio; mejor posición neutra o ligera rotación interna. 3 respiraciones.',v:'wall hamstring stretch',own:1},
+      {n:'Isquios de pie (sobre cajón o mesa)',f:'4.9',d:'Pie sobre una mesa o cajón algo por debajo de la cintura, con los pies mirando al frente. Para estirar el isquio mueve la pelvis, no flexiones la columna (los isquios se anclan a la pelvis). 3 respiraciones por lado.',v:'standing hamstring stretch box',own:1},
       {n:'Estático de rotadores de cadera',d:'3 respiraciones por lado. Estiramiento del glúteo/rotadores tumbado, rodilla cruzada hacia el pecho. NO ES DEL LIBRO: el libro pide el grupo pero no describe el ejercicio.',v:'figure 4 hip rotator stretch',own:1,nl:1}
     ]},
     {fase:'3 · Movilidad y activación',tiempo:'~8 min',items:[
-      {n:'Ankle rock (movilidad de tobillo)',d:'Balancea el tobillo adelante y atrás sin aguantar el estiramiento y con el talón siempre pegado al suelo (mejor sin zapatillas). 9 repeticiones: 3 hacia fuera (dedo pequeño), 3 rectas y 3 con la rodilla hacia dentro, por delante del dedo gordo.',v:'ankle mobility drill ankle rock',own:1},
-      {n:'Leg swings (tobillo y cadera)',d:'Pie de apoyo siempre en el suelo. El balanceo debe meter movimiento rotatorio en el pie y el tobillo. Repeticiones: no constan.',v:'leg swings mobility',own:1},
-      {n:'V-stance rotational reach (movilidad de dorsal)',d:'Pies lo más separados posible (postura en V). Manos al suelo (o sobre un rodillo si no llegas). Alcanza con una mano primero hacia el pie contrario y luego hacia arriba todo lo que puedas. La V bloquea la lumbar y pasa el giro a la zona dorsal. 3 alcances por lado, con exhalación grande en cada uno.',v:'v stance rotational reach thoracic',own:1},
-      {n:'Split squat sin peso',d:'Movilidad de cadera en el plano sagital, en el sitio. El libro hace 3 semanas de split squat en el sitio antes de pasar a zancadas, para evitar agujetas. Repeticiones: no constan.',v:'bodyweight split squat form',own:1},
-      {n:'Reaching single-leg straight-leg deadlift (sin peso)',d:'Versión con peso corporal de la progresión de fuerza del SLDL. En el libro es un ejercicio estándar del calentamiento en días de velocidad. Repeticiones: no constan.',v:'reaching single leg straight leg deadlift bodyweight',own:1},
-      {n:'Flexión de cadera en pared (wall hip flexion)',d:'Semiarrodillado frente a la pared, brazos estirados y manos en la pared a la altura del hombro. Intenta levantar el pie de delante del suelo y aguanta 5 s. 3 repeticiones y cambias de pie. Es un buen ejercicio de calentamiento o activación.',v:'wall hip flexion half kneeling isometric',own:1},
-      {n:'Band pull-apart (goma de hombro)',d:'Goma de 1 a 2 cm sujeta delante del cuerpo, brazos estirados a la altura del pecho; intenta separarla. El hombro se mueve en el plano transversal y las escápulas estabilizan. Mejor frente a un espejo para ver asimetrías. 15-20 repeticiones, o hasta que la técnica se rompa.',v:'band pull apart shoulder warm up',own:1},
-      {n:'Band overhead press (goma de hombro)',d:'La goma sobre la cabeza, estirándola para activar los estabilizadores de la escápula, como si presionaras una barra por encima. Mantén la tensión y no encojas los hombros. 1-2 series de 15-20 repeticiones.',v:'band overhead press shoulder prehab',own:1},
-      {n:'Supine floor slide',d:'Tumbado, retrae y deprime las escápulas, manos y muñecas planas en el suelo (idealmente el dorso de ambas manos toca el suelo). Al deslizar arriba presiona suave con los antebrazos. Hasta el punto de molestia, sin forzar. Repeticiones: no constan.',v:'floor slides shoulder mobility',own:1}
+      {n:'Ankle rock (movilidad de tobillo)',f:'4.15',d:'Balancea el tobillo adelante y atrás sin aguantar el estiramiento y con el talón siempre pegado al suelo (mejor sin zapatillas). 9 repeticiones: 3 hacia fuera (dedo pequeño), 3 rectas y 3 con la rodilla hacia dentro, por delante del dedo gordo.',v:'ankle mobility drill ankle rock',own:1},
+      {n:'Leg swings (tobillo y cadera)',f:'4.16',d:'Pie de apoyo siempre en el suelo. El balanceo debe meter movimiento rotatorio en el pie y el tobillo. Repeticiones: no constan.',v:'leg swings mobility',own:1},
+      {n:'V-stance rotational reach (movilidad de dorsal)',f:'4.14',d:'Pies lo más separados posible (postura en V). Manos al suelo (o sobre un rodillo si no llegas). Alcanza con una mano primero hacia el pie contrario y luego hacia arriba todo lo que puedas. La V bloquea la lumbar y pasa el giro a la zona dorsal. 3 alcances por lado, con exhalación grande en cada uno.',v:'v stance rotational reach thoracic',own:1},
+      {n:'Split squat sin peso',f:'4.17',d:'Movilidad de cadera en el plano sagital, en el sitio. El libro hace 3 semanas de split squat en el sitio antes de pasar a zancadas, para evitar agujetas. Repeticiones: no constan.',v:'bodyweight split squat form',own:1},
+      {n:'Reaching single-leg straight-leg deadlift (sin peso)',f:'4.19',d:'Versión con peso corporal de la progresión de fuerza del SLDL. En el libro es un ejercicio estándar del calentamiento en días de velocidad. Repeticiones: no constan.',v:'reaching single leg straight leg deadlift bodyweight',own:1},
+      {n:'Flexión de cadera en pared (wall hip flexion)',f:'7.35',d:'Semiarrodillado frente a la pared, brazos estirados y manos en la pared a la altura del hombro. Intenta levantar el pie de delante del suelo y aguanta 5 s. 3 repeticiones y cambias de pie. Es un buen ejercicio de calentamiento o activación.',v:'wall hip flexion half kneeling isometric',own:1},
+      {n:'Band pull-apart (goma de hombro)',f:'8.18',d:'Goma de 1 a 2 cm sujeta delante del cuerpo, brazos estirados a la altura del pecho; intenta separarla. El hombro se mueve en el plano transversal y las escápulas estabilizan. Mejor frente a un espejo para ver asimetrías. 15-20 repeticiones, o hasta que la técnica se rompa.',v:'band pull apart shoulder warm up',own:1},
+      {n:'Band overhead press (goma de hombro)',f:'8.19',d:'La goma sobre la cabeza, estirándola para activar los estabilizadores de la escápula, como si presionaras una barra por encima. Mantén la tensión y no encojas los hombros. 1-2 series de 15-20 repeticiones.',v:'band overhead press shoulder prehab',own:1},
+      {n:'Supine floor slide',f:'4.20',d:'Tumbado, retrae y deprime las escápulas, manos y muñecas planas en el suelo (idealmente el dorso de ambas manos toca el suelo). Al deslizar arriba presiona suave con los antebrazos. Hasta el punto de molestia, sin forzar. Repeticiones: no constan.',v:'floor slides shoulder mobility',own:1}
     ]},
     {fase:'4 · Dinámico lineal (20 m cada uno)',tiempo:'~10 min',items:[
-      {n:'High-knee walk',d:'Al dar el paso, agarra por debajo de la rodilla contraria y llévala al pecho. Estira la pierna que avanza y sube a la punta (estira glúteos y el flexor de cadera contrario).',v:'high knee walk warm up',own:1},
-      {n:'Leg cradle',d:'Mano del mismo lado en la rodilla y la otra en la espinilla; abraza la pierna al pecho rotando externamente la cadera, mientras extiendes la cadera de apoyo y subes a la punta. No pongas las dos manos en la espinilla (la rodilla bajaría a la cintura).',v:'leg cradle walk dynamic warm up',own:1},
-      {n:'Walking heel to butt',d:'Agarra el pie con la mano del mismo lado y lleva el talón al glúteo en cada paso. Con el talón arriba, activa los aductores e intenta tocar rodilla con rodilla (cuádriceps lateral y banda iliotibial).',v:'walking quad stretch heel to butt dynamic',own:1},
-      {n:'Walking heel-up to butt with forward lean',d:'Talón al glúteo, inclínate adelante con el tronco recto y sube la rodilla lo más alto posible. Trabaja cuádriceps y recto femoral y da estímulo al pie y tobillo de apoyo.',v:'walking heel up to butt forward lean',own:1},
-      {n:'Backward lunge walk with hamstring stretch',d:'El más exigente. 3 repeticiones por lado: zancada atrás con los brazos arriba, manos a ambos lados del pie delantero y pierna delantera estirada (isquios), de nuevo zancada atrás y empuja para cambiar de pierna. Hazlo por repeticiones, no por distancia, para no ir con prisa.',v:'backward lunge walk with hamstring stretch',own:1},
-      {n:'Backward straight-leg deadlift walk',d:'Alcanza lo más lejos posible con los dos brazos mientras subes una pierna a la cintura ("hazte lo más largo posible"). Desde ahí, cae un paso atrás aterrizando sobre el pie extendido. Cuidado: puede dar agujetas en isquios a principiantes.',v:'backward straight leg deadlift walk',own:1},
-      {n:'High-knee skip',d:'Salto suave y rítmico, sin buscar altura ni velocidad. Rodilla arriba (hasta la cintura), talón arriba y puntas arriba.',v:'high knee skip drill',own:1},
-      {n:'High-knee run',d:'Como correr en el sitio con un poco de avance. Postura recta y muchos apoyos. Pisa "por encima" de la rodilla contraria; rodilla a la cintura, talón al glúteo, puntas hacia la espinilla.',v:'high knee run drill',own:1},
-      {n:'Heel-up (butt kick)',d:'Lleva el talón activamente al glúteo, con una ligera subida de rodilla. Calienta isquios y lleva el cuádriceps a todo su rango.',v:'butt kicks heel ups drill',own:1},
-      {n:'Straight-leg walk',d:'Pierna recta, flexionando la cadera con fuerza; lo importante es tirar de los isquios hacia abajo, como si clavaras el pie en el suelo.',v:'straight leg walk dynamic hamstring',own:1},
-      {n:'Straight-leg skip',d:'El straight-leg walk con ritmo de skip: más estiramiento dinámico de isquios.',v:'straight leg skip drill',own:1},
-      {n:'Straight-leg run',d:'Corre con la pierna recta usando los isquios como extensores de cadera, "chasqueando" el pie contra el suelo.',v:'straight leg run prime time drill',own:1},
-      {n:'Backpedal (con cuidado)',d:'Caderas bajas y pies bajo el cuerpo o por delante, empuje de cuádriceps sin estirar atrás. Cuidado: puede acabar en caída y lesión de muñeca. No es el backward run.',v:'backpedal drill',own:1},
-      {n:'Backward run',d:'Correr hacia atrás: empuja con la pierna delantera y estira con fuerza la de atrás. Activa isquios y estira la cadera anterior.',v:'backward run drill',own:1}
+      {n:'High-knee walk',f:'5.1',d:'Al dar el paso, agarra por debajo de la rodilla contraria y llévala al pecho. Estira la pierna que avanza y sube a la punta (estira glúteos y el flexor de cadera contrario).',v:'high knee walk warm up',own:1},
+      {n:'Leg cradle',f:'5.2',d:'Mano del mismo lado en la rodilla y la otra en la espinilla; abraza la pierna al pecho rotando externamente la cadera, mientras extiendes la cadera de apoyo y subes a la punta. No pongas las dos manos en la espinilla (la rodilla bajaría a la cintura).',v:'leg cradle walk dynamic warm up',own:1},
+      {n:'Walking heel to butt',f:'5.3',d:'Agarra el pie con la mano del mismo lado y lleva el talón al glúteo en cada paso. Con el talón arriba, activa los aductores e intenta tocar rodilla con rodilla (cuádriceps lateral y banda iliotibial).',v:'walking quad stretch heel to butt dynamic',own:1},
+      {n:'Walking heel-up to butt with forward lean',f:'5.4',d:'Talón al glúteo, inclínate adelante con el tronco recto y sube la rodilla lo más alto posible. Trabaja cuádriceps y recto femoral y da estímulo al pie y tobillo de apoyo.',v:'walking heel up to butt forward lean',own:1},
+      {n:'Backward lunge walk with hamstring stretch',f:'5.5',d:'El más exigente. 3 repeticiones por lado: zancada atrás con los brazos arriba, manos a ambos lados del pie delantero y pierna delantera estirada (isquios), de nuevo zancada atrás y empuja para cambiar de pierna. Hazlo por repeticiones, no por distancia, para no ir con prisa.',v:'backward lunge walk with hamstring stretch',own:1},
+      {n:'Backward straight-leg deadlift walk',f:'5.6',d:'Alcanza lo más lejos posible con los dos brazos mientras subes una pierna a la cintura ("hazte lo más largo posible"). Desde ahí, cae un paso atrás aterrizando sobre el pie extendido. Cuidado: puede dar agujetas en isquios a principiantes.',v:'backward straight leg deadlift walk',own:1},
+      {n:'High-knee skip',f:'5.7',d:'Salto suave y rítmico, sin buscar altura ni velocidad. Rodilla arriba (hasta la cintura), talón arriba y puntas arriba.',v:'high knee skip drill',own:1},
+      {n:'High-knee run',f:'5.8',d:'Como correr en el sitio con un poco de avance. Postura recta y muchos apoyos. Pisa "por encima" de la rodilla contraria; rodilla a la cintura, talón al glúteo, puntas hacia la espinilla.',v:'high knee run drill',own:1},
+      {n:'Heel-up (butt kick)',f:'5.9',d:'Lleva el talón activamente al glúteo, con una ligera subida de rodilla. Calienta isquios y lleva el cuádriceps a todo su rango.',v:'butt kicks heel ups drill',own:1},
+      {n:'Straight-leg walk',f:'5.10',d:'Pierna recta, flexionando la cadera con fuerza; lo importante es tirar de los isquios hacia abajo, como si clavaras el pie en el suelo.',v:'straight leg walk dynamic hamstring',own:1},
+      {n:'Straight-leg skip',f:'5.11',d:'El straight-leg walk con ritmo de skip: más estiramiento dinámico de isquios.',v:'straight leg skip drill',own:1},
+      {n:'Straight-leg run',f:'5.12',d:'Corre con la pierna recta usando los isquios como extensores de cadera, "chasqueando" el pie contra el suelo.',v:'straight leg run prime time drill',own:1},
+      {n:'Backpedal (con cuidado)',f:'5.13',d:'Caderas bajas y pies bajo el cuerpo o por delante, empuje de cuádriceps sin estirar atrás. Cuidado: puede acabar en caída y lesión de muñeca. No es el backward run.',v:'backpedal drill',own:1},
+      {n:'Backward run',f:'5.14',d:'Correr hacia atrás: empuja con la pierna delantera y estira con fuerza la de atrás. Activa isquios y estira la cadera anterior.',v:'backward run drill',own:1}
     ]},
     {fase:'5 · Dinámico lateral',tiempo:'~5 min',items:[
-      {n:'Lateral squat',d:'Pies separados 1,2 m, siéntate hacia un lado con la otra pierna recta y el pie plano. Mantente alto y baja lo máximo, con el peso en el talón. Mantén 1 s abajo y cambia de lado.',v:'lateral squat dynamic warm up',own:1},
-      {n:'Lateral skip series',d:'Empieza saltando en el sitio. Para ir a la derecha, empuja con la pierna izquierda (no "pasos" con la derecha): cada contacto izquierdo es un empuje. Es de lo más difícil de aprender.',v:'lateral skip drill',own:1},
-      {n:'Cross-over skip',d:'La pierna de arriba cruza por encima de la de abajo y hace el mismo empuje lateral. Añade un poco de rotación. Cuenta "izquierda, izquierda, izquierda".',v:'cross over skip lateral drill',own:1},
-      {n:'Cross-under skip',d:'Igual que el cross-over, pero el empuje lo hace la pierna que pasa por debajo (aductores). Puede llevar semanas aprenderlo.',v:'cross under skip lateral drill',own:1},
-      {n:'Lateral shuffle',d:'Empuja con la pierna de atrás para ir al lado. Posición atlética con los pies rectos hacia delante.',v:'lateral shuffle drill',own:1},
-      {n:'Carioca',d:'La versión estándar de pies rápidos.',v:'carioca drill warm up',own:1},
-      {n:'Lateral crawl',d:'Gateo lateral: calienta el core y la zona escapulotorácica. Cuidado si tus muñecas se resienten.',v:'lateral crawl exercise',own:1}
+      {n:'Lateral squat',f:'5.15',d:'Pies separados 1,2 m, siéntate hacia un lado con la otra pierna recta y el pie plano. Mantente alto y baja lo máximo, con el peso en el talón. Mantén 1 s abajo y cambia de lado.',v:'lateral squat dynamic warm up',own:1},
+      {n:'Lateral skip series',f:'5.16',d:'Empieza saltando en el sitio. Para ir a la derecha, empuja con la pierna izquierda (no "pasos" con la derecha): cada contacto izquierdo es un empuje. Es de lo más difícil de aprender.',v:'lateral skip drill',own:1},
+      {n:'Cross-over skip',f:'5.17',d:'La pierna de arriba cruza por encima de la de abajo y hace el mismo empuje lateral. Añade un poco de rotación. Cuenta "izquierda, izquierda, izquierda".',v:'cross over skip lateral drill',own:1},
+      {n:'Cross-under skip',f:'ver 5.17',d:'Igual que el cross-over, pero el empuje lo hace la pierna que pasa por debajo (aductores). Puede llevar semanas aprenderlo.',v:'cross under skip lateral drill',own:1},
+      {n:'Lateral shuffle',f:'5.18',d:'Empuja con la pierna de atrás para ir al lado. Posición atlética con los pies rectos hacia delante.',v:'lateral shuffle drill',own:1},
+      {n:'Carioca',f:'5.19',d:'La versión estándar de pies rápidos.',v:'carioca drill warm up',own:1},
+      {n:'Lateral crawl',f:'5.20',d:'Gateo lateral: calienta el core y la zona escapulotorácica. Cuidado si tus muñecas se resienten.',v:'lateral crawl exercise',own:1}
     ]}
   ];
   if(CAL_ESCALERA_3D&&(dB==='D1'||dB==='D3')){ // [vEXT_051] escalera desactivada por ahora (el libro no dice cómo combinarla con lineal+lateral)
@@ -9389,7 +9389,7 @@ function protoResolver(tipo,dB){
   fases=fases.map(function(f){
     return {fase:f.fase,tiempo:f.tiempo||'',items:f.items.map(function(it){
       var b='n:'+it.n; cnt[b]=(cnt[b]||0)+1;
-      return {n:it.n,d:it.d||'',t:it.t||'',v:it.v||'',own:!!it.own,nl:!!it.nl,key:cnt[b]>1?b+'#'+cnt[b]:b};
+      return {n:it.n,d:it.d||'',t:it.t||'',v:it.v||'',f:it.f||'',own:!!it.own,nl:!!it.nl,key:cnt[b]>1?b+'#'+cnt[b]:b};
     })};
   });
   return {fases:fases,etiqueta:etiqueta,k:k};
@@ -9490,6 +9490,7 @@ function renderProtoSeccion(tipo){
     h+='<i class="ti ti-chevron-'+(isExplOpen?'down':'right')+'" style="font-size:12px;color:var(--text3);flex-shrink:0"></i>';
     h+='</div>';
     if(isExplOpen) h+='<div style="font-size:11px;color:var(--text3);line-height:1.4;margin-top:4px;background:var(--bg3);border-radius:6px;padding:.4rem .55rem">'+protoEsc(explText||'Sin descripción todavía.')+'</div>';
+    if(ex.f) h+='<span style="font-size:10px;background:var(--bg3);color:var(--text2);border-radius:10px;padding:1px 7px;margin-top:3px;margin-right:4px;display:inline-block;font-weight:700">'+(/^ver /.test(ex.f)?'Ver Fig. '+protoEsc(ex.f.slice(4)):'Fig. '+protoEsc(ex.f))+'</span>';
     if(ex.nl) h+='<span style="font-size:10px;background:var(--orange-bg,#faeeda);color:var(--orange,#b45309);border-radius:10px;padding:1px 7px;margin-top:3px;margin-right:4px;display:inline-block;font-weight:700">no es del libro</span>';
     if(ex.v) h+='<a href="'+(cMedia&&cMedia.vid?protoEsc(cMedia.vid):calibVideo(ex.v))+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);text-decoration:none;display:inline-block;margin-top:3px"><i class="ti ti-player-play"></i> Ver vídeo</a>';
     if(t) h+='<span style="font-size:10px;background:var(--bg3);color:'+col+';border-radius:10px;padding:1px 7px;margin-top:3px;display:inline-block">'+protoEsc(t)+'</span>';
@@ -10837,7 +10838,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_051';
+const APP_VERSION='vEXT_052';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

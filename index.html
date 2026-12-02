@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_052', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_053', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -4571,6 +4571,55 @@ function varUsadaEsLaActual(usada,ejProg){
   if(eq.indexOf(sel)<0) eq.push(sel);
   return eq.indexOf(usada)>=0;
 }
+// [vEXT_053] Aviso de semanas seguidas con el mismo ejercicio (variante seleccionada), según el libro 2026:
+// baseline 3 semanas y luego valorar progresión o regresión (decide el ojo, no el calendario).
+// Cuenta semanas naturales (lunes a domingo) del programa activo en las que hay series registradas de la variante actual.
+// La semana en curso cuenta como la siguiente de la racha: si la semana pasada se hizo, esta es la 2.ª. Una semana sin hacerlo corta la racha.
+function lunesDeFecha(f){
+  var d=new Date(f+'T00:00:00'); var dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow);
+  return fmtFechaLocal(d);
+}
+function semanasSeguidasEj(ejR,hoyStr){
+  var hoy=hoyStr||hoyLocal();
+  var prog=progKeyActual();
+  var semanas={};
+  getHistorialEj(ejR).forEach(function(h){
+    if(!h.fecha||!h.fecha.match||!h.fecha.match(/^\d{4}-\d{2}-\d{2}$/)) return;
+    if(h.prog!==prog) return;
+    semanas[lunesDeFecha(h.fecha)]=1;
+  });
+  var cur=lunesDeFecha(hoy);
+  var previas=0;
+  var c=new Date(cur+'T00:00:00'); c.setDate(c.getDate()-7);
+  while(semanas[fmtFechaLocal(c)]){ previas++; c.setDate(c.getDate()-7); }
+  return {previas:previas,cur:previas+1};
+}
+function avisoSemanasHtml(ejR){
+  var sel=getVarianteActual(ejR);
+  var r=semanasSeguidasEj(ejR);
+  if(r.cur<2) return '';
+  var key=progKeyActual()+'|'+sel;
+  var snz=(ST.avisoSemanas&&ST.avisoSemanas[key])||0;
+  if(snz>=r.cur) return '';
+  var nom=String(sel).replace(/</g,'&lt;');
+  var msg=(r.cur===2)
+    ?'Semana 2 seguida con <b>'+nom+'</b>. El libro hace 3 semanas con el ejercicio y luego valora pasar a una progresión: la semana que viene toca decidir.'
+    :'Ya van <b>'+r.cur+' semanas</b> seguidas con <b>'+nom+'</b>. Según el libro toca valorar: si lo dominas y te gusta cómo se ve, pasa a una progresión; si hay dolor o mala técnica, regresa. Decide tu ojo, no el calendario.';
+  return '<div style="font-size:11px;color:var(--orange);background:var(--orange-bg,var(--bg3));border-radius:6px;padding:4px 8px;margin:.2rem 0 .4rem;line-height:1.4;display:flex;align-items:flex-start;gap:8px">'
+    +'<span style="flex:1">📅 '+msg+'</span>'
+    +'<button data-ej="'+encodeURIComponent(ejR)+'" onclick="avisoSemanasOk(this)" style="flex-shrink:0;border:.5px solid var(--border2);background:var(--bg2);color:var(--text2);border-radius:10px;padding:2px 8px;font-size:10px;cursor:pointer">Sigo igual</button>'
+    +'</div>';
+}
+function avisoSemanasOk(btn){
+  var ejR=decodeURIComponent(btn.getAttribute('data-ej')||'');
+  if(!ejR) return;
+  var r=semanasSeguidasEj(ejR);
+  if(!ST.avisoSemanas) ST.avisoSemanas={};
+  ST.avisoSemanas[progKeyActual()+'|'+getVarianteActual(ejR)]=r.cur; // vuelve a salir cuando pase otra semana
+  save();
+  renders.entreno();
+}
+
 function getUltimaSesion(ej){
   var ejC=(ej||'').replace(/&#39;/g,"'");
   var _eqU=ejNombresEquiv(ejC);
@@ -4969,6 +5018,7 @@ const renders={
             // [vEXT_032] variante elegida sin sesiones anteriores
             histInlineHtml='<div style="margin:.2rem 0 .4rem;padding:.3rem .5rem;background:var(--bg2);border-radius:8px;border-left:2px solid var(--border2);font-size:11px;color:var(--text3)">Sin historial de esta variante</div>';
           }
+          var avisoSemHtml=''; try{ if(!soloChk&&ejR.indexOf('__fin__')!==0) avisoSemHtml=avisoSemanasHtml(ejR); }catch(e){} // [vEXT_053]
           var ejQ=ej.replace(/'/g,"\\'");
           var ejSafe=ej.replace(/'/g,'&#39;');
           var pillsArr=[];
@@ -5006,6 +5056,7 @@ const renders={
             +'<button data-ej="'+ejSafe+'" onclick="abrirHistEj2(this)" style="border:none;background:transparent;color:var(--blue);cursor:pointer;padding:2px;font-size:17px;line-height:1"><i class="ti ti-chart-line"></i></button>'
             +'</div>'
             +notaProgHtml(ejR,fase,diaBoyleKey)
+            +(avisoSemHtml)
             +(histInlineHtml)
             +(info.tecnica?'<div style="font-size:11px;color:var(--text3);margin-bottom:5px;line-height:1.4">'+info.tecnica+'</div>':'')
             +(info.alerta?'<div style="font-size:11px;color:var(--orange);background:var(--orange-bg,var(--bg3));border-radius:6px;padding:3px 8px;margin-bottom:5px;line-height:1.4">'+info.alerta+'</div>':'')
@@ -10838,7 +10889,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_052';
+const APP_VERSION='vEXT_053';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

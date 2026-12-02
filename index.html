@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_050', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_051', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -3483,6 +3483,9 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
 // (el libro pide combinar ambos con 3 días) -> escalera ~5 min. Solo datos del libro: lo que no da, queda como "no consta".
 // own:true = usa su propia descripción; nl:true = "no es del libro"; v = búsqueda de vídeo.
 function calibVideo(q){ return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q); }
+var CAL_ESCALERA_3D=false;
+// [vEXT_051] Imágenes/vídeos propios por ejercicio: clave = nombre exacto del ejercicio, valor = {img:'url imagen', vid:'url vídeo'}. Si no hay, se usa la búsqueda de vídeo.
+var CAL_MEDIA={};
 function cal2026_3d(dB){
   var rod='Hacia abajo, del cuello a los gemelos. Unas 10 pasadas lentas por posición (el libro da 5-10 min en total). Si encuentras un punto sensible, quédate ahí con respiraciones lentas.';
   var fases=[
@@ -3496,18 +3499,24 @@ function cal2026_3d(dB){
       {n:'Rodillo: TFL y glúteo medio',d:rod,v:'foam rolling TFL gluteus medius',own:1},
       {n:'Rodillo: aductores',d:rod,v:'foam rolling adductors',own:1}
     ]},
-    {fase:'2 · Estáticos en frío (3 respiraciones)',tiempo:'~3 min',items:[
+    {fase:'2 · Estáticos en frío (3 respiraciones)',tiempo:'~5 min',items:[
       {n:'Cómo hacer los estáticos',d:'Cada estiramiento: 3 respiraciones, no por tiempo. Inhala 3 s por la nariz y exhala 6 s por la boca con los labios fruncidos. Se hacen antes del dinámico, con el cuerpo aún frío.',own:1},
       {n:'Estático de aductores (postura en V)',d:'Piernas abiertas en V. 3 respiraciones. El libro menciona la postura en V; el resto del detalle no consta.',v:'adductor stretch v stance',own:1},
-      {n:'Estático de flexores de cadera',d:'3 respiraciones por lado. El libro pide este grupo pero aquí no detalla la postura (no consta).',v:'hip flexor stretch',own:1},
-      {n:'Estático de isquios laterales',d:'3 respiraciones por lado. El libro lo pide como grupo; postura exacta no consta.',v:'lateral hamstring stretch',own:1},
+      {n:'Spiderman (estático de flexores de cadera)',d:'Posición de flexión: pon la pierna de un lado por fuera de la mano del mismo lado y la otra pierna atrás. La lumbar se mantiene plana. Desde ahí, empuja la cadera de atrás hacia delante con el glúteo para estirar el psoas. Apóyate en los brazos para reducir la presión. 3 respiraciones por lado.',v:'spiderman hip flexor stretch stationary',own:1},
+      {n:'Couch stretch en la pared (flexor de cadera y cuádriceps)',d:'Una rodilla en el suelo y el pie de esa misma pierna apoyado en la pared; acerca la espinilla a la pared todo lo que puedas. Clave: exhala fuerte, activa el abdomen profundo y trae las costillas sobre la pelvis, sin arquear la lumbar. 3 respiraciones por lado.',v:'couch stretch wall quad hip flexor',own:1},
+      {n:'Isquios en la pared (isquios laterales)',d:'Busca la distancia a la pared en la que el glúteo queda en el suelo y la lumbar con un ligero arco (el libro sugiere un pequeño rodillo lumbar). Piernas rectas, tobillos y dedos gordos tocándose: rota hacia dentro desde la cadera. La tensión suele estar en el lado de fuera del isquio; mejor posición neutra o ligera rotación interna. 3 respiraciones.',v:'wall hamstring stretch',own:1},
+      {n:'Isquios de pie (sobre cajón o mesa)',d:'Pie sobre una mesa o cajón algo por debajo de la cintura, con los pies mirando al frente. Para estirar el isquio mueve la pelvis, no flexiones la columna (los isquios se anclan a la pelvis). 3 respiraciones por lado.',v:'standing hamstring stretch box',own:1},
       {n:'Estático de rotadores de cadera',d:'3 respiraciones por lado. Estiramiento del glúteo/rotadores tumbado, rodilla cruzada hacia el pecho. NO ES DEL LIBRO: el libro pide el grupo pero no describe el ejercicio.',v:'figure 4 hip rotator stretch',own:1,nl:1}
     ]},
-    {fase:'3 · Movilidad y activación',tiempo:'~5 min',items:[
+    {fase:'3 · Movilidad y activación',tiempo:'~8 min',items:[
       {n:'Ankle rock (movilidad de tobillo)',d:'Balancea el tobillo adelante y atrás sin aguantar el estiramiento y con el talón siempre pegado al suelo (mejor sin zapatillas). 9 repeticiones: 3 hacia fuera (dedo pequeño), 3 rectas y 3 con la rodilla hacia dentro, por delante del dedo gordo.',v:'ankle mobility drill ankle rock',own:1},
       {n:'Leg swings (tobillo y cadera)',d:'Pie de apoyo siempre en el suelo. El balanceo debe meter movimiento rotatorio en el pie y el tobillo. Repeticiones: no constan.',v:'leg swings mobility',own:1},
-      {n:'Spiderman con rotación (movilidad de cadera y T-spine)',d:'Zancada profunda con la mano al suelo y rotación del tronco hacia arriba. Respiraciones: 2×5 por lado (la cifra que ya usa tu app). Detalle del libro no consta.',v:'spiderman stretch thoracic rotation',own:1},
-      {n:'Split squat sin peso',d:'Activación de cadera y rodilla, muy lento y controlado. Repeticiones: no constan.',v:'bodyweight split squat form',own:1},
+      {n:'V-stance rotational reach (movilidad de dorsal)',d:'Pies lo más separados posible (postura en V). Manos al suelo (o sobre un rodillo si no llegas). Alcanza con una mano primero hacia el pie contrario y luego hacia arriba todo lo que puedas. La V bloquea la lumbar y pasa el giro a la zona dorsal. 3 alcances por lado, con exhalación grande en cada uno.',v:'v stance rotational reach thoracic',own:1},
+      {n:'Split squat sin peso',d:'Movilidad de cadera en el plano sagital, en el sitio. El libro hace 3 semanas de split squat en el sitio antes de pasar a zancadas, para evitar agujetas. Repeticiones: no constan.',v:'bodyweight split squat form',own:1},
+      {n:'Reaching single-leg straight-leg deadlift (sin peso)',d:'Versión con peso corporal de la progresión de fuerza del SLDL. En el libro es un ejercicio estándar del calentamiento en días de velocidad. Repeticiones: no constan.',v:'reaching single leg straight leg deadlift bodyweight',own:1},
+      {n:'Flexión de cadera en pared (wall hip flexion)',d:'Semiarrodillado frente a la pared, brazos estirados y manos en la pared a la altura del hombro. Intenta levantar el pie de delante del suelo y aguanta 5 s. 3 repeticiones y cambias de pie. Es un buen ejercicio de calentamiento o activación.',v:'wall hip flexion half kneeling isometric',own:1},
+      {n:'Band pull-apart (goma de hombro)',d:'Goma de 1 a 2 cm sujeta delante del cuerpo, brazos estirados a la altura del pecho; intenta separarla. El hombro se mueve en el plano transversal y las escápulas estabilizan. Mejor frente a un espejo para ver asimetrías. 15-20 repeticiones, o hasta que la técnica se rompa.',v:'band pull apart shoulder warm up',own:1},
+      {n:'Band overhead press (goma de hombro)',d:'La goma sobre la cabeza, estirándola para activar los estabilizadores de la escápula, como si presionaras una barra por encima. Mantén la tensión y no encojas los hombros. 1-2 series de 15-20 repeticiones.',v:'band overhead press shoulder prehab',own:1},
       {n:'Supine floor slide',d:'Tumbado, retrae y deprime las escápulas, manos y muñecas planas en el suelo (idealmente el dorso de ambas manos toca el suelo). Al deslizar arriba presiona suave con los antebrazos. Hasta el punto de molestia, sin forzar. Repeticiones: no constan.',v:'floor slides shoulder mobility',own:1}
     ]},
     {fase:'4 · Dinámico lineal (20 m cada uno)',tiempo:'~10 min',items:[
@@ -3536,7 +3545,7 @@ function cal2026_3d(dB){
       {n:'Lateral crawl',d:'Gateo lateral: calienta el core y la zona escapulotorácica. Cuidado si tus muñecas se resienten.',v:'lateral crawl exercise',own:1}
     ]}
   ];
-  if(dB==='D1'||dB==='D3'){
+  if(CAL_ESCALERA_3D&&(dB==='D1'||dB==='D3')){ // [vEXT_051] escalera desactivada por ahora (el libro no dice cómo combinarla con lineal+lateral)
     fases.push({fase:'6 · Escalera (agility ladder)',tiempo:'~5 min',items:[
       {n:'Escalera: normas del libro',d:'Unos 5 min, dos días por semana (aquí D1 y D3). Medias escaleras de unos 5 m. Incluye al menos un ejercicio frontal, uno sagital y uno rotatorio. Lo que empieza de frente, repítelo hacia atrás. Series y repeticiones: no constan. Nota: elegir D1 y D3 es decisión de la app.',own:1},
       {n:'Escalera: In-in-out-out',d:'Cuatro tiempos. Hacia delante: empiezas con los pies a horcajadas sobre la escalera y avanzas dentro-dentro-fuera-fuera (los dos pies de fuera entran y salen de las cajas). A derecha/izquierda, empiezas de cara a la escalera.',v:'agility ladder in in out out',own:1},
@@ -9447,7 +9456,7 @@ function renderProtoSeccion(tipo){
   if(tipo==='cal'&&r.k==='auto'&&dB!=='Descanso'){
     var isLinear=dB==='D1'||dB==='D3';
     banner=isLinear?'⚡ LINEAR — Chest Pass + Sprint Lineal':'🔄 MULTI-DIRECTION — Rotatory / Overhead Med Ball';
-    if(esProg2026()&&modo3d()) banner=isLinear?'🔥 CALENTAMIENTO 3 DÍAS — Lineal + Lateral + Escalera':'🔥 CALENTAMIENTO 3 DÍAS — Lineal + Lateral';
+    if(esProg2026()&&modo3d()) banner=isLinear?'🔥 CALENTAMIENTO 3 DÍAS — Lineal + Lateral':'🔥 CALENTAMIENTO 3 DÍAS — Lineal + Lateral';
     colorTipo=isLinear?'var(--blue)':'var(--orange)';
     bgTipo=isLinear?'var(--blue-bg)':'var(--orange-bg,#faeeda)';
   } else banner=protoEsc(r.etiqueta);
@@ -9470,6 +9479,7 @@ function renderProtoSeccion(tipo){
     var isExplOpen=!!protoExplOpen[tipo+s.sk+key];
     var explText=ex.own?desc:getExplicacion(nom,desc);
     var ejImgs=ex.own?[]:getEjImgs(nom);
+    var cMedia=(ex.own&&CAL_MEDIA[nom])||null; if(cMedia&&cMedia.img) ejImgs=[cMedia.img];
     var k=protoEsc(key);
     var h='<div style="padding:.45rem 0;border-bottom:.5px solid var(--border)"><div style="display:flex;align-items:flex-start;gap:10px">';
     h+='<div data-k="'+k+'" onclick="protoTick('+T+',this.dataset.k)" style="flex-shrink:0;margin-top:1px;width:22px;height:22px;border-radius:50%;background:'+(isDone?'var(--green-bg)':'var(--bg3)')+';border:.5px solid '+(isDone?'rgba(99,153,34,.4)':'var(--border2)')+';display:flex;align-items:center;justify-content:center;cursor:pointer">'+(isDone?'<i class="ti ti-check" style="font-size:12px;color:var(--green-text)"></i>':'')+'</div>';
@@ -9481,7 +9491,7 @@ function renderProtoSeccion(tipo){
     h+='</div>';
     if(isExplOpen) h+='<div style="font-size:11px;color:var(--text3);line-height:1.4;margin-top:4px;background:var(--bg3);border-radius:6px;padding:.4rem .55rem">'+protoEsc(explText||'Sin descripción todavía.')+'</div>';
     if(ex.nl) h+='<span style="font-size:10px;background:var(--orange-bg,#faeeda);color:var(--orange,#b45309);border-radius:10px;padding:1px 7px;margin-top:3px;margin-right:4px;display:inline-block;font-weight:700">no es del libro</span>';
-    if(ex.v) h+='<a href="'+calibVideo(ex.v)+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);text-decoration:none;display:inline-block;margin-top:3px"><i class="ti ti-player-play"></i> Ver vídeo</a>';
+    if(ex.v) h+='<a href="'+(cMedia&&cMedia.vid?protoEsc(cMedia.vid):calibVideo(ex.v))+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);text-decoration:none;display:inline-block;margin-top:3px"><i class="ti ti-player-play"></i> Ver vídeo</a>';
     if(t) h+='<span style="font-size:10px;background:var(--bg3);color:'+col+';border-radius:10px;padding:1px 7px;margin-top:3px;display:inline-block">'+protoEsc(t)+'</span>';
     if(tipo==='cal'&&ST.espacioReducido){
       var nota=notaEspacioReducido(nom);
@@ -10827,7 +10837,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_050';
+const APP_VERSION='vEXT_051';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

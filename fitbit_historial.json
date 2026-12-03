@@ -1,14 +1,14 @@
 {
-  "actualizado": "2026-12-02T12:57:13.080281+00:00",
+  "actualizado": "2026-12-03T17:04:15.500646+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
     "ultimo_dato": {
-      "pasos": "2026-12-02",
-      "fc_reposo": "2026-12-02",
-      "hrv": "2026-12-02",
-      "sueno_total_min": "2026-12-02",
-      "calorias_dia": "2026-12-02",
+      "pasos": "2026-12-03",
+      "fc_reposo": "2026-12-03",
+      "hrv": "2026-12-03",
+      "sueno_total_min": "2026-12-03",
+      "calorias_dia": "2026-12-03",
       "peso_kg": "2026-12-01"
     }
   },
@@ -3995,7 +3995,7 @@
       ],
       "pasos": 13454,
       "distancia_km": 9.85,
-      "minutos_activos": 513,
+      "minutos_activos": 140,
       "fc_reposo": 50.0,
       "hrv": 38.85,
       "spo2": 92.5,
@@ -4082,26 +4082,53 @@
           "fc_max": null
         }
       ],
+      "peso_kg": 87.4,
       "sueno_total_min": 474,
       "sueno_profundo_min": 81,
       "sueno_ligero_min": 306,
-      "sueno_rem_min": 87,
-      "peso_kg": 87.4
+      "sueno_rem_min": 87
     },
     "2026-12-02": {
-      "pasos": 2671,
-      "distancia_km": 2.0,
-      "minutos_activos": 143,
-      "calorias_dia": 1346.93,
-      "fc_reposo": 53.0,
+      "pasos": 6224,
+      "distancia_km": 4.67,
+      "minutos_activos": 322,
+      "calorias_dia": 2569.12,
+      "fc_reposo": 54.0,
       "hrv": 34.25,
       "spo2": 96.1,
       "fr_respiratoria": 13.6,
+      "actividadesFitbit": [],
       "sueno_total_min": 483,
       "sueno_profundo_min": 75,
       "sueno_ligero_min": 303,
-      "sueno_rem_min": 105,
-      "actividadesFitbit": []
+      "sueno_rem_min": 105
+    },
+    "2026-12-03": {
+      "pasos": 4821,
+      "distancia_km": 3.6,
+      "minutos_activos": 223,
+      "calorias_dia": 1983.85,
+      "fc_reposo": 54.0,
+      "hrv": 34.8,
+      "spo2": 95.8,
+      "fr_respiratoria": 14.6,
+      "sueno_total_min": 381,
+      "sueno_profundo_min": 79,
+      "sueno_ligero_min": 237,
+      "sueno_rem_min": 65,
+      "actividadesFitbit": [
+        {
+          "id": "6966671096686342544",
+          "tipo": "STRENGTH_TRAINING",
+          "nombre": "Fortalecimiento muscular",
+          "inicio": "2026-12-03T15:00:30Z",
+          "fin": "2026-12-03T15:16:05Z",
+          "duracion_min": 16,
+          "calorias": 64,
+          "fc_media": 91,
+          "fc_max": null
+        }
+      ]
     }
   }
 }

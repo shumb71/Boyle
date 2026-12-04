@@ -1,14 +1,14 @@
 {
-  "actualizado": "2026-12-03T17:04:15.500646+00:00",
+  "actualizado": "2026-12-04T09:31:44.043708+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
     "ultimo_dato": {
-      "pasos": "2026-12-03",
-      "fc_reposo": "2026-12-03",
+      "pasos": "2026-12-04",
+      "fc_reposo": "2026-12-04",
       "hrv": "2026-12-03",
       "sueno_total_min": "2026-12-03",
-      "calorias_dia": "2026-12-03",
+      "calorias_dia": "2026-12-04",
       "peso_kg": "2026-12-01"
     }
   },
@@ -4008,7 +4008,7 @@
     "2026-11-29": {
       "pasos": 7235,
       "distancia_km": 5.4,
-      "minutos_activos": 308,
+      "minutos_activos": 297,
       "calorias_dia": 2714.32,
       "fc_reposo": 52.0,
       "hrv": 36.7,
@@ -4091,7 +4091,7 @@
     "2026-12-02": {
       "pasos": 6224,
       "distancia_km": 4.67,
-      "minutos_activos": 322,
+      "minutos_activos": 323,
       "calorias_dia": 2569.12,
       "fc_reposo": 54.0,
       "hrv": 34.25,
@@ -4104,18 +4104,14 @@
       "sueno_rem_min": 105
     },
     "2026-12-03": {
-      "pasos": 4821,
-      "distancia_km": 3.6,
-      "minutos_activos": 223,
-      "calorias_dia": 1983.85,
+      "pasos": 7533,
+      "distancia_km": 5.64,
+      "minutos_activos": 418,
+      "calorias_dia": 2845.44,
       "fc_reposo": 54.0,
       "hrv": 34.8,
       "spo2": 95.8,
       "fr_respiratoria": 14.6,
-      "sueno_total_min": 381,
-      "sueno_profundo_min": 79,
-      "sueno_ligero_min": 237,
-      "sueno_rem_min": 65,
       "actividadesFitbit": [
         {
           "id": "6966671096686342544",
@@ -4128,7 +4124,19 @@
           "fc_media": 91,
           "fc_max": null
         }
-      ]
+      ],
+      "sueno_total_min": 381,
+      "sueno_profundo_min": 79,
+      "sueno_ligero_min": 237,
+      "sueno_rem_min": 65
+    },
+    "2026-12-04": {
+      "pasos": 2474,
+      "distancia_km": 1.85,
+      "minutos_activos": 118,
+      "calorias_dia": 1065.55,
+      "fc_reposo": 54.0,
+      "actividadesFitbit": []
     }
   }
 }

@@ -4530,43 +4530,71 @@
     },
     "2026-12-03": {
       "fecha": "2026-12-03",
-      "pasos": null,
-      "calorias_dia": null,
-      "calorias_activas": null,
-      "distancia_km": 0.0,
-      "minutos_activos": null,
-      "fc_reposo": null,
-      "estres_medio": null
+      "pasos": 4216,
+      "calorias_dia": 2228.0,
+      "calorias_activas": 129.0,
+      "distancia_km": 3.47,
+      "minutos_activos": 0,
+      "fc_reposo": 57,
+      "estres_medio": 48
     },
     "2026-12-04": {
       "fecha": "2026-12-04",
-      "pasos": null,
-      "calorias_dia": null,
-      "calorias_activas": null,
-      "distancia_km": 0.0,
-      "minutos_activos": null,
-      "fc_reposo": null,
-      "estres_medio": null
+      "pasos": 2634,
+      "calorias_dia": 2133.0,
+      "calorias_activas": 34.0,
+      "distancia_km": 2.17,
+      "minutos_activos": 0,
+      "fc_reposo": 46,
+      "estres_medio": 15,
+      "sueno_total_min": 310,
+      "sueno_profundo_min": 82,
+      "sueno_ligero_min": 188,
+      "sueno_rem_min": 40,
+      "sueno_puntuacion": 69
     },
     "2026-12-05": {
       "fecha": "2026-12-05",
-      "pasos": null,
-      "calorias_dia": null,
-      "calorias_activas": null,
-      "distancia_km": 0.0,
-      "minutos_activos": null,
-      "fc_reposo": null,
-      "estres_medio": null
+      "pasos": 9977,
+      "calorias_dia": 2322.0,
+      "calorias_activas": 223.0,
+      "distancia_km": 8.22,
+      "minutos_activos": 0,
+      "fc_reposo": 53,
+      "estres_medio": 34
     },
     "2026-12-06": {
       "fecha": "2026-12-06",
-      "pasos": null,
-      "calorias_dia": null,
-      "calorias_activas": null,
-      "distancia_km": 0.0,
-      "minutos_activos": null,
-      "fc_reposo": null,
-      "estres_medio": null
+      "pasos": 7811,
+      "calorias_dia": 2190.0,
+      "calorias_activas": 395.0,
+      "distancia_km": 6.46,
+      "minutos_activos": 44,
+      "fc_reposo": 48,
+      "estres_medio": 17,
+      "sueno_total_min": 397,
+      "sueno_profundo_min": 57,
+      "sueno_ligero_min": 304,
+      "sueno_rem_min": 36,
+      "sueno_puntuacion": 68,
+      "actividades": [
+        {
+          "nombre": "Fuerza",
+          "tipo": "strength_training",
+          "duracion_min": 115,
+          "calorias": 511.0,
+          "fc_media": 97.0,
+          "fc_max": 165.0
+        }
+      ],
+      "fuerza": {
+        "nombre": "Fuerza",
+        "tipo": "strength_training",
+        "duracion_min": 115,
+        "calorias": 511.0,
+        "fc_media": 97.0,
+        "fc_max": 165.0
+      }
     }
   },
   "actualizado": "2026-12-06"

@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-06T11:30:12.022798+00:00",
+  "actualizado": "2026-12-06T19:59:16.178670+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
@@ -4091,7 +4091,7 @@
     "2026-12-02": {
       "pasos": 6224,
       "distancia_km": 4.67,
-      "minutos_activos": 317,
+      "minutos_activos": 92,
       "calorias_dia": 2569.12,
       "fc_reposo": 54.0,
       "hrv": 34.25,
@@ -4186,11 +4186,45 @@
       "sueno_rem_min": 68
     },
     "2026-12-06": {
-      "pasos": 3143,
-      "distancia_km": 2.34,
-      "calorias_dia": 1239.41,
-      "actividadesFitbit": [],
-      "minutos_activos": 165,
+      "pasos": 8227,
+      "distancia_km": 6.08,
+      "calorias_dia": 2542.87,
+      "actividadesFitbit": [
+        {
+          "id": "6189767550399941760",
+          "tipo": "WALKING",
+          "nombre": "Caminar",
+          "inicio": "2026-12-06T18:45:41.200Z",
+          "fin": "2026-12-06T19:10:44.200Z",
+          "duracion_min": 25,
+          "calorias": 191,
+          "fc_media": 97,
+          "fc_max": null
+        },
+        {
+          "id": "1822325013780747608",
+          "tipo": "STRENGTH_TRAINING",
+          "nombre": "Fortalecimiento muscular",
+          "inicio": "2026-12-06T17:59:19.200Z",
+          "fin": "2026-12-06T18:45:41.200Z",
+          "duracion_min": 46,
+          "calorias": 217,
+          "fc_media": 106,
+          "fc_max": null
+        },
+        {
+          "id": "9129052394630908592",
+          "tipo": "TREADMILL_WALK",
+          "nombre": "Caminar en cinta de correr",
+          "inicio": "2026-12-06T17:32:34.800Z",
+          "fin": "2026-12-06T17:50:09.800Z",
+          "duracion_min": 18,
+          "calorias": 101,
+          "fc_media": 84,
+          "fc_max": null
+        }
+      ],
+      "minutos_activos": 366,
       "fc_reposo": 54.0,
       "hrv": 28.85,
       "spo2": 94.3,

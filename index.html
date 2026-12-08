@@ -622,7 +622,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_067', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_068', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -1460,7 +1460,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     <div class="ig" id="ig-dist" style="display:none"><label>Distancia (metros)</label><input type="number" id="m-d" placeholder="20" min="1" inputmode="numeric"></div>
     <div class="ig"><label>RPE — esfuerzo 1-10</label><input type="number" id="m-rpe" placeholder="7" min="1" max="10" inputmode="numeric"></div>
     <div class="ig"><label>Nota (opcional)</label><input type="text" id="m-n" placeholder="Todo bien..."></div>
-    <div class="ig" id="ig-dec"><label>Próxima vez con este ejercicio</label>
+    <div class="ig" id="ig-dec"><label>Próxima vez con este ejercicio</label><div id="boyle-progression-history" style="font-size:12px;line-height:1.6;margin:8px 0;color:var(--text2)"></div>
       <div style="display:flex;gap:8px">
         <button type="button" id="mdec-up" onclick="setDecEj('up')" aria-label="Subir carga" style="flex:1;padding:8px;border-radius:var(--rs);border:.5px solid var(--border2);font-size:18px;cursor:pointer;background:var(--bg3);color:var(--text2)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         <button type="button" id="mdec-eq" onclick="setDecEj('eq')" aria-label="Mantener carga" style="flex:1;padding:8px;border-radius:var(--rs);border:.5px solid var(--border2);font-size:18px;cursor:pointer;background:var(--bg3);color:var(--text2)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"/></svg></button>
@@ -5861,6 +5861,20 @@ function decIconoHtml(d,sz){
   return '<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" title="'+DEC_TXT[d]+'" style="color:var(--text2);vertical-align:middle"><path d="'+P[d]+'"/></svg>';
 }
 function pintarDecBtns(){
+  var panel=document.getElementById('boyle-progression-history');
+  if(panel){
+    panel.textContent='';
+    var rows=getHistorialEjInline(mEj||'',5).filter(function(h){return h.fecha<hoyLocal();});
+    var title=document.createElement('strong');title.textContent='Últimos registros · '+getVarianteActual(mEj||'');panel.appendChild(title);
+    var labels={up:'↑ Subir',eq:'= Mantener',down:'↓ Bajar'};
+    rows.forEach(function(h){
+      var line=document.createElement('div');
+      line.style.cssText='padding:4px 0;border-bottom:1px solid var(--border)';
+      line.textContent=h.fecha+' · '+h.sets.map(function(z){var p=z.peso??z.p;var r=z.reps??z.r;return (p==null?'—':p+' kg')+' × '+(z.tipo==='tiempo'?(z.t||0)+' s':z.tipo==='distancia'?(z.dist||0)+' m':(r??'—'))+(z.rpe!=null?' @'+z.rpe:'');}).join(' / ')+(labels[h.dec]?' · '+labels[h.dec]:'');
+      panel.appendChild(line);
+    });
+    var note=document.createElement('div');note.style.fontWeight='600';note.textContent=rows.length?(labels[rows[0].dec]?'Decisión anterior: '+labels[rows[0].dec]:'Sin decisión anterior registrada'):'Sin registros anteriores de esta variante';panel.appendChild(note);
+  }
   var ejClean=mEj||'';
   var d=(ST.decEj&&ST.decEj[diaDayPrefix(ST.dia)+ejClean])||null;
   ['up','eq','down'].forEach(function(v){
@@ -10941,7 +10955,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_067';
+const APP_VERSION='vEXT_068';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

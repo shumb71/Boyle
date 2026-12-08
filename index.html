@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_054', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_055', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -10891,7 +10891,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_054';
+const APP_VERSION='vEXT_055';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -14079,7 +14079,7 @@ renders.biblio=renderBiblioteca;
     clearTimeout(timer);
     var p=document.createElement('section'); p.id='boyle-diagnostic';
     p.setAttribute('role','status');
-    p.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;z-index:99999;background:var(--card,#fff);color:var(--text,#222);border:1px solid #888;border-radius:12px;padding:16px;box-shadow:0 4px 20px #0003';
+    p.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;z-index:99999;background:#ffffff;color:#17212b;border:2px solid #175b9e;border-radius:12px;padding:16px;box-shadow:0 4px 20px #0003';
     var title=document.createElement('strong'); title.textContent='Boyle · Diagnóstico inicial'; p.appendChild(title);
     function line(t){var d=document.createElement('div');d.style.marginTop='8px';d.textContent=t;p.appendChild(d);}
     if(!report) line('Histórico remoto todavía no verificado. Puedes continuar.');
@@ -14098,7 +14098,7 @@ renders.biblio=renderBiblioteca;
       line('Aviso de backup local resuelto: '+(ST.ultimoBackupLocal||'sin registro')+' (no confirma descarga)');
     }
     line('Este diagnóstico no modifica datos.');
-    var b=document.createElement('button');b.type='button';b.textContent='Continuar';b.style.marginTop='12px';b.onclick=function(){p.remove();};p.appendChild(b);
+    var b=document.createElement('button');b.type='button';b.textContent='Continuar';b.style.cssText='margin-top:12px;background:#175b9e;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600';b.onclick=function(){p.remove();};p.appendChild(b);
     document.body.appendChild(p);
     if(auto && report && !report.cached && !report.onlyLocal.length && !report.onlyRemote.length && !report.diff.length) timer=setTimeout(function(){p.remove();},2500);
   }

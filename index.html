@@ -1265,6 +1265,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   <div class="screen" id="s-config">
     <div class="ph"><h1>Config</h1><div id="fb-dot-config" style="width:9px;height:9px;border-radius:50%;background:#adadad;flex-shrink:0;align-self:center;margin-left:auto" title="Firebase sync"></div></div>
+    <div class="card"><div class="card-lbl">Salud del sistema</div><button id="boyle-diag-open" class="bkbtn" type="button">Consultar diagnóstico</button></div>
     <!-- FIREBASE SYNC PANEL -->
     <div class="card" style="border:.5px solid rgba(99,153,34,.3)">
       <div class="card-lbl" style="color:var(--green)">☁️ Sync en tiempo real</div>
@@ -14090,6 +14091,12 @@ renders.biblio=renderBiblioteca;
       if(report.diff.length) line('Diferencias: '+report.diff.join(', '));
       line(report.cached?'Datos remotos de caché: no verificados en servidor.':'Comparación anterior a la reconciliación habitual.');
     }
+    if(typeof ST!=='undefined'){
+      line('Garmin: '+(ST.garminActualizado||'sin descarga registrada'));
+      line('Fitbit: '+(ST.fitbitActualizado||'sin descarga registrada'));
+      line('Último dato Fitbit: '+(ST.fitbitUltimoDato||'no disponible'));
+      line('Aviso de backup local resuelto: '+(ST.ultimoBackupLocal||'sin registro')+' (no confirma descarga)');
+    }
     line('Este diagnóstico no modifica datos.');
     var b=document.createElement('button');b.type='button';b.textContent='Continuar';b.style.marginTop='12px';b.onclick=function(){p.remove();};p.appendChild(b);
     document.body.appendChild(p);
@@ -14102,7 +14109,7 @@ renders.biblio=renderBiblioteca;
     show(true);
   };
   document.addEventListener('DOMContentLoaded',function(){
-    var btn=document.createElement('button');btn.type='button';btn.textContent='Diagnóstico';btn.style.cssText='position:fixed;bottom:85px;right:8px;z-index:1000;font-size:12px;padding:6px;border-radius:8px';btn.onclick=function(){show(false);};document.body.appendChild(btn);
+    var btn=document.getElementById('boyle-diag-open');if(btn)btn.onclick=function(){show(false);};
     setTimeout(function(){if(!report)show(true);},8000);
   });
 })();

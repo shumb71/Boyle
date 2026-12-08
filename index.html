@@ -4229,6 +4229,7 @@ async function cargarDesdeSubcollections(uid){
       ST.fechaSesiones[d.fecha]=d.diaCiclo||0;
     }
   });
+  try { if(window.boyleDiagnosticoCapturar) window.boyleDiagnosticoCapturar(_localSesiones,sesSnap); } catch(e) { console.warn('Diagnóstico:',e); }
   // Reconciliación: subir a Firestore sesiones del localStorage no presentes
   var _fbFechas={};
   sesSnap.forEach(function(doc){if(doc.data().fecha)_fbFechas[doc.data().fecha]=true;});
@@ -10889,7 +10890,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_053';
+const APP_VERSION='vEXT_054';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -14058,6 +14059,53 @@ renders.biblio=renderBiblioteca;
 })();
 /* =================== FIN BIBLIOTECA (Raindrop) =================== */
 
+</script>
+
+<script>
+// vEXT_054: diagnóstico de solo lectura, previo a reconciliación.
+(function(){
+  var report=null, timer=null;
+  function canonical(x){
+    if(Array.isArray(x)) return x.map(canonical);
+    if(x && typeof x==='object'){
+      var o={}; Object.keys(x).sort().forEach(function(k){
+        if(k!=='updatedAt' && k!=='fecha') o[k]=canonical(x[k]);
+      }); return o;
+    } return x;
+  }
+  function show(auto){
+    var old=document.getElementById('boyle-diagnostic'); if(old) old.remove();
+    clearTimeout(timer);
+    var p=document.createElement('section'); p.id='boyle-diagnostic';
+    p.setAttribute('role','status');
+    p.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;z-index:99999;background:var(--card,#fff);color:var(--text,#222);border:1px solid #888;border-radius:12px;padding:16px;box-shadow:0 4px 20px #0003';
+    var title=document.createElement('strong'); title.textContent='Boyle · Diagnóstico inicial'; p.appendChild(title);
+    function line(t){var d=document.createElement('div');d.style.marginTop='8px';d.textContent=t;p.appendChild(d);}
+    if(!report) line('Histórico remoto todavía no verificado. Puedes continuar.');
+    else {
+      line('Sesiones completadas: local '+report.local+' / Firebase '+report.remote);
+      line('Solo local: '+report.onlyLocal.length+' · Solo Firebase: '+report.onlyRemote.length+' · Diferentes: '+report.diff.length);
+      if(report.onlyLocal.length) line('Solo local: '+report.onlyLocal.join(', '));
+      if(report.onlyRemote.length) line('Solo Firebase: '+report.onlyRemote.join(', '));
+      if(report.diff.length) line('Diferencias: '+report.diff.join(', '));
+      line(report.cached?'Datos remotos de caché: no verificados en servidor.':'Comparación anterior a la reconciliación habitual.');
+    }
+    line('Este diagnóstico no modifica datos.');
+    var b=document.createElement('button');b.type='button';b.textContent='Continuar';b.style.marginTop='12px';b.onclick=function(){p.remove();};p.appendChild(b);
+    document.body.appendChild(p);
+    if(auto && report && !report.cached && !report.onlyLocal.length && !report.onlyRemote.length && !report.diff.length) timer=setTimeout(function(){p.remove();},2500);
+  }
+  window.boyleDiagnosticoCapturar=function(local,snap){
+    var remote={};snap.forEach(function(doc){var d=doc.data();if(d.fecha&&d.completado)remote[d.fecha]=d;});
+    var a=Object.keys(local).filter(function(k){return local[k]&&local[k].completado;}).sort(), b=Object.keys(remote).sort();
+    report={local:a.length,remote:b.length,onlyLocal:a.filter(function(k){return !remote[k];}),onlyRemote:b.filter(function(k){return a.indexOf(k)<0;}),diff:a.filter(function(k){return remote[k]&&JSON.stringify(canonical(local[k]))!==JSON.stringify(canonical(remote[k]));}),cached:!!(snap.metadata&&snap.metadata.fromCache)};
+    show(true);
+  };
+  document.addEventListener('DOMContentLoaded',function(){
+    var btn=document.createElement('button');btn.type='button';btn.textContent='Diagnóstico';btn.style.cssText='position:fixed;bottom:85px;right:8px;z-index:1000;font-size:12px;padding:6px;border-radius:8px';btn.onclick=function(){show(false);};document.body.appendChild(btn);
+    setTimeout(function(){if(!report)show(true);},8000);
+  });
+})();
 </script>
 </body>
 </html>

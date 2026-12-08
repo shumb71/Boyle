@@ -622,7 +622,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_066', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_067', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -7311,7 +7311,38 @@ function datosParaBackup(){
   return JSON.stringify(clon,null,2);
 }
 
+var boyleBackupBusy=false;
+async function boyleArchive(token,parent,id,datos,fecha){
+ var d=new Date(fecha+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));
+ var lunes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ var periods=[['semanales','semana_'+lunes+'.json'],['mensuales','mes_'+fecha.slice(0,7)+'.json']];
+ var headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
+ for(var pair of periods){
+  var folder=await getOrCreateSubFolder(parent,pair[0]);if(!folder)throw Error('Carpeta '+pair[0]);
+  var q="name='"+pair[1]+"' and '"+folder+"' in parents and trashed=false";
+  var list=await fetch('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id)',{headers:headers});
+  if(!list.ok)throw Error('Consulta archivo '+list.status);
+  var files=(await list.json()).files||[];
+  if(!files.length){
+   var copy=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'/copy?fields=id',{method:'POST',headers:headers,body:JSON.stringify({name:pair[1],parents:[folder]})});
+   if(!copy.ok)throw Error('Copia archivo '+copy.status);
+   var c=await copy.json();
+   var check=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(c.id)+'?alt=media',{headers:headers,cache:'no-store'});
+   if(!check.ok||await check.text()!==datos)throw Error('Archivo no verificado '+pair[0]);
+  }else{
+   var check=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(files[0].id)+'?alt=media',{headers:headers,cache:'no-store'});
+   if(!check.ok)throw Error('Archivo existente inaccesible');
+   var old=await check.json();if(!old.historialFechas||!old.sets)throw Error('Archivo existente inválido');
+  }
+ }
+ localStorage.setItem('boyleArchiveDay',fecha);
+}
 async function backupJSONDrive(){
+ if(boyleBackupBusy||!fbReady||!fbUser)return false;
+ boyleBackupBusy=true;
+ try{return await boyleBackupImpl();}finally{boyleBackupBusy=false;}
+}
+async function boyleBackupImpl(){
   var token=await getGdriveToken();
   if(!token) return; // silencioso — no molestar al usuario
   try{
@@ -7348,6 +7379,7 @@ async function backupJSONDrive(){
     ST.ultimoBackupDriveConfirmado=new Date().toISOString();
     ST.ultimoBackup=new Date().toISOString();
     save();
+    try{await boyleArchive(token,backupFolderId,confirmacion.id,datos,fecha);}catch(e){console.warn('Archivo periódico:',e);}
     console.log('Backup JSON verificado en Drive:', nombre);
     return true;
   }catch(e){
@@ -10909,7 +10941,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_066';
+const APP_VERSION='vEXT_067';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -14182,5 +14214,12 @@ async function syncAnalytics(){
 document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('s-config');if(!c)return;var p=document.createElement('div');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #888;border-radius:8px';p.innerHTML='<strong>Boyle Analytics</strong><p id="analytics-status">Sin sincronizar</p><button id="analytics-sync">Crear / actualizar hoja</button> <a id="analytics-link" target="_blank" rel="noopener" style="display:none">Abrir hoja</a>';c.prepend(p);var authInfo=document.createElement('button');authInfo.textContent='Comprobar identidad Firebase';authInfo.style.cssText='display:block;margin:10px 0;padding:8px';p.appendChild(authInfo);var authReport=document.createElement('p');p.appendChild(authReport);authInfo.onclick=function(){authReport.textContent=fbUser&&fbReady?'UID: '+fbUser.uid+' · Proveedor: '+fbUser.providerData.map(function(x){return x.providerId;}).join(', '):'No hay sesión Firebase activa';};try{var last=JSON.parse(localStorage.getItem('boyleAnalyticsLastSuccess')||'null');if(last){document.getElementById('analytics-status').textContent='Última actualización: '+new Date(last.fecha).toLocaleString()+' · '+last.sesiones+' sesiones, '+last.series+' series';var al=document.getElementById('analytics-link');al.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(last.id)+'/edit';al.style.display='inline';}}catch(e){}var bp=document.createElement('div');bp.style.cssText='padding:16px;margin:12px 0;border:1px solid #888;border-radius:8px';bp.innerHTML='<strong>Copias verificadas</strong><p id="backup-verified-status"></p><button id="backup-verify-now">Crear y verificar copia Drive</button>';c.prepend(bp);var bs=document.getElementById('backup-verified-status');function showBackup(){try{var v=JSON.parse(localStorage.getItem('boyleBackupVerified')||'null');bs.textContent=v?'Última copia comprobada: '+new Date(v.fecha).toLocaleString()+' · '+v.sesiones+' sesiones':'Sin copia verificada en este dispositivo';}catch(e){bs.textContent='Sin copia verificada';}}showBackup();var test=document.createElement('button');test.textContent='Simular recuperación (solo lectura)';test.style.cssText='display:block;margin-top:10px;padding:8px';bp.appendChild(test);var report=document.createElement('p');report.style.whiteSpace='pre-wrap';bp.appendChild(report);test.onclick=async function(){test.disabled=true;report.textContent='Comprobando…';try{var v=JSON.parse(localStorage.getItem('boyleBackupVerified')||'null');if(!v||!v.id)throw Error('Crea primero una copia verificada');var token=await getGdriveToken();if(!token)throw Error('Conecta Google Drive');var resp=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(v.id)+'?alt=media',{headers:{Authorization:'Bearer '+token},cache:'no-store'});if(!resp.ok)throw Error('Drive HTTP '+resp.status);var copy=await resp.json();if(!copy||!copy.historialFechas||!copy.sets)throw Error('Estructura incompleta');function completed(h){return Object.keys(h||{}).filter(function(f){return h[f]&&h[f].completado;});}function count(h){return completed(h).reduce(function(n,f){return n+(h[f].ejerciciosRealizados||[]).reduce(function(m,e){return m+(e.sets||[]).filter(Boolean).length;},0);},0);}function canon(o){if(Array.isArray(o))return o.map(canon);if(o&&typeof o==='object'){var x={};Object.keys(o).sort().forEach(function(k){x[k]=canon(o[k]);});return x;}return o;}var ch=copy.historialFechas,lh=ST.historialFechas||{},cd=completed(ch),ld=completed(lh);var missing=ld.filter(function(f){return cd.indexOf(f)<0;}),extra=cd.filter(function(f){return ld.indexOf(f)<0;}),diff=ld.filter(function(f){return cd.indexOf(f)>=0&&JSON.stringify(canon(ch[f]))!==JSON.stringify(canon(lh[f]));});report.textContent='JSON legible y estructura presente.\nSesiones copia / actual: '+cd.length+' / '+ld.length+'\nSeries históricas copia / actual: '+count(ch)+' / '+count(lh)+'\nFechas ausentes: '+missing.length+'\nFechas adicionales: '+extra.length+'\nSesiones con diferencias: '+diff.length+'\n'+(missing.length||extra.length||diff.length?'La copia difiere del estado actual.':'Histórico de sesiones coincidente.')+'\nSimulación sin escritura; no prueba una restauración real.';}catch(e){report.textContent='Error: '+e.message;}finally{test.disabled=false;}};document.getElementById('backup-verify-now').onclick=async function(){this.disabled=true;bs.textContent='Subiendo y leyendo copia…';try{if(await backupJSONDrive())showBackup();else bs.textContent='No se pudo verificar la copia';}catch(e){bs.textContent='Error: '+e.message;}finally{this.disabled=false;}};document.getElementById('analytics-sync').onclick=syncAnalytics;analyticsTimer=setInterval(function(){if(!analyticsEnabled||busy||document.hidden||!window._gdriveToken||Date.now()>=_gdriveTokenExpiry)return;var now=JSON.stringify([ST.historialFechas,ST.garminHist]);if(now!==analyticsLast)syncAnalytics();},180000);});
 })();
 </script>
-</body>
+<script>
+setInterval(function(){
+ if(document.hidden||!fbReady||!fbUser||!_fbLoadReady||!window._gdriveToken||Date.now()>=_gdriveTokenExpiry||boyleBackupBusy)return;
+ if(localStorage.getItem('boyleArchiveDay')===hoyLocal())return;
+ if(!Object.values(ST.historialFechas||{}).some(function(h){return h&&h.completado;}))return;
+ backupJSONDrive().catch(function(e){console.warn('Backup periódico',e);});
+},180000);
+</script></body>
 </html>

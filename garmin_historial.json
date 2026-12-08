@@ -4609,8 +4609,36 @@
       "sueno_profundo_min": 48,
       "sueno_ligero_min": 343,
       "sueno_rem_min": 40,
-      "sueno_puntuacion": 76
+      "sueno_puntuacion": 76,
+      "actividades": [
+        {
+          "nombre": "Fuerza",
+          "tipo": "strength_training",
+          "duracion_min": 103,
+          "calorias": 630.0,
+          "fc_media": 115.0,
+          "fc_max": 175.0
+        }
+      ],
+      "fuerza": {
+        "nombre": "Fuerza",
+        "tipo": "strength_training",
+        "duracion_min": 103,
+        "calorias": 630.0,
+        "fc_media": 115.0,
+        "fc_max": 175.0
+      }
+    },
+    "2026-12-08": {
+      "fecha": "2026-12-08",
+      "pasos": null,
+      "calorias_dia": null,
+      "calorias_activas": null,
+      "distancia_km": 0.0,
+      "minutos_activos": null,
+      "fc_reposo": null,
+      "estres_medio": null
     }
   },
-  "actualizado": "2026-12-07"
+  "actualizado": "2026-12-08"
 }

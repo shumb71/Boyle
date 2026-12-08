@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_058', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_059', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -10895,7 +10895,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_058';
+const APP_VERSION='vEXT_059';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -14138,7 +14138,7 @@ async function syncAnalytics(){
  var id=book.spreadsheetId;
  var sessions=[['Fecha','Programa','Fase','Semana','Día','Ejercicios','Nota','Duración (min)']],sets=[['ID','Fecha','Ejercicio','Serie','Peso','Repeticiones','RPE','Nota','Datos originales']],hist=ST.historialFechas||{};
  function val(v){return v==null?'':typeof v==='object'?JSON.stringify(v):v;}
- Object.keys(hist).sort().forEach(function(f){var h=hist[f];if(!h||!h.completado)return;var es=h.ejerciciosRealizados||[];sessions.push([f,val(h.prog),val(h.fase),val(h.semana),val(h.diaBoyleReal),es.length,val(h.nota),val(h.duracion_min)]);es.forEach(function(e,i){(e.sets||[]).forEach(function(z,j){if(!z)return;sets.push([f+'_'+i+'_'+j,f,val(e.ej),j+1,val(z.peso),val(z.reps),val(z.rpe),val(z.nota),JSON.stringify(z)]);});});});
+ Object.keys(hist).sort().forEach(function(f){var h=hist[f];if(!h||!h.completado)return;var es=h.ejerciciosRealizados||[];sessions.push([f,val(h.prog),val(h.fase),val(h.semana),val(h.diaBoyleReal),es.length,val(h.nota),val(h.duracion_min)]);es.forEach(function(e,i){(e.sets||[]).forEach(function(z,j){if(!z)return;sets.push([f+'_'+i+'_'+j,f,val(e.ej),j+1,val(z.peso!=null?z.peso:z.p),val(z.reps!=null?z.reps:z.r),val(z.rpe),val(z.nota!=null?z.nota:z.n),JSON.stringify(z)]);});});});
  if(sessions.length===1)throw Error('No hay sesiones cargadas');
  var gh=ST.garminHist||{},keys=Array.from(new Set(Object.values(gh).flatMap(function(v){return Object.keys(v||{});}))).sort();
  var wear=[['Fecha'].concat(keys)];Object.keys(gh).sort().forEach(function(f){wear.push([f].concat(keys.map(function(k){return val(gh[f][k]);})));});

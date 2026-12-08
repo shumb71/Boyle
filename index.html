@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_056', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_057', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -7313,7 +7313,7 @@ async function backupJSONDrive(){
     var backupFolderId=await getOrCreateSubFolder(folderId,'backups');
     if(!backupFolderId) return;
     var fecha=hoyLocal();
-    var nombre='backup_'+fecha+'.json';
+    var nombre='backup_'+fecha+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
     var datos=datosParaBackup();
     var metadata={name:nombre,mimeType:'application/json',parents:[backupFolderId]};
     // Buscar si ya existe backup de hoy y sobreescribir
@@ -7329,7 +7329,11 @@ async function backupJSONDrive(){
     var form=new FormData();
     if(!existingId) form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));
     form.append('file',new Blob([datos],{type:'application/json'}));
-    await fetch(url,{method:method,headers:{'Authorization':'Bearer '+token},body:form});
+    var subida=await fetch(url,{method:method,headers:{'Authorization':'Bearer '+token},body:form});
+    if(!subida.ok) throw new Error('Drive HTTP '+subida.status);
+    var confirmacion=await subida.json();
+    if(!confirmacion.id) throw new Error('Drive no devolvió identificador');
+    ST.ultimoBackupDriveConfirmado=new Date().toISOString();
     ST.ultimoBackup=new Date().toISOString();
     save();
     console.log('Backup JSON guardado en Drive:', nombre);
@@ -10891,7 +10895,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_056';
+const APP_VERSION='vEXT_057';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

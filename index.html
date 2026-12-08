@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_057', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_058', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -10895,7 +10895,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_057';
+const APP_VERSION='vEXT_058';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -14117,6 +14117,43 @@ renders.biblio=renderBiblioteca;
     var btn=document.getElementById('boyle-diag-open');if(btn)btn.onclick=function(){show(false);};
     setTimeout(function(){if(!report)show(true);},8000);
   });
+})();
+</script>
+<script>
+(function(){
+var busy=false;
+async function syncAnalytics(){
+ if(busy)return;busy=true;
+ var status=document.getElementById('analytics-status');
+ try{
+ status.textContent='Sincronizando…';
+ var token=await getGdriveToken();if(!token)throw Error('Conecta Google Drive');
+ var base='https://sheets.googleapis.com/v4/spreadsheets';
+ async function api(url,body,method){var res=await fetch(url,{method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!res.ok)throw Error('Google HTTP '+res.status);return res.json();}
+ var tabs=['Dashboard','Sesiones','Ejercicios','Garmin y Fitbit','Control'];
+ var q=encodeURIComponent('name="Boyle Analytics" and mimeType="application/vnd.google-apps.spreadsheet" and trashed=false');
+ var found=await api('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name)');
+ if(found.files.length>1)throw Error('Hay varias hojas Boyle Analytics');
+ var book=found.files.length?await api(base+'/'+found.files[0].id):await api(base,{properties:{title:'Boyle Analytics'},sheets:tabs.map(function(t){return {properties:{title:t,gridProperties:{frozenRowCount:1,rowCount:20000,columnCount:40}}};})});
+ var id=book.spreadsheetId;
+ var sessions=[['Fecha','Programa','Fase','Semana','Día','Ejercicios','Nota','Duración (min)']],sets=[['ID','Fecha','Ejercicio','Serie','Peso','Repeticiones','RPE','Nota','Datos originales']],hist=ST.historialFechas||{};
+ function val(v){return v==null?'':typeof v==='object'?JSON.stringify(v):v;}
+ Object.keys(hist).sort().forEach(function(f){var h=hist[f];if(!h||!h.completado)return;var es=h.ejerciciosRealizados||[];sessions.push([f,val(h.prog),val(h.fase),val(h.semana),val(h.diaBoyleReal),es.length,val(h.nota),val(h.duracion_min)]);es.forEach(function(e,i){(e.sets||[]).forEach(function(z,j){if(!z)return;sets.push([f+'_'+i+'_'+j,f,val(e.ej),j+1,val(z.peso),val(z.reps),val(z.rpe),val(z.nota),JSON.stringify(z)]);});});});
+ if(sessions.length===1)throw Error('No hay sesiones cargadas');
+ var gh=ST.garminHist||{},keys=Array.from(new Set(Object.values(gh).flatMap(function(v){return Object.keys(v||{});}))).sort();
+ var wear=[['Fecha'].concat(keys)];Object.keys(gh).sort().forEach(function(f){wear.push([f].concat(keys.map(function(k){return val(gh[f][k]);})));});
+ var data=[['Indicador','Valor'],['Sesiones',sessions.length-1],['Series',sets.length-1],['Días wearables',wear.length-1],['Última sesión',sessions[sessions.length-1][0]]];
+ var rows=[data,sessions,sets,wear,[['Estado','Valor'],['Actualización',new Date().toISOString()],['Origen','Estado local Boyle; pendiente cotejo Firebase'],['Sesiones',sessions.length-1],['Series',sets.length-1]]];
+ var req=[];tabs.forEach(function(t,i){var sh=book.sheets.find(function(x){return x.properties.title===t;});if(!sh)throw Error('Falta pestaña '+t);var p=sh.properties;var rr=rows[i],cols=Math.max.apply(null,rr.map(function(x){return x.length;}));if(rr.length>p.gridProperties.rowCount||cols>p.gridProperties.columnCount)req.push({updateSheetProperties:{properties:{sheetId:p.sheetId,gridProperties:{rowCount:Math.max(rr.length,p.gridProperties.rowCount),columnCount:Math.max(cols,p.gridProperties.columnCount)}},fields:'gridProperties.rowCount,gridProperties.columnCount'}});
+ req.push({updateCells:{range:{sheetId:p.sheetId},rows:rr.map(function(row){return {values:row.map(function(v){return {userEnteredValue:typeof v==='number'?{numberValue:v}:typeof v==='boolean'?{boolValue:v}:{stringValue:String(v)}};})};}),fields:'userEnteredValue'}});
+ req.push({repeatCell:{range:{sheetId:p.sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:cols},cell:{userEnteredFormat:{backgroundColor:{red:.08,green:.2,blue:.35},textFormat:{bold:true,foregroundColor:{red:1,green:1,blue:1}}}},fields:'userEnteredFormat'}});
+ });
+ await api(base+'/'+id+':batchUpdate',{requests:req});
+ status.textContent='Actualizado: '+(sessions.length-1)+' sesiones, '+(sets.length-1)+' series';
+ var link=document.getElementById('analytics-link');link.href='https://docs.google.com/spreadsheets/d/'+id+'/edit';link.style.display='inline';
+ }catch(e){status.textContent='Error: '+e.message;}finally{busy=false;}
+}
+document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('s-config');if(!c)return;var p=document.createElement('div');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #888;border-radius:8px';p.innerHTML='<strong>Boyle Analytics (pruebas)</strong><p id="analytics-status">Sin sincronizar</p><button id="analytics-sync">Crear / actualizar hoja</button> <a id="analytics-link" target="_blank" rel="noopener" style="display:none">Abrir hoja</a>';c.prepend(p);document.getElementById('analytics-sync').onclick=syncAnalytics;});
 })();
 </script>
 </body>

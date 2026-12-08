@@ -1,14 +1,14 @@
 {
-  "actualizado": "2026-12-07T12:49:31.952341+00:00",
+  "actualizado": "2026-12-08T04:01:49.765672+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
     "ultimo_dato": {
-      "pasos": "2026-12-07",
-      "fc_reposo": "2026-12-07",
-      "hrv": "2026-12-07",
-      "sueno_total_min": "2026-12-07",
-      "calorias_dia": "2026-12-07",
+      "pasos": "2026-12-08",
+      "fc_reposo": "2026-12-08",
+      "hrv": "2026-12-08",
+      "sueno_total_min": "2026-12-08",
+      "calorias_dia": "2026-12-08",
       "peso_kg": "2026-12-07"
     }
   },
@@ -4107,7 +4107,7 @@
     "2026-12-03": {
       "pasos": 7533,
       "distancia_km": 5.64,
-      "minutos_activos": 196,
+      "minutos_activos": 1,
       "calorias_dia": 2845.44,
       "fc_reposo": 54.0,
       "hrv": 34.8,
@@ -4142,11 +4142,11 @@
       "hrv": 36.95,
       "spo2": 95,
       "fr_respiratoria": 14.2,
+      "peso_kg": 86.9,
       "sueno_total_min": 306,
       "sueno_profundo_min": 60,
       "sueno_ligero_min": 174,
-      "sueno_rem_min": 72,
-      "peso_kg": 86.9
+      "sueno_rem_min": 72
     },
     "2026-12-05": {
       "pasos": 10998,
@@ -4236,20 +4236,46 @@
       "sueno_rem_min": 72
     },
     "2026-12-07": {
-      "calorias_dia": 1372.93,
-      "actividadesFitbit": [],
-      "pasos": 3244,
-      "distancia_km": 2.43,
-      "minutos_activos": 181,
+      "calorias_dia": 3004.25,
+      "actividadesFitbit": [
+        {
+          "id": "439649199679063552",
+          "tipo": "STRENGTH_TRAINING",
+          "nombre": "Fortalecimiento muscular",
+          "inicio": "2026-12-07T18:37:24.800Z",
+          "fin": "2026-12-07T19:42:54.800Z",
+          "duracion_min": 66,
+          "calorias": 435,
+          "fc_media": 127,
+          "fc_max": null
+        }
+      ],
+      "pasos": 9200,
+      "distancia_km": 6.86,
+      "minutos_activos": 410,
       "fc_reposo": 53.0,
       "hrv": 36.6,
       "spo2": 92,
       "fr_respiratoria": 13.8,
+      "peso_kg": 87.4,
       "sueno_total_min": 403,
       "sueno_profundo_min": 43,
       "sueno_ligero_min": 282,
-      "sueno_rem_min": 78,
-      "peso_kg": 87.4
+      "sueno_rem_min": 78
+    },
+    "2026-12-08": {
+      "pasos": 34,
+      "distancia_km": 0.03,
+      "minutos_activos": 2,
+      "calorias_dia": 374.57,
+      "fc_reposo": 55.0,
+      "hrv": 25.9,
+      "fr_respiratoria": 15.4,
+      "sueno_total_min": 227,
+      "sueno_profundo_min": 52,
+      "sueno_ligero_min": 131,
+      "sueno_rem_min": 44,
+      "actividadesFitbit": []
     }
   }
 }

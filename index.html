@@ -41,6 +41,10 @@ let fbUnsubscribe = null; // listener config v2
 let fbUnsubSesiones = null; // listener sesiones v2
 const FB_COL_V2 = 'usuarios_v2';
 
+function boyleGate(ok,msg){
+ document.documentElement.classList.toggle('boyle-locked',!ok);
+ var gate=document.getElementById('boyle-auth-gate');if(gate){gate.hidden=ok;gate.querySelector('p').textContent=msg||'Identifícate con tu cuenta de Google para continuar.';}
+}
 function initFirebase() {
   try {
     if (FIREBASE_CONFIG.apiKey === "TU_API_KEY") {
@@ -53,6 +57,10 @@ function initFirebase() {
     fbAuth = firebase.auth();
 
     fbAuth.onAuthStateChanged(user => {
+      if(user && user.uid !== 'ZlyhVRm6U2Oyep1SWU54N5d8MTP2'){
+        fbReady=false;fbUser=null;boyleGate(false,'Cuenta no autorizada');fbAuth.signOut();return;
+      }
+      boyleGate(!!user);
       if (user) {
         fbUser = user;
         fbReady = true;
@@ -614,7 +622,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_065', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_066', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -624,8 +632,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   })();
 })();
 </script>
-</head>
-<body>
+<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script></head>
+<body><section id="boyle-auth-gate"><h1>Entreno Boyle</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -10901,7 +10909,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_065';
+const APP_VERSION='vEXT_066';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

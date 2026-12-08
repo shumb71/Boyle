@@ -2,9 +2,8 @@ name: Garmin Sync
 
 on:
   schedule:
-    # Cada 3 horas (UTC) — ajustado a hora España:
-    # 05:00, 08:00, 11:00, 14:00, 17:00, 20:00, 23:00 UTC
-    - cron: '0 */3 * * *'
+    # Cada 3 horas UTC, fuera del inicio de hora
+    - cron: '15 */3 * * *'
   workflow_dispatch:  # permite lanzarlo manualmente
 
 jobs:

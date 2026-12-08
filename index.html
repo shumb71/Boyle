@@ -614,7 +614,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_059', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_060', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -10895,7 +10895,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_059';
+const APP_VERSION='vEXT_060';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -14121,7 +14121,7 @@ renders.biblio=renderBiblioteca;
 </script>
 <script>
 (function(){
-var busy=false;
+var busy=false, analyticsEnabled=false, analyticsLast='', analyticsTimer=null;
 async function syncAnalytics(){
  if(busy)return;busy=true;
  var status=document.getElementById('analytics-status');
@@ -14142,18 +14142,24 @@ async function syncAnalytics(){
  if(sessions.length===1)throw Error('No hay sesiones cargadas');
  var gh=ST.garminHist||{},keys=Array.from(new Set(Object.values(gh).flatMap(function(v){return Object.keys(v||{});}))).sort();
  var wear=[['Fecha'].concat(keys)];Object.keys(gh).sort().forEach(function(f){wear.push([f].concat(keys.map(function(k){return val(gh[f][k]);})));});
+ var counts={},volume={};sets.slice(1).forEach(function(z){counts[z[1]]=(counts[z[1]]||0)+1;var w=Number(z[4]),n=Number(z[5]);if(z[4]!==''&&z[5]!==''&&Number.isFinite(w)&&Number.isFinite(n)&&w>=0&&n>0)volume[z[1]]=(volume[z[1]]||0)+w*n;});
  var data=[['Indicador','Valor'],['Sesiones',sessions.length-1],['Series',sets.length-1],['Días wearables',wear.length-1],['Última sesión',sessions[sessions.length-1][0]]];
+ var days=Object.keys(counts).sort();for(var k=0;k<=days.length;k++){if(!data[k])data[k]=[];while(data[k].length<3)data[k].push('');data[k].push.apply(data[k],k===0?['Fecha','Series','Tonelaje registrado (kg)']:[days[k-1],counts[days[k-1]],volume[days[k-1]]||0]);}
  var rows=[data,sessions,sets,wear,[['Estado','Valor'],['Actualización',new Date().toISOString()],['Origen','Estado local Boyle; pendiente cotejo Firebase'],['Sesiones',sessions.length-1],['Series',sets.length-1]]];
+ var previous=await api(base+'/'+id+'/values/Control!A1:B10');var old=(previous.values||[]).find(function(x){return x[0]==='Sesiones';});var oldSets=(previous.values||[]).find(function(x){return x[0]==='Series';});if((old&&Number(old[1])>sessions.length-1)||(oldSets&&Number(oldSets[1])>sets.length-1))throw Error('Exportación bloqueada: menos registros que la copia anterior');
  var req=[];tabs.forEach(function(t,i){var sh=book.sheets.find(function(x){return x.properties.title===t;});if(!sh)throw Error('Falta pestaña '+t);var p=sh.properties;var rr=rows[i],cols=Math.max.apply(null,rr.map(function(x){return x.length;}));if(rr.length>p.gridProperties.rowCount||cols>p.gridProperties.columnCount)req.push({updateSheetProperties:{properties:{sheetId:p.sheetId,gridProperties:{rowCount:Math.max(rr.length,p.gridProperties.rowCount),columnCount:Math.max(cols,p.gridProperties.columnCount)}},fields:'gridProperties.rowCount,gridProperties.columnCount'}});
  req.push({updateCells:{range:{sheetId:p.sheetId},rows:rr.map(function(row){return {values:row.map(function(v){return {userEnteredValue:typeof v==='number'?{numberValue:v}:typeof v==='boolean'?{boolValue:v}:{stringValue:String(v)}};})};}),fields:'userEnteredValue'}});
  req.push({repeatCell:{range:{sheetId:p.sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:cols},cell:{userEnteredFormat:{backgroundColor:{red:.08,green:.2,blue:.35},textFormat:{bold:true,foregroundColor:{red:1,green:1,blue:1}}}},fields:'userEnteredFormat'}});
  });
+ var dash=book.sheets.find(function(x){return x.properties.title==='Dashboard';});var sid=dash.properties.sheetId;
+ if(!(dash.charts||[]).length){[4,5].forEach(function(col,i){function source(c){return {sourceRange:{sources:[{sheetId:sid,startRowIndex:0,endRowIndex:20000,startColumnIndex:c,endColumnIndex:c+1}]}};}req.push({addChart:{chart:{spec:{title:i?'Tonelaje registrado por sesión (kg)':'Series por sesión',basicChart:{chartType:'LINE',legendPosition:'NO_LEGEND',headerCount:1,domains:[{domain:source(3)}],series:[{series:source(col),targetAxis:'LEFT_AXIS'}]}},position:{overlayPosition:{anchorCell:{sheetId:sid,rowIndex:1+i*18,columnIndex:7},widthPixels:680,heightPixels:320}}}}});});}
  await api(base+'/'+id+':batchUpdate',{requests:req});
+ analyticsEnabled=true;analyticsLast=JSON.stringify([ST.historialFechas,ST.garminHist]);
  status.textContent='Actualizado: '+(sessions.length-1)+' sesiones, '+(sets.length-1)+' series';
  var link=document.getElementById('analytics-link');link.href='https://docs.google.com/spreadsheets/d/'+id+'/edit';link.style.display='inline';
  }catch(e){status.textContent='Error: '+e.message;}finally{busy=false;}
 }
-document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('s-config');if(!c)return;var p=document.createElement('div');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #888;border-radius:8px';p.innerHTML='<strong>Boyle Analytics (pruebas)</strong><p id="analytics-status">Sin sincronizar</p><button id="analytics-sync">Crear / actualizar hoja</button> <a id="analytics-link" target="_blank" rel="noopener" style="display:none">Abrir hoja</a>';c.prepend(p);document.getElementById('analytics-sync').onclick=syncAnalytics;});
+document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('s-config');if(!c)return;var p=document.createElement('div');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #888;border-radius:8px';p.innerHTML='<strong>Boyle Analytics</strong><p id="analytics-status">Sin sincronizar</p><button id="analytics-sync">Crear / actualizar hoja</button> <a id="analytics-link" target="_blank" rel="noopener" style="display:none">Abrir hoja</a>';c.prepend(p);document.getElementById('analytics-sync').onclick=syncAnalytics;analyticsTimer=setInterval(function(){if(!analyticsEnabled||busy||document.hidden)return;var now=JSON.stringify([ST.historialFechas,ST.garminHist]);if(now!==analyticsLast)syncAnalytics();},180000);});
 })();
 </script>
 </body>

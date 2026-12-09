@@ -3078,6 +3078,11 @@ function getNotaProg(ej,fase,dia){
 // [vEXT_047] Figura del libro (New Functional Training for Sports, 3.ª ed.) de cada ejercicio de Boyle 2026 que la tiene.
 // El capítulo sale del número de la figura (6.8 = cap. 6). Solo ejercicios con figura comprobada en el libro.
 var FIG_LIBRO={
+  'Hang Clean':'10.8',
+  'DB Snatch':'10.11',
+  'Single-arm Dumbbell Snatch':'10.11',
+  'Standing side-twist throw':'6.23',
+  'Tall-kneeling chest throw':'6.27',
   'Aro Pilates \u2014 aductores':'7.37',
   'Band pull-aparts':'8.18',
   'Body Saw':'6.8',
@@ -3105,7 +3110,7 @@ function figLibroHtml(ej){
   if(!esProg2026()) return '';
   var e=(ej||'').replace(/&#39;/g,"'");
   var f=FIG_LIBRO[e];
-  if(!f) return '';
+  if(!f) return modo3d()?'<div style="font-size:11px;color:var(--text3)">Figura pendiente de verificar</div>':'';
   var cap=f.split('.')[0];
   var plural=f.indexOf(' y ')>-1;
   return '<div style="font-size:11px;color:var(--blue-text);background:var(--blue-bg);border-radius:6px;padding:3px 8px;margin-bottom:5px;line-height:1.4">&#128214; '+(plural?'Figs. ':'Fig. ')+f+' \u00b7 cap. '+cap+'</div>';
@@ -3502,6 +3507,8 @@ var CAL_ESCALERA_3D=false;
 var CAL_MEDIA={};
 function plyo3dEnabled(){ return ST.plyo3dEnabled===true; }
 function togglePlyo3d(){ ST.plyo3dEnabled=!plyo3dEnabled(); save(); renderProtoSeccion('cal'); }
+function toggleCal3dShort(){ST.cal3dShort=!ST.cal3dShort;save();renderProtoSeccion('cal');}
+function toggleMedball3d(){ST.medball3d=!ST.medball3d;save();renderProtoSeccion('cal');}
 function cal2026_3d(dB){
   var rod='Hacia abajo, del cuello a los gemelos. Unas 10 pasadas lentas por posición (el libro da 5-10 min en total). Si encuentras un punto sensible, quédate ahí con respiraciones lentas.';
   var fases=[
@@ -3561,7 +3568,19 @@ function cal2026_3d(dB){
       {n:'Lateral crawl',f:'5.20',d:'Gateo lateral: calienta el core y la zona escapulotorácica. Cuidado si tus muñecas se resienten.',v:'lateral crawl exercise',own:1}
     ]}
   ];
-  if(CAL_ESCALERA_3D&&(dB==='D1'||dB==='D3')){ // [vEXT_051] escalera desactivada por ahora (el libro no dice cómo combinarla con lineal+lateral)
+  if(!plyo3dEnabled()){
+    var impact=/skip|run|backpedal|butt kick|shuffle|carioca/i;
+    fases.slice(3,5).forEach(function(f){f.items=f.items.filter(function(it){return !impact.test(it.n);});});
+    fases[3].tiempo='~5–7 min'; fases[4].tiempo='~2–3 min';
+  }
+  if(ST.cal3dShort===true){
+    var keep=[['4.1','4.6','4.7 (a y b)','4.8'],['4.14','4.11','4.10'],['4.15','4.16','4.14','4.17','8.18'],['5.1','5.2','5.3','5.10'],['5.15','5.20']];
+    fases.forEach(function(f,i){f.items=f.items.filter(function(it){return keep[i].indexOf(it.f)>=0||i===1&&!it.f;});f.tiempo=['~4 min','~3 min','~4 min','~4 min','~2 min'][i];});
+  }
+  if(ST.medball3d===true){
+    fases.push({fase:'Balón medicinal opcional',tiempo:'~5 min',items:[dB==='D2'?{n:'Standing side-twist throw',f:'6.23',d:'3 × 5 por lado. Balón ligero, giro desde caderas y pies, tronco estable. Sin forzar ni buscar máxima potencia.',own:1}:{n:'Tall-kneeling chest throw',f:'6.27',d:'3 × 5 (dosis adaptada). Balón ligero contra pared adecuada, sin sprint ni recepción del rebote.',own:1}]});
+  }
+  if(CAL_ESCALERA_3D&&plyo3dEnabled()&&(dB==='D1'||dB==='D3')){ // [vEXT_051] escalera desactivada por ahora (el libro no dice cómo combinarla con lineal+lateral)
     fases.push({fase:'6 · Escalera (agility ladder)',tiempo:'~5 min',items:[
       {n:'Escalera: normas del libro',d:'Unos 5 min, dos días por semana (aquí D1 y D3). Medias escaleras de unos 5 m. Incluye al menos un ejercicio frontal, uno sagital y uno rotatorio. Lo que empieza de frente, repítelo hacia atrás. Series y repeticiones: no constan. Nota: elegir D1 y D3 es decisión de la app.',own:1},
       {n:'Escalera: In-in-out-out',d:'Cuatro tiempos. Hacia delante: empiezas con los pies a horcajadas sobre la escalera y avanzas dentro-dentro-fuera-fuera (los dos pies de fuera entran y salen de las cajas). A derecha/izquierda, empiezas de cara a la escalera.',v:'agility ladder in in out out',own:1},
@@ -4169,6 +4188,7 @@ function getConfigFields(){
     ejs:ST.ejs||{},ejsCustom:ST.ejsCustom||{},ejsImgs:ST.ejsImgs||{},
     variantes:ST.variantes||{},variantesCustom:ST.variantesCustom||{},
     variantesEliminadas:ST.variantesEliminadas||{},
+    cal3dShort:ST.cal3dShort===true,medball3d:ST.medball3d===true,plyo3dEnabled:ST.plyo3dEnabled===true,cardio3dMode:ST.cardio3dMode||'auto',
     warmupCustom:ST.warmupCustom||{},warmupRemoved:ST.warmupRemoved||{},enfCustom:ST.enfCustom||{},enfRemoved:ST.enfRemoved||{},protocoloDia:ST.protocoloDia||{},
     restTimes:ST.restTimes||{},nutTipo:ST.nutTipo||'auto',nut:ST.nut||{},
     sesionCustom:ST.sesionCustom||{},diaBoyle:ST.diaBoyle||{},
@@ -9620,6 +9640,10 @@ function renderProtoSeccion(tipo){
   out.push('<div style="background:'+bgTipo+';border-radius:var(--rs);padding:.4rem .75rem;margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:'+colorTipo+'">'+banner+'</span><span style="font-size:11px;color:'+colorTipo+';font-weight:700">'+n.done+'/'+n.total+'</span></div>');
   out.push('<div style="height:4px;background:var(--bg3);border-radius:2px;margin-bottom:.6rem;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+colorTipo+';border-radius:2px;transition:width .3s"></div></div>');
   if(tipo==='cal'){
+    if(esProg2026()&&modo3d()&&dB!=='Descanso'&&r.k==='auto'){
+      out.push('<label style="display:block;margin-bottom:8px"><input type="checkbox" onchange="toggleCal3dShort()" '+(ST.cal3dShort?'checked':'')+'> Calentamiento abreviado (~17 min)</label>');
+      out.push('<label style="display:block;margin-bottom:8px"><input type="checkbox" onchange="toggleMedball3d()" '+(ST.medball3d?'checked':'')+'> Balón medicinal opcional (sin saltos)</label>');
+    }
     if(modo3d()&&dB!=='Descanso') out.push('<label style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem"><input type="checkbox" onchange="togglePlyo3d()" '+(plyo3dEnabled()?'checked':'')+'> Pliometría opcional (nivel inicial)</label>');
     out.push('<div onclick="toggleEspacioReducido()" style="display:flex;align-items:center;justify-content:space-between;background:'+(ST.espacioReducido?'var(--green-bg)':'var(--bg3)')+';border-radius:var(--rs);padding:.45rem .7rem;margin-bottom:.75rem;cursor:pointer">'
       +'<span style="font-size:12px;font-weight:600;color:'+(ST.espacioReducido?'var(--green-text)':'var(--text2)')+'">🏠 Espacio reducido</span>'
@@ -9644,6 +9668,7 @@ function renderProtoSeccion(tipo){
     h+='</div>';
     if(isExplOpen) h+='<div style="font-size:11px;color:var(--text3);line-height:1.4;margin-top:4px;background:var(--bg3);border-radius:6px;padding:.4rem .55rem">'+protoEsc(explText||'Sin descripción todavía.')+'</div>';
     if(ex.f) h+='<span style="font-size:10px;background:var(--bg3);color:var(--text2);border-radius:10px;padding:1px 7px;margin-top:3px;margin-right:4px;display:inline-block;font-weight:700">'+(/^ver /.test(ex.f)?'Ver Fig. '+protoEsc(ex.f.slice(4)):'Fig. '+protoEsc(ex.f))+'</span>';
+    if(!ex.f&&esProg2026()&&modo3d()) h+='<span style="font-size:10px;color:var(--text3)">'+(ex.nl?'Adaptación personal':'Figura pendiente de verificar')+'</span>';
     if(ex.nl) h+='<span style="font-size:10px;background:var(--orange-bg,#faeeda);color:var(--orange,#b45309);border-radius:10px;padding:1px 7px;margin-top:3px;margin-right:4px;display:inline-block;font-weight:700">no es del libro</span>';
     if(ex.v) h+='<a href="'+(cMedia&&cMedia.vid?protoEsc(cMedia.vid):calibVideo(ex.v))+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);text-decoration:none;display:inline-block;margin-top:3px"><i class="ti ti-player-play"></i> Ver vídeo</a>';
     if(t) h+='<span style="font-size:10px;background:var(--bg3);color:'+col+';border-radius:10px;padding:1px 7px;margin-top:3px;display:inline-block">'+protoEsc(t)+'</span>';

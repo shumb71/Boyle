@@ -3500,6 +3500,8 @@ function calibVideo(q){ return 'https://www.youtube.com/results?search_query='+e
 var CAL_ESCALERA_3D=false;
 // [vEXT_051] Imágenes/vídeos propios por ejercicio: clave = nombre exacto del ejercicio, valor = {img:'url imagen', vid:'url vídeo'}. Si no hay, se usa la búsqueda de vídeo.
 var CAL_MEDIA={};
+function plyo3dEnabled(){ return ST.plyo3dEnabled===true; }
+function togglePlyo3d(){ ST.plyo3dEnabled=!plyo3dEnabled(); save(); renderProtoSeccion('cal'); }
 function cal2026_3d(dB){
   var rod='Hacia abajo, del cuello a los gemelos. Unas 10 pasadas lentas por posición (el libro da 5-10 min en total). Si encuentras un punto sensible, quédate ahí con respiraciones lentas.';
   var fases=[
@@ -3567,6 +3569,10 @@ function cal2026_3d(dB){
       {n:'Escalera: Scissors',d:'Ejercicio lateral. Empiezas con un pie en la primera caja y avanzas de lado alternando los pies (izquierda-derecha-izquierda-derecha).',v:'agility ladder scissors drill',own:1},
       {n:'Escalera: Hip switch',d:'Scissors con cruce: al cambiar de pie, el pie lejano cruza a la siguiente caja. Añade un componente rotatorio.',v:'agility ladder hip switch',own:1}
     ]});
+  }
+  if(plyo3dEnabled()){
+    var lateral=dB==='D2';
+    fases.push({fase:'6 · Pliometría opcional — nivel inicial',tiempo:'~5 min',items:[{n:lateral?'Lateral Bound and Stick':'Box Jump',d:lateral?'2×3 por lado (12 contactos). Estabiliza cada aterrizaje.':'2×3 (6 contactos). Cajón bajo, baja caminando. Descansa 60–90 s entre series.',own:1,nl:1}]});
   }
   return fases;
 }
@@ -9593,6 +9599,7 @@ function renderProtoSeccion(tipo){
   out.push('<div style="background:'+bgTipo+';border-radius:var(--rs);padding:.4rem .75rem;margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:'+colorTipo+'">'+banner+'</span><span style="font-size:11px;color:'+colorTipo+';font-weight:700">'+n.done+'/'+n.total+'</span></div>');
   out.push('<div style="height:4px;background:var(--bg3);border-radius:2px;margin-bottom:.6rem;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+colorTipo+';border-radius:2px;transition:width .3s"></div></div>');
   if(tipo==='cal'){
+    if(modo3d()&&dB!=='Descanso') out.push('<label style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem"><input type="checkbox" onchange="togglePlyo3d()" '+(plyo3dEnabled()?'checked':'')+'> Pliometría opcional (nivel inicial)</label>');
     out.push('<div onclick="toggleEspacioReducido()" style="display:flex;align-items:center;justify-content:space-between;background:'+(ST.espacioReducido?'var(--green-bg)':'var(--bg3)')+';border-radius:var(--rs);padding:.45rem .7rem;margin-bottom:.75rem;cursor:pointer">'
       +'<span style="font-size:12px;font-weight:600;color:'+(ST.espacioReducido?'var(--green-text)':'var(--text2)')+'">🏠 Espacio reducido</span>'
       +'<span style="font-size:11px;font-weight:700;color:'+(ST.espacioReducido?'var(--green-text)':'var(--text3)')+'">'+(ST.espacioReducido?'ON':'OFF')+'</span></div>');

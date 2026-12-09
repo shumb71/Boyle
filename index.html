@@ -1226,10 +1226,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     </div>
     <div class="card">
       <div class="card-lbl">Sync automático Garmin</div>
-      <div id="garmin-trigger-status" style="display:none;font-size:12px;border-radius:var(--rs);padding:.5rem .75rem;margin-bottom:.75rem"></div>
-      <button id="btn-trigger-garmin" onclick="triggerGarminSync()" style="width:100%;padding:12px;border:none;background:var(--blue);color:#fff;border-radius:var(--rs);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:.75rem">🔄 Actualizar Garmin ahora</button>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Sincronización automática cada 30 minutos. Actualizar datos descarga el último historial publicado, sin token.</div>
       <div id="garmin-auto-status" style="font-size:12px;padding:8px 10px;border-radius:var(--rs);margin-bottom:8px;background:var(--blue-bg);color:var(--blue-text)">⏳ Cargando datos desde GitHub...</div>
-      <button class="bkbtn bkimp" onclick="fetchGarminAuto(true)" style="margin-bottom:8px"><i class="ti ti-refresh"></i> Actualizar ahora desde GitHub</button>
+      <button class="bkbtn bkimp" onclick="fetchGarminAuto(true)" style="margin-bottom:8px"><i class="ti ti-refresh"></i> Actualizar datos desde GitHub</button>
       <div style="height:.5px;background:var(--border);margin:.75rem 0"></div>
       <div class="card-lbl" style="margin-top:.25rem">O importar manualmente</div>
       <button class="bkbtn" style="background:var(--bg2);color:var(--text2);border-color:var(--border2);font-size:12px;margin-bottom:6px" onclick="document.getElementById('garmin-hist-input').click()"><i class="ti ti-calendar-stats"></i> Importar historial JSON</button>
@@ -1242,7 +1241,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <div class="card-lbl">Sync automático Fitbit Air</div>
       <div style="font-size:11px;color:var(--text3);margin-bottom:.5rem">Fuente de pasos, sueño, FC reposo, HRV, SpO2 y calorías. Los entrenos siguen viniendo de Garmin.</div>
       <div id="fitbit-auto-status" style="font-size:12px;padding:8px 10px;border-radius:var(--rs);margin-bottom:8px;background:var(--blue-bg);color:var(--blue-text)">⏳ Cargando datos desde GitHub...</div>
-      <button class="bkbtn bkimp" onclick="fetchFitbitAuto(true)"><i class="ti ti-refresh"></i> Actualizar ahora desde GitHub</button>
+      <button class="bkbtn bkimp" onclick="fetchFitbitAuto(true)"><i class="ti ti-refresh"></i> Actualizar datos desde GitHub</button>
     </div>
   </div>
 
@@ -11354,7 +11353,7 @@ async function fetchGarminAuto(manual) {
     statusEl.textContent = '⏳ Descargando historial desde GitHub...';
   }
   try {
-    const resp = await fetch(GARMIN_JSON_URL + '?t=' + Date.now());
+    const resp = await fetch(GARMIN_JSON_URL + '?t=' + Date.now(), {cache:'no-store'});
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const data = await resp.json();
     if (!data.dias) throw new Error('Formato incorrecto');
@@ -11377,7 +11376,7 @@ async function fetchGarminAuto(manual) {
     var ahora = new Date();
     var horaLocal = ahora.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
     var fechaLocal = ahora.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
-    ST.garminActualizado = (data.actualizado||fechaLocal) + ' · ' + horaLocal;
+    ST.garminActualizado = data.actualizado || 'Fecha de origen no disponible';
     save();
     if (typeof renderGarminHoy === 'function') renderGarminHoy();
     if (typeof renderHoy === 'function') renderHoy();
@@ -11386,7 +11385,7 @@ async function fetchGarminAuto(manual) {
     if (statusEl) {
       statusEl.style.background = 'var(--green-bg)';
       statusEl.style.color = 'var(--green-text)';
-      statusEl.textContent = '✅ ' + total + ' días cargados · Actualizado: ' + (ST.garminActualizado || '');
+      statusEl.textContent = '✅ ' + total + ' días cargados · Origen: ' + (ST.garminActualizado || '') + ' · Descarga: ' + horaLocal;
     }
     if (manual) {
       const t = document.getElementById('fb-toast');
@@ -11415,7 +11414,7 @@ async function fetchFitbitAuto(manual) {
     statusEl.textContent = '⏳ Descargando historial desde GitHub...';
   }
   try {
-    const resp = await fetch(FITBIT_JSON_URL + '?t=' + Date.now());
+    const resp = await fetch(FITBIT_JSON_URL + '?t=' + Date.now(), {cache:'no-store'});
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const data = await resp.json();
     if (!data.dias) throw new Error('Formato incorrecto');
@@ -11426,7 +11425,7 @@ async function fetchFitbitAuto(manual) {
     var ahora = new Date();
     var horaLocal = ahora.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
     var fechaLocal = ahora.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
-    ST.fitbitActualizado = (data.actualizado||fechaLocal) + ' · ' + horaLocal;
+    ST.fitbitActualizado = data.actualizado || 'Fecha de origen no disponible';
     ST.takeoutImportado = data.takeout_importado || null;
     ST.takeoutHasta = data.takeout_hasta || null;
     ST.fitbitUltimoDato = (data.sync_resumen && data.sync_resumen.ultimo_dato) || null;
@@ -11441,7 +11440,7 @@ async function fetchFitbitAuto(manual) {
     if (statusEl) {
       statusEl.style.background = 'var(--green-bg)';
       statusEl.style.color = 'var(--green-text)';
-      statusEl.textContent = '✅ ' + total + ' días cargados · Actualizado: ' + (ST.fitbitActualizado || '');
+      statusEl.textContent = '✅ ' + total + ' días cargados · Origen: ' + (ST.fitbitActualizado || '') + ' · Descarga: ' + horaLocal;
     }
     if (manual) {
       const t = document.getElementById('fb-toast');
@@ -11872,49 +11871,6 @@ async function appendSesionToSheets(sesionData){
   });
 }
 // ══════════════════════════════════════
-const GITHUB_TOKEN = 'TU_TOKEN_AQUI'; // Se sobreescribe con ST.githubToken si existe
-const GITHUB_REPO  = 'shumb71/Boyle';
-const GITHUB_WORKFLOW = 'garmin_sync.yml';
-
-async function triggerGarminSync(){
-  var token = (ST.githubToken||GITHUB_TOKEN||'').trim();
-  if(!token||token==='TU_TOKEN_AQUI'){
-    alert('No hay token de GitHub configurado. Ejecuta en consola:\nST.githubToken = "tu_token";\nsave();');
-    return;
-  }
-  var btn=document.getElementById('btn-trigger-garmin');
-  var statusEl=document.getElementById('garmin-trigger-status');
-  if(btn){btn.disabled=true;btn.textContent='⏳ Lanzando...';}
-  if(statusEl){statusEl.style.display='block';statusEl.style.background='var(--blue-bg)';statusEl.style.color='var(--blue-text)';statusEl.textContent='⏳ Lanzando sync en GitHub...';}
-  try {
-    var resp = await fetch('https://api.github.com/repos/'+GITHUB_REPO+'/actions/workflows/'+GITHUB_WORKFLOW+'/dispatches', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer '+token,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ref: 'main'})
-    });
-    if(resp.status===204||resp.ok){
-      if(statusEl){statusEl.style.background='var(--orange-bg)';statusEl.style.color='var(--orange-text)';statusEl.textContent='✅ Sync lanzado — esperando 90s para descargar datos...';}
-      // Esperar 90 segundos y luego hacer fetch del JSON
-      setTimeout(async function(){
-        if(statusEl){statusEl.textContent='🔄 Descargando datos actualizados...';}
-        await fetchGarminAuto(true);
-        if(statusEl){statusEl.style.background='var(--green-bg)';statusEl.style.color='var(--green-text)';statusEl.textContent='✅ Datos Garmin actualizados';}
-        if(btn){btn.disabled=false;btn.textContent='🔄 Actualizar Garmin ahora';}
-      }, 90000);
-    } else {
-      var err=await resp.text();
-      if(statusEl){statusEl.style.background='var(--red-bg)';statusEl.style.color='var(--red-text)';statusEl.textContent='❌ Error '+resp.status+': '+err.slice(0,80);}
-      if(btn){btn.disabled=false;btn.textContent='🔄 Actualizar Garmin ahora';}
-    }
-  } catch(e){
-    if(statusEl){statusEl.style.background='var(--red-bg)';statusEl.style.color='var(--red-text)';statusEl.textContent='❌ Error de red: '+e.message;}
-    if(btn){btn.disabled=false;btn.textContent='🔄 Actualizar Garmin ahora';}
-  }
-}
 // Cargar automáticamente al iniciar la app (esperar a que todo esté listo)
 window.addEventListener('load', () => {
   // Merge ST.garmin (estructura plana) → ST.garminHist (por fecha) al arrancar

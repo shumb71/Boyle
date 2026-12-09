@@ -2319,6 +2319,7 @@ function potencia3DAlternativa(ej){
   return /^(Trap Bar Jump(?: \(70-80% del vertical\)| con reset| continuo)?|DB Snatch|DB Swing)$/.test(getVarianteActual(ej));
 }
 function getRepsTarget(ej, fase, semEnFase, diaKey){
+  if(esProg2026()&&modo3d()&&(ej==='Hang Clean ligero (sin salto añadido)'||getVarianteActual(ej)==='Hang Clean ligero (sin salto añadido)')) return {r:'5,5,5'};
   if(potencia3DAlternativa(ej)) return {r:'10,10,10'};
   var fData=REPS_FASE[fase];
   if(!fData) return null;
@@ -2407,7 +2408,9 @@ const EJ_INFO={
 };
 
 function getVarianteActual(ej){
-  return (ST.variantes&&ST.variantes[ej])||ej;
+  var v=(ST.variantes&&ST.variantes[ej])||ej;
+  if(esProg2026()&&modo3d()&&!plyo3dEnabled()&&/jump|salto/i.test(v)&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) return 'Hang Clean ligero (sin salto añadido)';
+  return v;
 }
 
 function setVariante(ejOrig,variante){
@@ -2438,7 +2441,7 @@ function abrirVariantes(ejOrig){
     if(_tp&&BADGE[_tp]){var bdg=document.createElement('span');bdg.style.cssText='font-size:10px;font-weight:800;color:'+BADGE[_tp][1]+';min-width:74px;flex-shrink:0';bdg.textContent=BADGE[_tp][0]+' '+BADGE[_tp][2];div.appendChild(bdg);}
     var span=document.createElement('span');
     span.style.cssText='flex:1;font-size:14px;font-weight:'+(sel?'700':'500')+';color:'+(sel?'var(--blue)':'var(--text)');
-    span.textContent=v;
+    span.textContent=v+(esProg2026()&&modo3d()?(FIG_LIBRO[v]?' · Fig. '+FIG_LIBRO[v]:' · Figura pendiente de verificar'):'');
     div.appendChild(span);
     if(sel){var chk=document.createElement('span');chk.style.cssText='color:var(--blue);font-size:18px';chk.innerHTML='&#10003;';div.appendChild(chk);}
     (function(ejO,vOpt){
@@ -3079,6 +3082,7 @@ function getNotaProg(ej,fase,dia){
 // El capítulo sale del número de la figura (6.8 = cap. 6). Solo ejercicios con figura comprobada en el libro.
 var FIG_LIBRO={
   'Hang Clean':'10.8',
+  'Hang Clean ligero (sin salto añadido)':'10.8',
   'DB Snatch':'10.11',
   'Single-arm Dumbbell Snatch':'10.11',
   'Standing side-twist throw':'6.23',
@@ -3842,6 +3846,7 @@ function renderSelectorPrograma(){
 
 // --- Objetivo de series/reps de un ejercicio (lo usan la sesión de hoy y la tabla de consulta) ---
 function getRepsExplicito(ej,fase,semEnFase,diaKey){
+  if(esProg2026()&&modo3d()&&(ej==='Hang Clean ligero (sin salto añadido)'||getVarianteActual(ej)==='Hang Clean ligero (sin salto añadido)')) return {r:'5,5,5'};
   if(potencia3DAlternativa(ej)) return {r:'10,10,10'};
   var d=REPS_FASE[fase]&&REPS_FASE[fase][diaKey];
   if(!d||!d[ej]) return null;
@@ -5758,6 +5763,7 @@ function renderVarEditList(){
 function getVariantesEj(ej){
   var base=VARIANTES[ej]||[ej];
   if(esProg2026()&&ST.diasProg2026==='3'&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) base=Array.from(new Set([ej].concat(base,['Trap Bar Jump (70-80% del vertical)','DB Snatch','DB Swing'])));
+  if(esProg2026()&&modo3d()&&!plyo3dEnabled()&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) base=Array.from(new Set(['Hang Clean ligero (sin salto añadido)'].concat(base.filter(function(v){return !/jump|salto/i.test(v);})))) ;
   var eliminadas=(ST.variantesEliminadas&&ST.variantesEliminadas[ej])||[];
   var custom=(ST.variantesCustom&&ST.variantesCustom[ej])||[];
   var all=[].concat(base).filter(function(v,i){

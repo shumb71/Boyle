@@ -4975,6 +4975,7 @@ const renders={
         var bgBloque=esBloqueTriset?'var(--blue-bg)':'var(--green-bg)';
         var labelTipo=esBloqueTriset?'TRISET':'PAR';
         var ejsBloque=bloque.ejs;
+        var recoveryForBlock=boyleRecovery();
         var ejsHtml=ejsBloque.map(function(ej){
           var ejR=ej.replace(/&#39;/g,"'");
           var key=diaDayPrefix(ST.dia)+ejR||ST.sets[legacyDayPrefix(ST.dia)+ejR]?diaDayPrefix(ST.dia)+ejR:legacyDayPrefix(ST.dia)+ejR;
@@ -5067,7 +5068,7 @@ const renders={
           if(soloChk) pillsArr=['<span style="font-size:11px;color:var(--text3)">Prehab: toca el círculo de la izquierda para marcarlo hecho.</span>'];
           var ejQ=ej.replace(/'/g,"\'");
           var varBtn=getVariantesEj(ej).length>1?('<button data-ej="'+ejSafe+'" onclick="abrirVariantes2(this)" style="border:none;background:var(--bg3);color:var(--text2);border-radius:20px;padding:2px 8px;font-size:11px;cursor:pointer">&#9881;</button>'):'';  
-          return '<div style="padding:.5rem 0;border-bottom:.5px solid var(--border)">'
+          return '<div style="padding:.5rem 0;border-bottom:.5px solid var(--border)">'+boyleExerciseAdvice(ejR,recoveryForBlock)
             +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:'+(ult||info.tecnica?'4px':'0')+'">'
             +'<div data-ej="'+ejSafe+'" onclick="toggleEjCheck2(this)" style="width:20px;height:20px;border-radius:50%;background:'+(ejDone?'var(--green-bg)':'var(--bg3)')+';border:.5px solid '+(ejDone?'rgba(99,153,34,.35)':'var(--border2)')+';display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:'+(tieneDatosReales?'default':'pointer')+'">'
             +(ejDone?'<i class="ti ti-check" style="font-size:12px;color:var(--green-text)"></i>':'')
@@ -8990,10 +8991,10 @@ function renderRecup(){
   var nPesas=dias.filter(function(d){return d.pesas;}).length, sem=dias.length/7;
   var html='<style>#recup-body th,#recup-body td{padding:3px 5px;white-space:nowrap}</style>'+recupHtmlFuentes()+'<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:.6rem"><span class="card-lbl" style="margin:0 6px 0 0">Periodo</span>'+chip(28,'28 días')+chip(56,'56 días')+chip(0,'Todo')+'</div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px">'+
-    [['Readiness',base.rdy==null?'—':Math.round(base.rdy)],['HRV',_fmt(base.hrv,1,' ms')],['FC reposo',_fmt(base.rhr,1,' lpm')],['Sueño',_fmt(base.sue==null?null:base.sue/60,1,' h')],['Pesas/sem',_fmt(nPesas/sem,1)]].concat((function(){ var gs=dias.filter(function(d){return d.gra!=null;}); return gs.length?[['Grasa',gs[gs.length-1].gra.toFixed(1)+' %']]:[]; })()).concat((function(){ var pm=pesoMedia(pesoEntradas(),hoyLocal(),7); return pm?[['Peso 7 d',pm.m.toFixed(1)+' kg']]:[]; })()).map(function(x){return '<div style="background:var(--bg3);border-radius:var(--rs);padding:8px"><div style="font-size:10px;color:var(--text3)">'+x[0]+'</div><div style="font-size:17px;font-weight:700">'+x[1]+'</div></div>';}).join('')+
+    [['Readiness Fitbit (histórico)',base.rdy==null?'—':Math.round(base.rdy)],['HRV',_fmt(base.hrv,1,' ms')],['FC reposo',_fmt(base.rhr,1,' lpm')],['Sueño',_fmt(base.sue==null?null:base.sue/60,1,' h')],['Pesas/sem',_fmt(nPesas/sem,1)]].concat((function(){ var gs=dias.filter(function(d){return d.gra!=null;}); return gs.length?[['Grasa',gs[gs.length-1].gra.toFixed(1)+' %']]:[]; })()).concat((function(){ var pm=pesoMedia(pesoEntradas(),hoyLocal(),7); return pm?[['Peso 7 d',pm.m.toFixed(1)+' kg']]:[]; })()).map(function(x){return '<div style="background:var(--bg3);border-radius:var(--rs);padding:8px"><div style="font-size:10px;color:var(--text3)">'+x[0]+'</div><div style="font-size:17px;font-weight:700">'+x[1]+'</div></div>';}).join('')+
     '</div><div style="font-size:10px;color:var(--text3);margin-top:6px">'+dias.length+' días desde '+D.desde+'. Con pocos días las diferencias son orientativas.</div></div>';
   var B=recupBase(dias);
-  html+=recupHtmlInsights(dias,B)+recupHtmlDias(D,dias,B);
+  html+=recupHtmlDias(D,dias,B);
 
   // por turno
   var modoBtn=function(m,txt){ var on=_recupModo===m; return '<button onclick="_recupModo=\''+m+'\';renderRecup()" style="border:none;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;cursor:pointer;background:'+(on?'var(--blue)':'var(--bg3)')+';color:'+(on?'#fff':'var(--text2)')+'">'+txt+'</button>'; };
@@ -9248,6 +9249,16 @@ function boyleCheckin(){
 function boyleSaveCheckin(){
  var d={}; for(var k of ['pain','fatigue','stress','energy']){var e=document.getElementById('br-'+k);if(!e||e.value===''){alert('Completa las cuatro valoraciones.');return;}d[k]=Number(e.value);}
  ST.recoveryCheckins=ST.recoveryCheckins||{};ST.recoveryCheckins[hoyLocal()]=d;save();renders.hoy();updateTopbarSem();calcularAlertaRecuperacion();
+}
+function boyleExerciseAdvice(ej,p){
+ var n=String(ej).toLowerCase(), msg='';
+ if(!p.allowImpact&&/jump|hop|salto|pliometr/.test(n))msg='Posponer el salto; conservar solo la parte de fuerza si se tolera.';
+ if(p.lumbar==='limited'||p.lumbar==='caution'){
+  if(/deadlift|peso muerto|swing|hang clean|snatch/.test(n))msg='Evitar carga provocadora; valorar una variante sin dolor o posponer.';
+  else if(/squat|sentadilla/.test(n)&&!/split|rfess/.test(n))msg='Valorar Belt Squat si está disponible y se tolera.';
+  else if(/remo|row/.test(n)&&!/chest.support|apoyo|invert/.test(n))msg='Valorar remo con apoyo de pecho si se tolera.';
+ }
+ return msg?'<div style="font-size:11px;padding:5px 8px;margin:4px 0;border-left:3px solid var(--orange);background:var(--bg3)">Boyle Recovery: '+msg+'</div>':'';
 }
 function boyleRecovery(){
  var h=hoyLocal(), H=ST.garminHist||{}, HS=ST.historialFechas||{}, d=recupDia(h,H,HS), check=(ST.recoveryCheckins||{})[h]||null;

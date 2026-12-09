@@ -1,6 +1,6 @@
 // sw.js — Entreno Boyle · network-first para el HTML (siempre la última versión si hay red)
 // Sube el número de CACHE en cada despliegue para purgar lo viejo.
-const CACHE = 'entreno-boyle-vEXT_053';
+const CACHE = 'entreno-boyle-vEXT_054';
 
 // Al instalar: activar de inmediato (sin esperar a que se cierren pestañas)
 self.addEventListener('install', (e) => {
@@ -33,6 +33,12 @@ self.addEventListener('fetch', (e) => {
         .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })
         .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
     );
+    return;
+  }
+
+  // Historiales: red sin caché para no mostrar datos antiguos.
+  if (/\/(garmin|fitbit)_historial\.json$/.test(url.pathname)) {
+    e.respondWith(fetch(req, {cache:'no-store'}));
     return;
   }
 

@@ -4235,7 +4235,7 @@ function saveSesionV2(fecha){
   },500);
 }
 function aplicarConfigRemoto(data){
-  var campos=['dia','sem','cicloAnclaje','programaInicio','sliders','ejs','ejsCustom',
+  var campos=['recoveryCheckins','dia','sem','cicloAnclaje','programaInicio','sliders','ejs','ejsCustom',
     'ejsImgs','variantes','variantesCustom','diaBoyle','sesionCustom','restTimes',
     'nutTipo','nut','planDia','notaDia','warmupCustom','warmupRemoved','enfCustom','enfRemoved','protocoloDia','eval',
     'googleLoginHint','sheetsId','variantesEliminadas','programaCustom','notasGenerales',
@@ -9244,10 +9244,11 @@ function boyleWeeklyHtml(w,p){
 }
 function boyleCheckin(){
  var d=(ST.recoveryCheckins||{})[hoyLocal()]||{};
- return '<div class="card"><div class="card-lbl">Valoración de hoy</div><div style="font-size:12px">Registra tus sensaciones después del sueño principal. 0 = ninguna molestia; 5 = máxima. Energía: 1 baja, 5 alta.</div>'+[['pain','Dolor lumbar',0,5],['fatigue','Fatiga',0,5],['stress','Estrés',0,5],['energy','Energía',1,5]].map(x=>'<label style="display:block;margin:8px 0">'+x[1]+' <select id="br-'+x[0]+'"><option value="">Sin valorar</option>'+Array.from({length:x[3]-x[2]+1},(_,i)=>i+x[2]).map(v=>'<option value="'+v+'" '+(d[x[0]]===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')+'<button onclick="boyleSaveCheckin()">Guardar valoración de hoy</button></div>';
+ return '<div class="card"><div class="card-lbl">Valoración de hoy</div><div style="font-size:12px;color:var(--text3)">0 = ninguna molestia; 5 = máxima. Energía: 1 baja, 5 alta.</div>'+[['pain','Dolor lumbar',0,5],['fatigue','Fatiga',0,5],['stress','Estrés',0,5],['energy','Energía',1,5]].map(x=>'<div style="margin:12px 0"><div style="font-size:13px;font-weight:600;margin-bottom:6px">'+x[1]+'</div><div style="display:flex;gap:6px" role="group" aria-label="'+x[1]+'"><input type="hidden" id="br-'+x[0]+'" value="'+(d[x[0]]??'')+'">'+Array.from({length:x[3]-x[2]+1},(_,i)=>i+x[2]).map(v=>'<button type="button" aria-pressed="'+(d[x[0]]===v)+'" onclick="boylePick(this,'+v+')" style="flex:1;min-height:38px;border:1px solid var(--border2);border-radius:8px;color:'+(d[x[0]]===v?'white':'var(--text)')+';background:'+(d[x[0]]===v?'var(--blue)':'var(--bg3)')+'">'+v+'</button>').join('')+'</div></div>').join('')+'<button style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:white;font-weight:600" onclick="boyleSaveCheckin()">Guardar valoración de hoy</button><div id="br-saved" role="status" style="font-size:12px;margin-top:8px;color:var(--green-text)">'+(d.pain!=null?'Valoración registrada hoy':'')+'</div></div>';
 }
+function boylePick(btn,v){var row=btn.parentElement;row.querySelector('input').value=v;row.querySelectorAll('button').forEach(b=>{var active=b===btn;b.setAttribute('aria-pressed',String(active));b.style.background=active?'var(--blue)':'var(--bg3)';b.style.color=active?'white':'var(--text)';});var status=document.getElementById('br-saved');if(status)status.textContent='Cambios pendientes de guardar';}
 function boyleSaveCheckin(){
- var d={}; for(var k of ['pain','fatigue','stress','energy']){var e=document.getElementById('br-'+k);if(!e||e.value===''){alert('Completa las cuatro valoraciones.');return;}d[k]=Number(e.value);}
+ var d={};for(var k of ['pain','fatigue','stress','energy']){var e=document.getElementById('br-'+k);if(!e||e.value===''){alert('Completa las cuatro valoraciones.');return;}d[k]=Number(e.value);}
  ST.recoveryCheckins=ST.recoveryCheckins||{};ST.recoveryCheckins[hoyLocal()]=d;save();renders.hoy();updateTopbarSem();calcularAlertaRecuperacion();
 }
 function boyleExerciseAdvice(ej,p){
@@ -12777,7 +12778,7 @@ function renderGarminHoy(){
   if(titEl) titEl.textContent='🩺 Salud del día';
   // Mostrar hora del sync para el día actual
   var esHoy = g.fecha===hoy;
-  var syncInfo = esHoy&&ST.garminActualizado ? '📡 '+ST.garminActualizado.split(' · ')[1]||ST.garminActualizado : g.fecha||hoy;
+  var syncInfo = esHoy&&ST.garminActualizado ? '📡 '+(ST.garminActualizado.split(' · ')[1]||ST.garminActualizado) : g.fecha||hoy;
   if(felEl) felEl.textContent=syncInfo;
   const suenoh=g.sueno_total_min?Math.floor(g.sueno_total_min/60)+'h '+( g.sueno_total_min%60)+'min':'—';
   // Bloque Garmin: SOLO actividades/entrenos, nada de pasos/sueño/FC/etc

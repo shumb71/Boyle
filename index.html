@@ -2316,7 +2316,7 @@ const REPS_FASE={
 // Obtener reps objetivo para un ejercicio dado fase, semana en fase y dia
 function potencia3DAlternativa(ej){
   if(!esProg2026()||ST.diasProg2026!=='3'||(ej!=='Hang Clean'&&ej!=='Hang Clean ligero + Jump Squat')) return false;
-  return /^(Trap Bar Jump(?: \(70-80% del vertical\)| con reset| continuo)?|DB Snatch|DB Swing|KB Swing \/ DB Snatch)$/.test(getVarianteActual(ej));
+  return /^(Trap Bar Jump(?: \(70-80% del vertical\)| con reset| continuo)?|DB Snatch|DB Swing)$/.test(getVarianteActual(ej));
 }
 function getRepsTarget(ej, fase, semEnFase, diaKey){
   if(potencia3DAlternativa(ej)) return {r:'10,10,10'};

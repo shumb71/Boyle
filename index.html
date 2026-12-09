@@ -2314,7 +2314,13 @@ const REPS_FASE={
 };
 
 // Obtener reps objetivo para un ejercicio dado fase, semana en fase y dia
+function potencia3DAlternativa(ej){
+  if(!esProg2026()||ST.diasProg2026!=='3'||(ej!=='Hang Clean'&&ej!=='Hang Clean ligero + Jump Squat')) return false;
+  return /^(Trap Bar Jump(?: \(70-80% del vertical\)| con reset| continuo)?|DB Snatch|DB Swing)$/.test(getVarianteActual(ej));
+}
 function getRepsTarget(ej, fase, semEnFase, diaKey){
+  if(esProg2026()&&modo3d()&&(ej==='Hang Clean ligero (sin salto añadido)'||getVarianteActual(ej)==='Hang Clean ligero (sin salto añadido)')) return {r:'5,5,5'};
+  if(potencia3DAlternativa(ej)) return {r:'10,10,10'};
   var fData=REPS_FASE[fase];
   if(!fData) return null;
   var dData=fData[diaKey];
@@ -2402,7 +2408,9 @@ const EJ_INFO={
 };
 
 function getVarianteActual(ej){
-  return (ST.variantes&&ST.variantes[ej])||ej;
+  var v=(ST.variantes&&ST.variantes[ej])||ej;
+  if(esProg2026()&&modo3d()&&!plyo3dEnabled()&&/jump|salto/i.test(v)&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) return 'Hang Clean ligero (sin salto añadido)';
+  return v;
 }
 
 function setVariante(ejOrig,variante){
@@ -2433,7 +2441,7 @@ function abrirVariantes(ejOrig){
     if(_tp&&BADGE[_tp]){var bdg=document.createElement('span');bdg.style.cssText='font-size:10px;font-weight:800;color:'+BADGE[_tp][1]+';min-width:74px;flex-shrink:0';bdg.textContent=BADGE[_tp][0]+' '+BADGE[_tp][2];div.appendChild(bdg);}
     var span=document.createElement('span');
     span.style.cssText='flex:1;font-size:14px;font-weight:'+(sel?'700':'500')+';color:'+(sel?'var(--blue)':'var(--text)');
-    span.textContent=v;
+    span.textContent=v+(esProg2026()&&modo3d()?(FIG_LIBRO[v]?' · Fig. '+FIG_LIBRO[v]:' · Figura pendiente de verificar'):'');
     div.appendChild(span);
     if(sel){var chk=document.createElement('span');chk.style.cssText='color:var(--blue);font-size:18px';chk.innerHTML='&#10003;';div.appendChild(chk);}
     (function(ejO,vOpt){
@@ -3073,6 +3081,12 @@ function getNotaProg(ej,fase,dia){
 // [vEXT_047] Figura del libro (New Functional Training for Sports, 3.ª ed.) de cada ejercicio de Boyle 2026 que la tiene.
 // El capítulo sale del número de la figura (6.8 = cap. 6). Solo ejercicios con figura comprobada en el libro.
 var FIG_LIBRO={
+  'Hang Clean':'10.8',
+  'Hang Clean ligero (sin salto añadido)':'10.8',
+  'DB Snatch':'10.11',
+  'Single-arm Dumbbell Snatch':'10.11',
+  'Standing side-twist throw':'6.23',
+  'Tall-kneeling chest throw':'6.27',
   'Aro Pilates \u2014 aductores':'7.37',
   'Band pull-aparts':'8.18',
   'Body Saw':'6.8',
@@ -3099,14 +3113,16 @@ var FIG_LIBRO={
 function figLibroHtml(ej){
   if(!esProg2026()) return '';
   var e=(ej||'').replace(/&#39;/g,"'");
-  var f=FIG_LIBRO[e];
-  if(!f) return '';
+  var v=getVarianteActual(e);
+  var f=FIG_LIBRO[v];
+  if(!f) return modo3d()?'<div style="font-size:11px;color:var(--text3)">Figura pendiente de verificar</div>':'';
   var cap=f.split('.')[0];
   var plural=f.indexOf(' y ')>-1;
   return '<div style="font-size:11px;color:var(--blue-text);background:var(--blue-bg);border-radius:6px;padding:3px 8px;margin-bottom:5px;line-height:1.4">&#128214; '+(plural?'Figs. ':'Fig. ')+f+' \u00b7 cap. '+cap+'</div>';
 }
 function notaProgHtml(ej,fase,dia){
   var n=getNotaProg(ej,fase,dia);
+  if(modo3d()&&getVarianteActual(ej)==='Hang Clean ligero (sin salto añadido)') n='Adaptación personal: 3 × 5 cargadas ligeras, sin sentadilla con salto.';
   var fig=figLibroHtml(ej);
   if(!n) return fig;
   return '<div style="font-size:11px;color:var(--blue-text);background:var(--blue-bg);border-radius:6px;padding:3px 8px;margin-bottom:5px;line-height:1.4">&#128214; '+n+'</div>'+fig;
@@ -3367,12 +3383,12 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_ALT),
         E('Side Plank (tiempo)','15s,15s',S(3,'20s'),S(3,'30s'),'Por cada lado.')]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E1('Dumbbell Incline Bench',[8,8,10]),
-        E1('Goblet Split Squat',[8,8,10])]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E1('Trap Bar Deadlift',[8,8,8]),
+      B('PAR 2 — Tracción + Cadera','par',90,[
         E1('Chin-up / Pull-up',[8,8,8],N_CHIN),
+        E1('Trap Bar Deadlift',[8,8,8])]),
+      B('TRISET 3 — Rodilla + Empuje + Core','triset',120,[
+        E1('Goblet Split Squat',[8,8,10]),
+        E1('Dumbbell Incline Bench',[8,8,10]),
         E1('Half-kneeling Chop',['8/lado','8/lado','10/lado'])]),
       PREHAB(),
     ]},
@@ -3380,13 +3396,13 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_ALT),
         E('Front Plank','20s,20s',S(3,'20s'),S(3,'30s'))]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E1('Bench Press (1 mancuerna)',[8,8,10]),
-        E1('Goblet Squat',[8,8,8])]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E1('Slide Board Leg Curl',[8,8,10],'Regresión del libro: leg curl excéntrico.'),
+      B('PAR 2 — Tracción + Rodilla','par',90,[
         E1('Ring Row',[8,8,10]),
-        E1('Press-out antirrotación (tall-kneeling)',[8,8,10])]),
+        E1('Goblet Squat',[8,8,8])]),
+      B('TRISET 3 — Empuje + Core + Cadera','triset',120,[
+        E1('Bench Press (1 mancuerna)',[8,8,10]),
+        E1('Press-out antirrotación (tall-kneeling)',[8,8,10]),
+        E1('Slide Board Leg Curl',[8,8,10],'Regresión del libro: leg curl excéntrico.')]),
       PREHAB(),
     ]},
     D4:{bloques:[]},
@@ -3399,7 +3415,7 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
         E3('Hang Clean',5,5,5,HC_ALT),
         E3('Body Saw',8,10,12)]),
       B('PAR 2 — Empuje + Cadera','par',90,[
-        E('Bench Press','5,5+,5','5,5+,5','5,5+,5','La serie con «+» es a tope: ese número o más.'),
+        E('Bench Press','5,5+,5','5,5+,5','5,5+,5','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8).'),
         E3('Single-leg RDL (Straight-leg DL)',5,5,5,N_SLDL1)]),
       B('TRISET 3 — Rodilla + Tracción + Core','triset',120,[
         E3('Rear-foot-elevated Split Squat',5,5,5,N_RFE),
@@ -3411,12 +3427,12 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_ALT),
         E3('Feet-elevated Side Plank','15s','20s','30s')]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E('Dumbbell Incline Bench','5,5+,5','5,5+,5','5,5+,5','La serie con «+» es a tope: ese número o más.'),
-        E3('Single-leg Squat','5/lado','5/lado','5/lado')]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E3('Trap Bar Deadlift',5,5,5),
-        E('Chin-up / Pull-up','5,5+,5','5,5+,5','5,5+,5','La serie con «+» es a tope: ese número o más. '+N_CHIN),
+      B('PAR 2 — Tracción + Cadera','par',90,[
+        E('Chin-up / Pull-up','5,5+,5','5,5+,5','5,5+,5','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8). '+N_CHIN),
+        E3('Trap Bar Deadlift',5,5,5)]),
+      B('TRISET 3 — Rodilla + Empuje + Core','triset',120,[
+        E3('Single-leg Squat','5/lado','5/lado','5/lado'),
+        E('Dumbbell Incline Bench','5,5+,5','5,5+,5','5,5+,5','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8).'),
         E3('Half-kneeling Chop','8/lado','9/lado','10/lado')]),
       PREHAB(),
     ]},
@@ -3424,13 +3440,13 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_P2),
         E3('Body Saw',8,10,12)]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E3('Bench Press (1 mancuerna)',5,5,5),
-        E3('Goblet Squat',5,5,5)]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E3('Isométrico de isquios (3 s)',4,5,6,'Cada repetición son 3 s aguantando. Regresión del libro: Slide Board Leg Curl.'),
+      B('PAR 2 — Tracción + Rodilla','par',90,[
         E('Ring Row',S(4,'5'),S(4,'5'),S(4,'5'),'El libro pone aquí 4 series de ×5 (tabla 13.9).'),
-        E3('Press-out antirrotación (half-kneeling)',8,9,10)]),
+        E3('Goblet Squat',5,5,5)]),
+      B('TRISET 3 — Empuje + Core + Cadera','triset',120,[
+        E3('Bench Press (1 mancuerna)',5,5,5),
+        E3('Press-out antirrotación (half-kneeling)',8,9,10),
+        E3('Isométrico de isquios (3 s)',4,5,6,'Cada repetición son 3 s aguantando. Regresión del libro: Slide Board Leg Curl.')]),
       PREHAB(),
     ]},
     D4:{bloques:[]},
@@ -3442,7 +3458,7 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
         E('Hang Clean','5,3,3','5,3,3','5,3,3',HC_ALT),
         E3('Bear Plank Reach','4/lado','5/lado','6/lado')]),
       B('PAR 2 — Empuje + Cadera','par',90,[
-        E('Bench Press','5,3+,3','5,3+,3','5,3+,3','La serie con «+» es a tope: ese número o más.'),
+        E('Bench Press','5,3+,3','5,3+,3','5,3+,3','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8).'),
         E3('Single-leg RDL (Straight-leg DL)',5,5,5,'El libro: 2 mancuernas. Si cargas menos de 23 kg con 1 mancuerna, o sigues en «reaching», quédate ahí.')]),
       B('TRISET 3 — Rodilla + Tracción + Core','triset',120,[
         E3('Rear-foot-elevated Split Squat',3,3,3,'2 mancuernas. Si cargas menos de 23 kg, sigue en goblet (en ⚙ Variantes).'),
@@ -3452,14 +3468,14 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
     ]},
     D2:{bloques:[
       B('PAR 1 — Potencia + Core','par',90,[
-        E3('Hang Clean ligero + Jump Squat','5+5','5+5','5+5','Combo: en cada serie, 5 cargadas ligeras y seguidas 5 jump squats sin peso. Alternativa del libro: Trap Bar Jump o DB Snatch.',true),
+        E3('Hang Clean ligero + Jump Squat','5+5','5+5','5+5','Combo: en cada serie, 5 cargadas ligeras y seguidas 5 jump squats sin peso. Alternativas del libro: Trap Bar Jump, DB Snatch o DB Swing, 3×10.',true),
         E3('Side Plank con aducción activa','5/lado','6/lado','8/lado','Usar cajón de 12 in. (30 cm).')]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E('Dumbbell Incline Bench','5,3+,3','5,3+,3','5,3+,3','La serie con «+» es a tope: ese número o más.'),
-        E('Single-leg Squat','3/lado,5/lado,5/lado','3/lado,5/lado,5/lado','3/lado,5/lado,5/lado','Añade carga externa o usa 1 almohadilla menos que en la Progresión 2. Regresión del libro: split squat.')]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E3('Trap Bar Deadlift',5,5,5),
-        E('Chin-up / Pull-up','5,3+,3','5,3+,3','5,3+,3','La serie con «+» es a tope: ese número o más. '+N_CHIN),
+      B('PAR 2 — Tracción + Cadera','par',90,[
+        E('Chin-up / Pull-up','5,3+,3','5,3+,3','5,3+,3','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8). '+N_CHIN),
+        E3('Trap Bar Deadlift',5,5,5)]),
+      B('TRISET 3 — Rodilla + Empuje + Core','triset',120,[
+        E('Single-leg Squat','3/lado,5/lado,5/lado','3/lado,5/lado,5/lado','3/lado,5/lado,5/lado','Añade carga externa o usa 1 almohadilla menos que en la Progresión 2. Regresión del libro: split squat.'),
+        E('Dumbbell Incline Bench','5,3+,3','5,3+,3','5,3+,3','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8).'),
         E3('Dynamic Chop','8/lado','9/lado','10/lado','De pie.')]),
       PREHAB(),
     ]},
@@ -3467,13 +3483,13 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_P2),
         E3('Bear Plank Reach','4/lado','5/lado','6/lado')]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E3('Bench Press (1 mancuerna)',5,6,7),
-        E3('Goblet Squat',5,6,7)]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E3('Eccentric Glute-Ham Raise',4,5,6,'Bajada de 3 s. Regresión del libro: Slide Board Leg Curl.'),
+      B('PAR 2 — Tracción + Rodilla','par',90,[
         E3('Ring Row',5,6,7),
-        E3('Press-out antirrotación (de pie)',8,9,10)]),
+        E3('Goblet Squat',5,6,7)]),
+      B('TRISET 3 — Empuje + Core + Cadera','triset',120,[
+        E3('Bench Press (1 mancuerna)',5,6,7),
+        E3('Press-out antirrotación (de pie)',8,9,10),
+        E3('Eccentric Glute-Ham Raise',4,5,6,'Bajada de 3 s. Regresión del libro: Slide Board Leg Curl.')]),
       PREHAB(),
     ]},
     D4:{bloques:[]},
@@ -3495,6 +3511,10 @@ function calibVideo(q){ return 'https://www.youtube.com/results?search_query='+e
 var CAL_ESCALERA_3D=false;
 // [vEXT_051] Imágenes/vídeos propios por ejercicio: clave = nombre exacto del ejercicio, valor = {img:'url imagen', vid:'url vídeo'}. Si no hay, se usa la búsqueda de vídeo.
 var CAL_MEDIA={};
+function plyo3dEnabled(){ return ST.plyo3dEnabled===true; }
+function togglePlyo3d(){ ST.plyo3dEnabled=!plyo3dEnabled(); save(); renders.hoy(); renders.entreno(); renderProtoSeccion('cal'); }
+function toggleCal3dShort(){ST.cal3dShort=!ST.cal3dShort;save();renderProtoSeccion('cal');}
+function toggleMedball3d(){ST.medball3d=!ST.medball3d;save();renderProtoSeccion('cal');}
 function cal2026_3d(dB){
   var rod='Hacia abajo, del cuello a los gemelos. Unas 10 pasadas lentas por posición (el libro da 5-10 min en total). Si encuentras un punto sensible, quédate ahí con respiraciones lentas.';
   var fases=[
@@ -3554,7 +3574,19 @@ function cal2026_3d(dB){
       {n:'Lateral crawl',f:'5.20',d:'Gateo lateral: calienta el core y la zona escapulotorácica. Cuidado si tus muñecas se resienten.',v:'lateral crawl exercise',own:1}
     ]}
   ];
-  if(CAL_ESCALERA_3D&&(dB==='D1'||dB==='D3')){ // [vEXT_051] escalera desactivada por ahora (el libro no dice cómo combinarla con lineal+lateral)
+  if(!plyo3dEnabled()){
+    var impact=/skip|run|backpedal|butt kick|shuffle|carioca/i;
+    fases.slice(3,5).forEach(function(f){f.items=f.items.filter(function(it){return !impact.test(it.n);});});
+    fases[3].tiempo='~5–7 min'; fases[4].tiempo='~2–3 min';
+  }
+  if(ST.cal3dShort===true){
+    var keep=[['4.1','4.6','4.7 (a y b)','4.8'],['4.14','4.11','4.10'],['4.15','4.16','4.14','4.17','8.18'],['5.1','5.2','5.3','5.10'],['5.15','5.20']];
+    fases.forEach(function(f,i){f.items=f.items.filter(function(it){return keep[i].indexOf(it.f)>=0||i===1&&!it.f;});f.tiempo=['~4 min','~3 min','~4 min','~4 min','~2 min'][i];});
+  }
+  if(ST.medball3d===true){
+    fases.push({fase:'Balón medicinal opcional',tiempo:'~5 min',items:[dB==='D2'?{n:'Standing side-twist throw',f:'6.23',d:'3 × 5 por lado. Balón ligero, giro desde caderas y pies, tronco estable. Sin forzar ni buscar máxima potencia.',own:1}:{n:'Tall-kneeling chest throw',f:'6.27',d:'3 × 5 (dosis adaptada). Balón ligero contra pared adecuada, sin sprint ni recepción del rebote.',own:1}]});
+  }
+  if(CAL_ESCALERA_3D&&plyo3dEnabled()&&(dB==='D1'||dB==='D3')){ // [vEXT_051] escalera desactivada por ahora (el libro no dice cómo combinarla con lineal+lateral)
     fases.push({fase:'6 · Escalera (agility ladder)',tiempo:'~5 min',items:[
       {n:'Escalera: normas del libro',d:'Unos 5 min, dos días por semana (aquí D1 y D3). Medias escaleras de unos 5 m. Incluye al menos un ejercicio frontal, uno sagital y uno rotatorio. Lo que empieza de frente, repítelo hacia atrás. Series y repeticiones: no constan. Nota: elegir D1 y D3 es decisión de la app.',own:1},
       {n:'Escalera: In-in-out-out',d:'Cuatro tiempos. Hacia delante: empiezas con los pies a horcajadas sobre la escalera y avanzas dentro-dentro-fuera-fuera (los dos pies de fuera entran y salen de las cajas). A derecha/izquierda, empiezas de cara a la escalera.',v:'agility ladder in in out out',own:1},
@@ -3562,6 +3594,10 @@ function cal2026_3d(dB){
       {n:'Escalera: Scissors',d:'Ejercicio lateral. Empiezas con un pie en la primera caja y avanzas de lado alternando los pies (izquierda-derecha-izquierda-derecha).',v:'agility ladder scissors drill',own:1},
       {n:'Escalera: Hip switch',d:'Scissors con cruce: al cambiar de pie, el pie lejano cruza a la siguiente caja. Añade un componente rotatorio.',v:'agility ladder hip switch',own:1}
     ]});
+  }
+  if(plyo3dEnabled()){
+    var lateral=dB==='D2';
+    fases.push({fase:'6 · Pliometría opcional — nivel inicial',tiempo:'~5 min',items:[{n:lateral?'Lateral Bound and Stick':'Box Jump',d:lateral?'2×3 por lado (12 contactos). Estabiliza cada aterrizaje.':'2×3 (6 contactos). Cajón bajo, baja caminando. Descansa 60–90 s entre series.',own:1,nl:1}]});
   }
   return fases;
 }
@@ -3812,6 +3848,8 @@ function renderSelectorPrograma(){
 
 // --- Objetivo de series/reps de un ejercicio (lo usan la sesión de hoy y la tabla de consulta) ---
 function getRepsExplicito(ej,fase,semEnFase,diaKey){
+  if(esProg2026()&&modo3d()&&(ej==='Hang Clean ligero (sin salto añadido)'||getVarianteActual(ej)==='Hang Clean ligero (sin salto añadido)')) return {r:'5,5,5'};
+  if(potencia3DAlternativa(ej)) return {r:'10,10,10'};
   var d=REPS_FASE[fase]&&REPS_FASE[fase][diaKey];
   if(!d||!d[ej]) return null;
   return d[ej][Math.min(semEnFase-1,d[ej].length-1)]||null;
@@ -4157,6 +4195,7 @@ function getConfigFields(){
     ejs:ST.ejs||{},ejsCustom:ST.ejsCustom||{},ejsImgs:ST.ejsImgs||{},
     variantes:ST.variantes||{},variantesCustom:ST.variantesCustom||{},
     variantesEliminadas:ST.variantesEliminadas||{},
+    cal3dShort:ST.cal3dShort===true,medball3d:ST.medball3d===true,plyo3dEnabled:ST.plyo3dEnabled===true,cardio3dMode:ST.cardio3dMode||'auto',
     warmupCustom:ST.warmupCustom||{},warmupRemoved:ST.warmupRemoved||{},enfCustom:ST.enfCustom||{},enfRemoved:ST.enfRemoved||{},protocoloDia:ST.protocoloDia||{},
     restTimes:ST.restTimes||{},nutTipo:ST.nutTipo||'auto',nut:ST.nut||{},
     sesionCustom:ST.sesionCustom||{},diaBoyle:ST.diaBoyle||{},
@@ -4212,7 +4251,7 @@ function aplicarConfigRemoto(data){
     'googleLoginHint','sheetsId','variantesEliminadas','programaCustom','notasGenerales',
     'alimentosCustom','nutricionExtra','nutricionComidaAlimentos',
     'boxeoBloque','boxeoChecklist','boxeoSesiones','boxeoLibreItems',
-    'espacioReducido','actividadesFitbitOcultas','turnoReal','objPeso','ultimoBackupLocal','ciclosCompletados','repoPrograma',
+    'cal3dShort','medball3d','plyo3dEnabled','cardio3dMode','espacioReducido','actividadesFitbitOcultas','turnoReal','objPeso','ultimoBackupLocal','ciclosCompletados','repoPrograma',
     'circuitos','circuitosSesiones','programaActivo','diasProg2026','progGuardado','saltoVertical'];
   var _progAntes=(ST.programaActivo||'2016')+'|'+(ST.diasProg2026||'4');
   campos.forEach(function(k){if(data[k]!==undefined) ST[k]=data[k];});
@@ -5725,6 +5764,8 @@ function renderVarEditList(){
 
 function getVariantesEj(ej){
   var base=VARIANTES[ej]||[ej];
+  if(esProg2026()&&ST.diasProg2026==='3'&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) base=Array.from(new Set([ej].concat(base,['Trap Bar Jump (70-80% del vertical)','DB Snatch','DB Swing'])));
+  if(esProg2026()&&modo3d()&&!plyo3dEnabled()&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) base=Array.from(new Set(['Hang Clean ligero (sin salto añadido)'].concat(base.filter(function(v){return !/jump|salto/i.test(v);})))) ;
   var eliminadas=(ST.variantesEliminadas&&ST.variantesEliminadas[ej])||[];
   var custom=(ST.variantesCustom&&ST.variantesCustom[ej])||[];
   var all=[].concat(base).filter(function(v,i){
@@ -5732,6 +5773,7 @@ function getVariantesEj(ej){
     return i===0||eliminadas.indexOf(v)===-1;
   });
   custom.forEach(function(v){if(all.indexOf(v)===-1) all.push(v);});
+  if(modo3d()&&!plyo3dEnabled()&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) all=all.filter(function(v){return !/jump|salto/i.test(v)||v==='Hang Clean ligero (sin salto añadido)';});
   return all;
 }
 
@@ -5943,6 +5985,7 @@ function openMo(ej,serie){
       else if(/^\d+/.test(_o26)){
         if(prev&&prev.tipo==='tiempo'&&(EJ_TIPO_SET[ejClean]||'reps')==='reps') setTipoSet('reps');
         if(mTipoSet==='reps') document.getElementById('m-r').value=parseInt(_o26,10);
+        if(ST.diasProg2026==='3'&&/^\d+\+$/.test(_o26)){ document.getElementById('m-rpe').value=8; document.getElementById('m-n').value='Objetivo +: RIR 2 (RPE 8), sin fallo.'; }
       }
     }
   }catch(e){}
@@ -9451,7 +9494,7 @@ function protoElegido(tipo,numDia){
   return (pd&&pd[tipo])||'auto';
 }
 function protoOpciones(tipo){
-  var o=[{k:'auto',n:'Automático (el de Boyle)'}];
+  var o=[{k:'auto',n:tipo==='enf'&&modo3d()?'Automático (movilidad adaptada)':'Automático (el de Boyle)'}];
   getProtocolosExt(PROTO_CFG[tipo].largo).forEach(function(p){ o.push({k:p.id,n:p.nombre}); });
   o.push({k:'mob',n:'Daily Mobility'});
   o.push({k:'ninguno',n:'Ninguno'});
@@ -9467,6 +9510,26 @@ function protoSelectHtml(tipo,numDia,onchange,idAttr){
 }
 
 // Devuelve {fases:[{fase,tiempo,items:[{n,d,t,key}]}], etiqueta, k}
+function cardio3dPlan(dB){
+  var h=hoyLocal(), H=ST.garminHist||{}, sl=ST.sliders||{};
+  var d=recupDia(h,H,ST.historialFechas||{}), prev=Object.keys(H).filter(function(f){return f<h&&f>=fechaMasDias(h,-28);}).map(function(f){return recupDia(f,H,{});});
+  var B=recupBase(prev), e=recupEstado(d,B.n>=14?B:{m:null}), mode=ST.cardio3dMode||'auto';
+  var rhr=prev.map(function(x){return x.rhr;}).filter(function(x){return x!=null;});
+  var elevated=rhr.length>=14&&d.rhr!=null&&d.rhr>=rhr.reduce(function(a,b){return a+b;},0)/rhr.length+7;
+  var low=e==='r'||sl.d>=3||sl.f>=4||(d.sue!=null&&d.sue<300);
+  var mid=e!=='v'||elevated||sl.d>=2||sl.f>=3||sl.s<=2||d.tp==='Noche'||d.sue==null||d.sue<360;
+  var label=low?'Baja':mid?'Intermedia o datos insuficientes':'Buena';
+  var plan=low?'Descanso o 5–10 min muy suaves':mid?'10–15 min suaves':dB==='D3'?'25 min moderados':'20 min moderados';
+  if(mode==='none') plan='Sin cardio';
+  if(mode==='steady') plan=low?'Descanso o 5–10 min muy suaves':mid?'10–15 min suaves':'20 min continuos, RPE 3–4/10';
+  if(mode==='interval') plan=low?'Descanso o 5–10 min muy suaves; posponer intervalos':mid?'Hoy: 10 min suaves; posponer intervalos':'3 min suaves + 6 × (20 s moderados / 40 s suaves) + 3 min suaves. Sin sprints; intensidad alta solo con autorización médica.';
+  return {label:label,plan:plan,mode:mode};
+}
+function cardio3dSet(v){ if(['auto','steady','interval','none'].indexOf(v)<0)return; ST.cardio3dMode=v; save(); renderProtoSeccion('enf'); }
+function cardio3dHtml(dB){
+  var p=cardio3dPlan(dB);
+  return '<div style="background:var(--bg3);padding:10px;border-radius:8px;margin-bottom:10px"><strong>Cardio post-fuerza</strong><select onchange="cardio3dSet(this.value)" style="display:block;width:100%;margin:6px 0">'+[['auto','Adaptativo'],['steady','Continuo'],['interval','Intervalos controlados'],['none','Sin cardio']].map(function(o){return '<option value="'+o[0]+'"'+(p.mode===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><div>Recuperación: '+p.label+'</div><strong>'+p.plan+'</strong><div style="font-size:11px">Bicicleta o caminata. RPE 3–4/10 como máximo inicial. Reduce gradualmente el ritmo. Si hay dolor torácico, mareo o falta de aire anormal, detente.</div></div>';
+}
 function protoResolver(tipo,dB){
   var k=protoElegido(tipo);
   var fases=[],etiqueta='Automático';
@@ -9497,7 +9560,7 @@ function protoResolver(tipo,dB){
         {n:'Spiderman pos. lat stretch',d:'2×5 respiraciones por lado.',t:''},
         {n:'Supine Floor Slide',d:'10 repeticiones.',t:''}]});
     } else {
-      var enf=ENF[dB]||ENF.Mov||[];
+      var enf=modo3d()&&dB!=='Descanso'?[{n:'Flexores de cadera — suave',t:'30 s por lado, sin arquear lumbar',tm:'1 min'},{n:'Adductor Rock Back',t:'6–8 por lado, rango cómodo',tm:'1 min'},{n:'90/90 Hip Switch',t:'6 lentas',tm:'1 min'},{n:'Open Book',t:'5 por lado, sin forzar',tm:'1 min'},{n:'Respiración 90/90',t:'60–90 s, respiración cómoda',tm:'1.5 min'}]:ENF[dB]||ENF.Mov||[];
       var totalMin=enf.reduce(function(a,e){var m=parseFloat(e.tm);return a+(isNaN(m)?0:m);},0);
       if(enf.length) fases=[{fase:'Enfriamiento',tiempo:totalMin>0?totalMin+' min':'',items:enf.map(function(e){return {n:e.n,d:e.t,t:e.tm};})}];
     }
@@ -9581,10 +9644,16 @@ function renderProtoSeccion(tipo){
   var out=[];
   out.push('<div style="display:flex;align-items:center;gap:8px;margin-bottom:.6rem"><span style="font-size:11px;font-weight:700;color:var(--text2);white-space:nowrap">Protocolo · día '+ST.dia+'</span>'
     +protoSelectHtml(tipo,ST.dia,'protoSet('+T+',this.value)')+'</div>');
+  if(tipo==='enf'&&modo3d()&&dB!=='Descanso') out.push(cardio3dHtml(dB));
   out.push(pdfFilaHtml(tipo));
   out.push('<div style="background:'+bgTipo+';border-radius:var(--rs);padding:.4rem .75rem;margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:'+colorTipo+'">'+banner+'</span><span style="font-size:11px;color:'+colorTipo+';font-weight:700">'+n.done+'/'+n.total+'</span></div>');
   out.push('<div style="height:4px;background:var(--bg3);border-radius:2px;margin-bottom:.6rem;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+colorTipo+';border-radius:2px;transition:width .3s"></div></div>');
   if(tipo==='cal'){
+    if(esProg2026()&&modo3d()&&dB!=='Descanso'&&r.k==='auto'){
+      out.push('<label style="display:block;margin-bottom:8px"><input type="checkbox" onchange="toggleCal3dShort()" '+(ST.cal3dShort?'checked':'')+'> Calentamiento abreviado (~17 min)</label>');
+      out.push('<label style="display:block;margin-bottom:8px"><input type="checkbox" onchange="toggleMedball3d()" '+(ST.medball3d?'checked':'')+'> Balón medicinal opcional (sin saltos)</label>');
+    }
+    if(modo3d()&&dB!=='Descanso') out.push('<label style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem"><input type="checkbox" onchange="togglePlyo3d()" '+(plyo3dEnabled()?'checked':'')+'> Pliometría opcional (nivel inicial)</label>');
     out.push('<div onclick="toggleEspacioReducido()" style="display:flex;align-items:center;justify-content:space-between;background:'+(ST.espacioReducido?'var(--green-bg)':'var(--bg3)')+';border-radius:var(--rs);padding:.45rem .7rem;margin-bottom:.75rem;cursor:pointer">'
       +'<span style="font-size:12px;font-weight:600;color:'+(ST.espacioReducido?'var(--green-text)':'var(--text2)')+'">🏠 Espacio reducido</span>'
       +'<span style="font-size:11px;font-weight:700;color:'+(ST.espacioReducido?'var(--green-text)':'var(--text3)')+'">'+(ST.espacioReducido?'ON':'OFF')+'</span></div>');
@@ -9608,6 +9677,7 @@ function renderProtoSeccion(tipo){
     h+='</div>';
     if(isExplOpen) h+='<div style="font-size:11px;color:var(--text3);line-height:1.4;margin-top:4px;background:var(--bg3);border-radius:6px;padding:.4rem .55rem">'+protoEsc(explText||'Sin descripción todavía.')+'</div>';
     if(ex.f) h+='<span style="font-size:10px;background:var(--bg3);color:var(--text2);border-radius:10px;padding:1px 7px;margin-top:3px;margin-right:4px;display:inline-block;font-weight:700">'+(/^ver /.test(ex.f)?'Ver Fig. '+protoEsc(ex.f.slice(4)):'Fig. '+protoEsc(ex.f))+'</span>';
+    if(!ex.f&&esProg2026()&&modo3d()) h+='<span style="font-size:10px;color:var(--text3)">'+(ex.nl?'Adaptación personal':'Figura pendiente de verificar')+'</span>';
     if(ex.nl) h+='<span style="font-size:10px;background:var(--orange-bg,#faeeda);color:var(--orange,#b45309);border-radius:10px;padding:1px 7px;margin-top:3px;margin-right:4px;display:inline-block;font-weight:700">no es del libro</span>';
     if(ex.v) h+='<a href="'+(cMedia&&cMedia.vid?protoEsc(cMedia.vid):calibVideo(ex.v))+'" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);text-decoration:none;display:inline-block;margin-top:3px"><i class="ti ti-player-play"></i> Ver vídeo</a>';
     if(t) h+='<span style="font-size:10px;background:var(--bg3);color:'+col+';border-radius:10px;padding:1px 7px;margin-top:3px;display:inline-block">'+protoEsc(t)+'</span>';

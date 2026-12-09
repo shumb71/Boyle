@@ -1,0 +1,29 @@
+name: Boyle audit checks
+on:
+  push:
+    branches: [audit/boyle-2026-3d]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html','utf8');
+          let count=0;
+          for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+            if(/\bsrc\s*=/.test(m[1]) || !m[2].trim()) continue;
+            new vm.Script(m[2],{filename:'inline-'+(++count)+'.js'});
+          }
+          if(!count) throw Error('No inline scripts found');
+          console.log('Parsed '+count+' scripts without executing application code');
+          JS

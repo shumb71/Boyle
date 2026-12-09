@@ -3113,7 +3113,8 @@ var FIG_LIBRO={
 function figLibroHtml(ej){
   if(!esProg2026()) return '';
   var e=(ej||'').replace(/&#39;/g,"'");
-  var f=FIG_LIBRO[e];
+  var v=getVarianteActual(e);
+  var f=FIG_LIBRO[v];
   if(!f) return modo3d()?'<div style="font-size:11px;color:var(--text3)">Figura pendiente de verificar</div>':'';
   var cap=f.split('.')[0];
   var plural=f.indexOf(' y ')>-1;
@@ -3121,6 +3122,7 @@ function figLibroHtml(ej){
 }
 function notaProgHtml(ej,fase,dia){
   var n=getNotaProg(ej,fase,dia);
+  if(modo3d()&&getVarianteActual(ej)==='Hang Clean ligero (sin salto añadido)') n='Adaptación personal: 3 × 5 cargadas ligeras, sin sentadilla con salto.';
   var fig=figLibroHtml(ej);
   if(!n) return fig;
   return '<div style="font-size:11px;color:var(--blue-text);background:var(--blue-bg);border-radius:6px;padding:3px 8px;margin-bottom:5px;line-height:1.4">&#128214; '+n+'</div>'+fig;
@@ -3510,7 +3512,7 @@ var CAL_ESCALERA_3D=false;
 // [vEXT_051] Imágenes/vídeos propios por ejercicio: clave = nombre exacto del ejercicio, valor = {img:'url imagen', vid:'url vídeo'}. Si no hay, se usa la búsqueda de vídeo.
 var CAL_MEDIA={};
 function plyo3dEnabled(){ return ST.plyo3dEnabled===true; }
-function togglePlyo3d(){ ST.plyo3dEnabled=!plyo3dEnabled(); save(); renderProtoSeccion('cal'); }
+function togglePlyo3d(){ ST.plyo3dEnabled=!plyo3dEnabled(); save(); renders.hoy(); renders.entreno(); renderProtoSeccion('cal'); }
 function toggleCal3dShort(){ST.cal3dShort=!ST.cal3dShort;save();renderProtoSeccion('cal');}
 function toggleMedball3d(){ST.medball3d=!ST.medball3d;save();renderProtoSeccion('cal');}
 function cal2026_3d(dB){
@@ -4249,7 +4251,7 @@ function aplicarConfigRemoto(data){
     'googleLoginHint','sheetsId','variantesEliminadas','programaCustom','notasGenerales',
     'alimentosCustom','nutricionExtra','nutricionComidaAlimentos',
     'boxeoBloque','boxeoChecklist','boxeoSesiones','boxeoLibreItems',
-    'espacioReducido','actividadesFitbitOcultas','turnoReal','objPeso','ultimoBackupLocal','ciclosCompletados','repoPrograma',
+    'cal3dShort','medball3d','plyo3dEnabled','cardio3dMode','espacioReducido','actividadesFitbitOcultas','turnoReal','objPeso','ultimoBackupLocal','ciclosCompletados','repoPrograma',
     'circuitos','circuitosSesiones','programaActivo','diasProg2026','progGuardado','saltoVertical'];
   var _progAntes=(ST.programaActivo||'2016')+'|'+(ST.diasProg2026||'4');
   campos.forEach(function(k){if(data[k]!==undefined) ST[k]=data[k];});
@@ -5771,6 +5773,7 @@ function getVariantesEj(ej){
     return i===0||eliminadas.indexOf(v)===-1;
   });
   custom.forEach(function(v){if(all.indexOf(v)===-1) all.push(v);});
+  if(modo3d()&&!plyo3dEnabled()&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) all=all.filter(function(v){return !/jump|salto/i.test(v)||v==='Hang Clean ligero (sin salto añadido)';});
   return all;
 }
 
@@ -9518,8 +9521,8 @@ function cardio3dPlan(dB){
   var label=low?'Baja':mid?'Intermedia o datos insuficientes':'Buena';
   var plan=low?'Descanso o 5–10 min muy suaves':mid?'10–15 min suaves':dB==='D3'?'25 min moderados':'20 min moderados';
   if(mode==='none') plan='Sin cardio';
-  if(mode==='steady') plan=low?'Descanso o 5–10 min muy suaves':'20 min continuos, RPE 3–4/10';
-  if(mode==='interval') plan=low||mid?'Hoy: 10 min suaves; posponer intervalos':'3 min suaves + 6 × (20 s moderados / 40 s suaves) + 3 min suaves. Sin sprints; intensidad alta solo con autorización médica.';
+  if(mode==='steady') plan=low?'Descanso o 5–10 min muy suaves':mid?'10–15 min suaves':'20 min continuos, RPE 3–4/10';
+  if(mode==='interval') plan=low?'Descanso o 5–10 min muy suaves; posponer intervalos':mid?'Hoy: 10 min suaves; posponer intervalos':'3 min suaves + 6 × (20 s moderados / 40 s suaves) + 3 min suaves. Sin sprints; intensidad alta solo con autorización médica.';
   return {label:label,plan:plan,mode:mode};
 }
 function cardio3dSet(v){ if(['auto','steady','interval','none'].indexOf(v)<0)return; ST.cardio3dMode=v; save(); renderProtoSeccion('enf'); }

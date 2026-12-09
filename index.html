@@ -2314,7 +2314,12 @@ const REPS_FASE={
 };
 
 // Obtener reps objetivo para un ejercicio dado fase, semana en fase y dia
+function potencia3DAlternativa(ej){
+  if(!esProg2026()||ST.diasProg2026!=='3'||(ej!=='Hang Clean'&&ej!=='Hang Clean ligero + Jump Squat')) return false;
+  return /^(Trap Bar Jump(?: \(70-80% del vertical\)| con reset| continuo)?|DB Snatch|DB Swing|KB Swing \/ DB Snatch)$/.test(getVarianteActual(ej));
+}
 function getRepsTarget(ej, fase, semEnFase, diaKey){
+  if(potencia3DAlternativa(ej)) return {r:'10,10,10'};
   var fData=REPS_FASE[fase];
   if(!fData) return null;
   var dData=fData[diaKey];
@@ -3367,12 +3372,12 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_ALT),
         E('Side Plank (tiempo)','15s,15s',S(3,'20s'),S(3,'30s'),'Por cada lado.')]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E1('Dumbbell Incline Bench',[8,8,10]),
-        E1('Goblet Split Squat',[8,8,10])]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E1('Trap Bar Deadlift',[8,8,8]),
+      B('PAR 2 — Tracción + Cadera','par',90,[
         E1('Chin-up / Pull-up',[8,8,8],N_CHIN),
+        E1('Trap Bar Deadlift',[8,8,8])]),
+      B('TRISET 3 — Rodilla + Empuje + Core','triset',120,[
+        E1('Goblet Split Squat',[8,8,10]),
+        E1('Dumbbell Incline Bench',[8,8,10]),
         E1('Half-kneeling Chop',['8/lado','8/lado','10/lado'])]),
       PREHAB(),
     ]},
@@ -3380,13 +3385,13 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_ALT),
         E('Front Plank','20s,20s',S(3,'20s'),S(3,'30s'))]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E1('Bench Press (1 mancuerna)',[8,8,10]),
-        E1('Goblet Squat',[8,8,8])]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E1('Slide Board Leg Curl',[8,8,10],'Regresión del libro: leg curl excéntrico.'),
+      B('PAR 2 — Tracción + Rodilla','par',90,[
         E1('Ring Row',[8,8,10]),
-        E1('Press-out antirrotación (tall-kneeling)',[8,8,10])]),
+        E1('Goblet Squat',[8,8,8])]),
+      B('TRISET 3 — Empuje + Core + Cadera','triset',120,[
+        E1('Bench Press (1 mancuerna)',[8,8,10]),
+        E1('Press-out antirrotación (tall-kneeling)',[8,8,10]),
+        E1('Slide Board Leg Curl',[8,8,10],'Regresión del libro: leg curl excéntrico.')]),
       PREHAB(),
     ]},
     D4:{bloques:[]},
@@ -3399,7 +3404,7 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
         E3('Hang Clean',5,5,5,HC_ALT),
         E3('Body Saw',8,10,12)]),
       B('PAR 2 — Empuje + Cadera','par',90,[
-        E('Bench Press','5,5+,5','5,5+,5','5,5+,5','La serie con «+» es a tope: ese número o más.'),
+        E('Bench Press','5,5+,5','5,5+,5','5,5+,5','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8).'),
         E3('Single-leg RDL (Straight-leg DL)',5,5,5,N_SLDL1)]),
       B('TRISET 3 — Rodilla + Tracción + Core','triset',120,[
         E3('Rear-foot-elevated Split Squat',5,5,5,N_RFE),
@@ -3411,12 +3416,12 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_ALT),
         E3('Feet-elevated Side Plank','15s','20s','30s')]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E('Dumbbell Incline Bench','5,5+,5','5,5+,5','5,5+,5','La serie con «+» es a tope: ese número o más.'),
-        E3('Single-leg Squat','5/lado','5/lado','5/lado')]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E3('Trap Bar Deadlift',5,5,5),
-        E('Chin-up / Pull-up','5,5+,5','5,5+,5','5,5+,5','La serie con «+» es a tope: ese número o más. '+N_CHIN),
+      B('PAR 2 — Tracción + Cadera','par',90,[
+        E('Chin-up / Pull-up','5,5+,5','5,5+,5','5,5+,5','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8). '+N_CHIN),
+        E3('Trap Bar Deadlift',5,5,5)]),
+      B('TRISET 3 — Rodilla + Empuje + Core','triset',120,[
+        E3('Single-leg Squat','5/lado','5/lado','5/lado'),
+        E('Dumbbell Incline Bench','5,5+,5','5,5+,5','5,5+,5','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8).'),
         E3('Half-kneeling Chop','8/lado','9/lado','10/lado')]),
       PREHAB(),
     ]},
@@ -3424,13 +3429,13 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_P2),
         E3('Body Saw',8,10,12)]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E3('Bench Press (1 mancuerna)',5,5,5),
-        E3('Goblet Squat',5,5,5)]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E3('Isométrico de isquios (3 s)',4,5,6,'Cada repetición son 3 s aguantando. Regresión del libro: Slide Board Leg Curl.'),
+      B('PAR 2 — Tracción + Rodilla','par',90,[
         E('Ring Row',S(4,'5'),S(4,'5'),S(4,'5'),'El libro pone aquí 4 series de ×5 (tabla 13.9).'),
-        E3('Press-out antirrotación (half-kneeling)',8,9,10)]),
+        E3('Goblet Squat',5,5,5)]),
+      B('TRISET 3 — Empuje + Core + Cadera','triset',120,[
+        E3('Bench Press (1 mancuerna)',5,5,5),
+        E3('Press-out antirrotación (half-kneeling)',8,9,10),
+        E3('Isométrico de isquios (3 s)',4,5,6,'Cada repetición son 3 s aguantando. Regresión del libro: Slide Board Leg Curl.')]),
       PREHAB(),
     ]},
     D4:{bloques:[]},
@@ -3442,7 +3447,7 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
         E('Hang Clean','5,3,3','5,3,3','5,3,3',HC_ALT),
         E3('Bear Plank Reach','4/lado','5/lado','6/lado')]),
       B('PAR 2 — Empuje + Cadera','par',90,[
-        E('Bench Press','5,3+,3','5,3+,3','5,3+,3','La serie con «+» es a tope: ese número o más.'),
+        E('Bench Press','5,3+,3','5,3+,3','5,3+,3','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8).'),
         E3('Single-leg RDL (Straight-leg DL)',5,5,5,'El libro: 2 mancuernas. Si cargas menos de 23 kg con 1 mancuerna, o sigues en «reaching», quédate ahí.')]),
       B('TRISET 3 — Rodilla + Tracción + Core','triset',120,[
         E3('Rear-foot-elevated Split Squat',3,3,3,'2 mancuernas. Si cargas menos de 23 kg, sigue en goblet (en ⚙ Variantes).'),
@@ -3452,14 +3457,14 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
     ]},
     D2:{bloques:[
       B('PAR 1 — Potencia + Core','par',90,[
-        E3('Hang Clean ligero + Jump Squat','5+5','5+5','5+5','Combo: en cada serie, 5 cargadas ligeras y seguidas 5 jump squats sin peso. Alternativa del libro: Trap Bar Jump o DB Snatch.',true),
+        E3('Hang Clean ligero + Jump Squat','5+5','5+5','5+5','Combo: en cada serie, 5 cargadas ligeras y seguidas 5 jump squats sin peso. Alternativas del libro: Trap Bar Jump, DB Snatch o DB Swing, 3×10.',true),
         E3('Side Plank con aducción activa','5/lado','6/lado','8/lado','Usar cajón de 12 in. (30 cm).')]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E('Dumbbell Incline Bench','5,3+,3','5,3+,3','5,3+,3','La serie con «+» es a tope: ese número o más.'),
-        E('Single-leg Squat','3/lado,5/lado,5/lado','3/lado,5/lado,5/lado','3/lado,5/lado,5/lado','Añade carga externa o usa 1 almohadilla menos que en la Progresión 2. Regresión del libro: split squat.')]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E3('Trap Bar Deadlift',5,5,5),
-        E('Chin-up / Pull-up','5,3+,3','5,3+,3','5,3+,3','La serie con «+» es a tope: ese número o más. '+N_CHIN),
+      B('PAR 2 — Tracción + Cadera','par',90,[
+        E('Chin-up / Pull-up','5,3+,3','5,3+,3','5,3+,3','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8). '+N_CHIN),
+        E3('Trap Bar Deadlift',5,5,5)]),
+      B('TRISET 3 — Rodilla + Empuje + Core','triset',120,[
+        E('Single-leg Squat','3/lado,5/lado,5/lado','3/lado,5/lado,5/lado','3/lado,5/lado,5/lado','Añade carga externa o usa 1 almohadilla menos que en la Progresión 2. Regresión del libro: split squat.'),
+        E('Dumbbell Incline Bench','5,3+,3','5,3+,3','5,3+,3','Serie «+»: objetivo mínimo si la técnica lo permite; adaptación personal: detenerse con 2 repeticiones en reserva (RIR 2, RPE 8).'),
         E3('Dynamic Chop','8/lado','9/lado','10/lado','De pie.')]),
       PREHAB(),
     ]},
@@ -3467,13 +3472,13 @@ const PROGRAMA_BOYLE_2026_3D=(function(){
       B('PAR 1 — Potencia + Core','par',90,[
         E3('Hang Clean',5,5,5,HC_P2),
         E3('Bear Plank Reach','4/lado','5/lado','6/lado')]),
-      B('PAR 2 — Empuje + Rodilla','par',90,[
-        E3('Bench Press (1 mancuerna)',5,6,7),
-        E3('Goblet Squat',5,6,7)]),
-      B('TRISET 3 — Cadera + Tracción + Core','triset',120,[
-        E3('Eccentric Glute-Ham Raise',4,5,6,'Bajada de 3 s. Regresión del libro: Slide Board Leg Curl.'),
+      B('PAR 2 — Tracción + Rodilla','par',90,[
         E3('Ring Row',5,6,7),
-        E3('Press-out antirrotación (de pie)',8,9,10)]),
+        E3('Goblet Squat',5,6,7)]),
+      B('TRISET 3 — Empuje + Core + Cadera','triset',120,[
+        E3('Bench Press (1 mancuerna)',5,6,7),
+        E3('Press-out antirrotación (de pie)',8,9,10),
+        E3('Eccentric Glute-Ham Raise',4,5,6,'Bajada de 3 s. Regresión del libro: Slide Board Leg Curl.')]),
       PREHAB(),
     ]},
     D4:{bloques:[]},
@@ -3812,6 +3817,7 @@ function renderSelectorPrograma(){
 
 // --- Objetivo de series/reps de un ejercicio (lo usan la sesión de hoy y la tabla de consulta) ---
 function getRepsExplicito(ej,fase,semEnFase,diaKey){
+  if(potencia3DAlternativa(ej)) return {r:'10,10,10'};
   var d=REPS_FASE[fase]&&REPS_FASE[fase][diaKey];
   if(!d||!d[ej]) return null;
   return d[ej][Math.min(semEnFase-1,d[ej].length-1)]||null;
@@ -5725,6 +5731,7 @@ function renderVarEditList(){
 
 function getVariantesEj(ej){
   var base=VARIANTES[ej]||[ej];
+  if(esProg2026()&&ST.diasProg2026==='3'&&(ej==='Hang Clean'||ej==='Hang Clean ligero + Jump Squat')) base=Array.from(new Set([ej].concat(base,['Trap Bar Jump (70-80% del vertical)','DB Snatch','DB Swing'])));
   var eliminadas=(ST.variantesEliminadas&&ST.variantesEliminadas[ej])||[];
   var custom=(ST.variantesCustom&&ST.variantesCustom[ej])||[];
   var all=[].concat(base).filter(function(v,i){
@@ -5943,6 +5950,7 @@ function openMo(ej,serie){
       else if(/^\d+/.test(_o26)){
         if(prev&&prev.tipo==='tiempo'&&(EJ_TIPO_SET[ejClean]||'reps')==='reps') setTipoSet('reps');
         if(mTipoSet==='reps') document.getElementById('m-r').value=parseInt(_o26,10);
+        if(ST.diasProg2026==='3'&&/^\d+\+$/.test(_o26)){ document.getElementById('m-rpe').value=8; document.getElementById('m-n').value='Objetivo +: RIR 2 (RPE 8), sin fallo.'; }
       }
     }
   }catch(e){}

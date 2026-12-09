@@ -8783,7 +8783,7 @@ function recupDatos(){
   return {dias:dias, desde:desde, H:H, HS:HS};
 }
 function recupBase(dias){
-  var v=dias.map(function(d){return d.hrv;}).filter(function(x){return x!=null;});
+  var v=dias.map(function(d){return d.hrv;}).filter(function(x){return Number.isFinite(x)&&x>0;});
   if(!v.length) return {m:null,sd:null,n:0};
   var m=v.reduce(function(s,x){return s+x;},0)/v.length;
   var sd=Math.sqrt(v.reduce(function(s,x){return s+(x-m)*(x-m);},0)/v.length);
@@ -9237,9 +9237,9 @@ function boyleWeekly(){
  var ratio=recent.days===7&&prior.days>=18&&prior.activityMin>=90?recent.activityMin/(prior.activityMin/3):null;
  return {week,recent,prior,ratio,rpe};
 }
-function boyleWeeklyHtml(w){
- var a=w.week, eq=a.moderate+2*a.vigorous;
- return '<div class="card"><div class="card-lbl">Carga y objetivo móvil · 7 días</div><div style="font-size:20px;font-weight:700">'+a.strength+' / 3 días de fuerza</div><div>Series registradas: '+a.sets+' · Actividad registrada: '+Math.round(a.activityMin)+' min</div><div style="margin-top:8px"><strong>Cardio equivalente moderado: '+(a.zoneDays?Math.round(eq)+' / 150 min':'Sin datos de zonas')+'</strong></div><div>Moderado: '+Math.round(a.moderate)+' min · Vigoroso/pico: '+Math.round(a.vigorous)+' min · Cobertura: '+a.zoneDays+'/7 días</div><div style="font-size:11px">Objetivo general orientativo, no obligación de completar minutos ni zonas Morpheus. Las zonas Fitbit pueden incluir actividad cotidiana. No se suman minutos Garmin a las zonas Fitbit.</div><div style="margin-top:8px">Duración de actividad 7 días completos frente a las 3 semanas previas: '+(w.ratio==null?'Datos insuficientes':w.ratio.toFixed(2)+'×')+'</div><div style="font-size:11px">La duración no equivale a carga fisiológica ni predice lesiones. '+(w.rpe?w.rpe.t:'Sin alerta RPE comparativa disponible')+'</div></div>';
+function boyleWeeklyHtml(w,p){
+ var a=w.week, eq=a.moderate+2*a.vigorous, target=p.cardioTarget;
+ return '<div class="card"><div class="card-lbl">Carga y objetivo móvil · 7 días</div><div style="font-size:20px;font-weight:700">'+a.strength+' / 3 días de fuerza</div><div>Series registradas: '+a.sets+' · Actividad registrada: '+Math.round(a.activityMin)+' min</div><div style="margin-top:8px"><strong>Cardio equivalente moderado: '+(a.zoneDays?Math.round(eq)+' / '+target+' min':'Sin datos de zonas')+'</strong></div><div>Moderado: '+Math.round(a.moderate)+' min · Vigoroso/pico: '+Math.round(a.vigorous)+' min · Cobertura: '+a.zoneDays+'/7 días</div><div style="font-size:11px">Objetivo móvil adaptativo orientativo; no es una obligación ni reproduce las zonas Morpheus. Las zonas Fitbit pueden incluir actividad cotidiana. No se suman minutos Garmin a las zonas Fitbit.</div><div style="margin-top:8px">Duración de actividad 7 días completos frente a las 3 semanas previas: '+(w.ratio==null?'Datos insuficientes':w.ratio.toFixed(2)+'×')+'</div><div style="font-size:11px">La duración no equivale a carga fisiológica ni predice lesiones. '+(w.rpe?w.rpe.t:'Sin alerta RPE comparativa disponible')+'</div></div>';
 }
 function boyleCheckin(){
  var d=(ST.recoveryCheckins||{})[hoyLocal()]||{};
@@ -9275,15 +9275,18 @@ function boyleRecovery(){
  if(weekly.rpe&&level==='good')level='mid';
  var plan=level==='good'?['100 % de series previstas · RIR 2–3','20–25 min moderados']:level==='mid'?['70–85 % de series · RIR 3–4','10–15 min suaves']:level==='low'?['Descanso o fuerza ligera sin dolor · RIR 4–5','0–10 min suaves']:['Sin recomendación automática de fuerza','10 min suaves opcionales'];
  if(lumbar==='limited'){plan=['Solo ejercicios tolerados sin dolor; evitar carga lumbar provocadora','Descanso o cardio suave tolerado'];}else if(lumbar==='caution'){plan[0]+=' · adaptar carga lumbar';}
- return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
+ var cardioTarget=level==='good'&&lumbar==='clear'?150:level==='mid'&&lumbar!=='limited'?120:90;
+ var remaining=weekly.week.zoneDays>=5?Math.max(0,cardioTarget-weekly.week.moderate-2*weekly.week.vigorous):null;
+ if(remaining===0&&level==='good')plan[1]='Objetivo móvil alcanzado; 10–15 min suaves opcionales';
+ return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,cardioTarget,remaining,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
 }
 function boyleRecoveryHtml(compact){
  var p=boyleRecovery(), color=p.level==='good'?'var(--green-text)':p.level==='low'?'var(--red-text)':'var(--orange-text)';
  var html='<div class="card"><div class="card-lbl">Boyle Recovery 1.0 · experimental</div><div style="font-size:30px;font-weight:700;color:'+color+'">'+(p.score==null?'—':p.score+'/100')+'</div><strong>'+p.label+'</strong><div style="font-size:12px">Cobertura de factores: '+p.weight+' % · '+(p.score==null?'sin puntuación fiable':'puntuación fisiológica provisional')+'</div>';
  if(!compact)p.factors.forEach(x=>{html+='<div style="padding:8px 0;border-top:1px solid var(--bg3)"><strong>'+x.n+'</strong> · '+(x.v==null?'—':Math.round(x.v)+'/100')+'<div style="font-size:12px">'+x.detail+'</div></div>';});
  html+='<div><strong>Estado lumbar:</strong> '+({clear:'Sin limitación declarada',caution:'Precaución',limited:'Limitación',unknown:'Sin valoración'}[p.lumbar])+' · '+(p.allowImpact?'Impacto según programa':'Posponer saltos')+'</div>';html+='<div style="margin-top:8px"><strong>Fuerza:</strong> '+p.plan[0]+'<br><strong>Cardio:</strong> '+p.plan[1]+'</div><div style="font-size:11px">Orientativo. El dolor y la fatiga pueden reducir la recomendación. No sustituye valoración médica.</div>';
- if(compact)html+='<button onclick="navTo(\'recup\',\'Recuperación\')">Ver recuperación</button>';
- return html+'</div>'+(compact?'':boyleWeeklyHtml(p.weekly));
+ if(compact)html+='<button onclick="goTo(\'recup\',null)">Ver recuperación</button>';
+ return html+'</div>'+(compact?'':boyleWeeklyHtml(p.weekly,p));
 }
 function calcularAlertaRecuperacion(){var el=document.getElementById('e-alerta-recuperacion');if(el){el.innerHTML=boyleRecoveryHtml(true);el.style.display='block';}}
 
@@ -9501,7 +9504,7 @@ function protoSelectHtml(tipo,numDia,onchange,idAttr){
 }
 
 // Devuelve {fases:[{fase,tiempo,items:[{n,d,t,key}]}], etiqueta, k}
-function cardio3dPlan(dB){var p=boyleRecovery(),mode=ST.cardio3dMode||'auto',plan=p.plan[1];if(mode==='none')plan='Sin cardio';if(mode==='steady'&&p.level==='good')plan='20 min continuos moderados';if(mode==='interval')plan=p.level==='good'?'3 min suaves + 6 × (20 s moderados / 40 s suaves) + 3 min suaves. Sin sprints.':'Posponer intervalos · '+p.plan[1];return {label:p.label,plan,mode};}
+function cardio3dPlan(dB){var p=boyleRecovery(),mode=ST.cardio3dMode||'auto',plan=p.plan[1];if(mode==='none')plan='Sin cardio';if(mode==='steady'&&p.level==='good'&&p.lumbar==='clear')plan='20 min continuos moderados';if(mode==='interval')plan=p.level==='good'&&p.lumbar==='clear'?'3 min suaves + 6 × (20 s moderados / 40 s suaves) + 3 min suaves. Sin sprints.':'Posponer intervalos · '+p.plan[1];return {label:p.label,plan,mode};}
 function cardio3dSet(v){ if(['auto','steady','interval','none'].indexOf(v)<0)return; ST.cardio3dMode=v; save(); renderProtoSeccion('enf'); }
 function cardio3dHtml(dB){
   var p=cardio3dPlan(dB);

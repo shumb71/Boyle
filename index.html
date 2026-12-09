@@ -9004,9 +9004,9 @@ function recupHtmlFuentes(){
 
 function renderRecup(){
   var root=document.getElementById('recup-body'); if(!root) return;
-  if(!ST.cicloAnclaje){ root.innerHTML='<div class="card"><div class="empty">Fija primero el anclaje del ciclo en Programa para conocer tus turnos.</div></div>'; return; }
+  if(!ST.cicloAnclaje){ root.innerHTML=boyleRecoveryHtml(false)+'<div class="card"><div class="empty">Fija primero el anclaje del ciclo en Programa para conocer tus turnos.</div></div>'; return; }
   var D=recupDatos(), dias=D.dias;
-  if(!dias.length){ root.innerHTML='<div class="card"><div class="empty">Aún no hay días con datos de Fitbit.</div></div>'; return; }
+  if(!dias.length){ root.innerHTML=boyleRecoveryHtml(false)+'<div class="card"><div class="empty">Aún no hay días con datos de Fitbit.</div></div>'; return; }
   var chip=function(v,txt){ var on=_recupDias===v; return '<button onclick="_recupDias='+v+';renderRecup()" style="border:none;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;cursor:pointer;background:'+(on?'var(--blue)':'var(--bg3)')+';color:'+(on?'#fff':'var(--text2)')+'">'+txt+'</button>'; };
   var base={rdy:_media(dias.map(function(d){return d.rdy;})), hrv:_media(dias.map(function(d){return d.hrv;})), rhr:_media(dias.map(function(d){return d.rhr;})), sue:_media(dias.map(function(d){return d.sue;})), pasos:_media(dias.map(function(d){return d.pasos;}))};
   var nPesas=dias.filter(function(d){return d.pesas;}).length, sem=dias.length/7;
@@ -9061,7 +9061,7 @@ function renderRecup(){
     html+='<div style="padding:.45rem 0;border-top:.5px solid rgba(128,128,128,.2)"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="font-weight:600">'+dd.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})+'</span><span style="color:'+(cambiado?'var(--orange-text,#e65100)':'var(--text3)')+'">'+(cambiado?'cambiado':'cuadrante')+'</span></div><div style="display:flex;gap:5px;flex-wrap:wrap">'+_botonesTurno(d.f)+'</div></div>';
   }
   html+='</div>';
-  root.innerHTML=html;
+  root.innerHTML=boyleRecoveryHtml(false)+'<details><summary>Histórico y análisis por turno</summary>'+html+'</details>';
   dibujarRecupChart(dias);
 }
 function dibujarRecupChart(dias){
@@ -9240,60 +9240,38 @@ function recSenalesDia(fechas,i){
   }
   return out;
 }
-function calcularAlertaRecuperacion(){
-  var el=document.getElementById('e-alerta-recuperacion');
-  if(!el) return;
-  var hoy=hoyLocal(), fechas=recFitbitDias().filter(function(f){return f<=hoy;});
-  var sl=ST.sliders||{}, dolor=sl.d||0, fatiga=sl.f||1, sueSl=sl.s||3;
-  var ult=fechas.length?fechas[fechas.length-1]:null;
-  var dif=ult?Math.round((new Date(hoy+'T12:00:00')-new Date(ult+'T12:00:00'))/86400000):null;
-  var hayFitbit=ult&&dif<=2, senales=[], nota='';
-  if(hayFitbit){
-    var n=fechas.length, i0=n-1, evals=[];
-    for(var k=Math.max(0,i0-2);k<=i0;k++) evals.push(recSenalesDia(fechas,k));
-    var hoyS=evals[evals.length-1], cuenta={};
-    evals.forEach(function(ev){ev.forEach(function(s){cuenta[s.k]=(cuenta[s.k]||0)+1;});});
-    // activa si está hoy, o se repite en 2 de los últimos 3 días (se muestra la de más reciente)
-    var vistos={};
-    for(var j=evals.length-1;j>=0;j--) evals[j].forEach(function(s){
-      if(vistos[s.k]) return;
-      var hoyOn=hoyS.some(function(x){return x.k===s.k;});
-      if(hoyOn||cuenta[s.k]>=2){ vistos[s.k]=1; var c=Object.assign({},s); if(cuenta[s.k]>=2){c.rep=true;} senales.push(c); }
-    });
-    var b=recBaseFitbit(fechas,n);
-    if(b.nRhr<14) nota='Calibrando tu línea base Fitbit ('+b.nRhr+'/14 días): los avisos de FC y HRV serán más fiables en unos días.';
-  }
-  var rp=recRpeSenal(hoy); if(rp) senales.push(rp);
-  if(dolor>=3) senales.push({k:'dolor',f:2,t:'Dolor muscular '+dolor+'/5'}); else if(dolor>=2) senales.push({k:'dolor',f:1,t:'Dolor muscular '+dolor+'/5'});
-  if(fatiga>=4) senales.push({k:'fatiga',f:2,t:'Fatiga alta '+fatiga+'/5'}); else if(fatiga>=3) senales.push({k:'fatiga',f:1,t:'Fatiga '+fatiga+'/5'});
-  if(sueSl<=2) senales.push({k:'sueSl',f:1,t:'Dormiste mal según tú ('+sueSl+'/5)'});
-  if(!hayFitbit&&!senales.length&&dolor===0&&fatiga<=1){el.style.display='none';return;}
-  var nSen=senales.length, fuertes=senales.filter(function(s){return s.f>=2;}).length;
-  var rep=senales.some(function(s){return s.rep;});
-  var nivel,color,bg,icono,recom;
-  if(nSen>=3||fuertes>=2||dolor>=4||(fatiga>=4&&nSen>=2)){
-    nivel='Recuperación baja';color='var(--red-text)';bg='var(--red-bg)';icono='🔴';
-    recom='Movilidad o descanso activo. Si entrenas, sin fallo y a baja intensidad.';
-  } else if(nSen>=2||rep||dolor>=3||fatiga>=4){
-    nivel='Recuperación moderada';color='var(--orange-text)';bg='var(--orange-bg)';icono='🟡';
-    recom='Reduce volumen ~20%. Mismos ejercicios, menos series, sin llegar al fallo.';
-  } else {
-    nivel='Buena recuperación';color='var(--green-text)';bg='var(--green-bg)';icono='💚';
-    recom=nSen===1?'Entrena con normalidad. Hay 1 señal suelta: vigílala, no cambia el plan.':'Entrena con normalidad.';
-  }
-  var tag=hayFitbit?'<span style="font-size:10px;opacity:.7">· Fitbit '+(dif===0?'hoy':ult.slice(8)+'/'+ult.slice(5,7))+'</span>':'<span style="font-size:10px;opacity:.7">· sin datos Fitbit recientes</span>';
-  var html='<div style="background:'+bg+';border-radius:var(--rs);padding:.6rem .75rem">';
-  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem">';
-  html+='<span style="font-size:13px;font-weight:700;color:'+color+'">'+icono+' '+nivel+'</span>';
-  html+='<span style="font-size:12px;font-weight:700;color:'+color+'">'+(nSen?nSen+(nSen===1?' señal ':' señales '):'')+tag+'</span>';
-  html+='</div>';
-  if(nSen) html+='<div style="font-size:11px;color:'+color+';opacity:.9;margin-bottom:.3rem">'+senales.map(function(s){return s.t+(s.rep?' · se repite':'');}).join(' · ')+'</div>';
-  html+='<div style="font-size:11px;color:'+color+';font-weight:600">'+recom+'</div>';
-  if(nota) html+='<div style="font-size:10px;color:'+color+';opacity:.7;margin-top:.3rem">'+nota+'</div>';
-  html+='</div>';
-  el.style.display='block';
-  el.innerHTML=html;
+function boyleRecovery(){
+ var h=hoyLocal(), H=ST.garminHist||{}, HS=ST.historialFechas||{}, d=recupDia(h,H,HS), sl=ST.sliders||{};
+ var prev=Object.keys(H).filter(f=>f<h&&f>=fechaMasDias(h,-28)).map(f=>recupDia(f,H,HS));
+ var clamp=x=>Math.max(0,Math.min(100,x)), factors=[];
+ function add(n,w,v,detail){factors.push({n,w,v:v==null?null:clamp(v),detail});}
+ var B=recupBase(prev), rr=prev.map(x=>x.rhr).filter(x=>Number.isFinite(x)&&x>0), rm=rr.length?rr.reduce((a,b)=>a+b,0)/rr.length:null;
+ var source=H[h]||{}, fresh=!!source._fuenteFitbit;
+ add('HRV',30,fresh&&B.n>=14&&d.hrv>0?85+25*(d.hrv-B.m)/B.sd:null,d.hrv==null?'Sin dato':d.hrv+' ms · '+B.n+'/14 base');
+ var nights=[d.sue]; for(var i=1;i<=2;i++)nights.push(recupDia(fechaMasDias(h,-i),H,HS).sue);
+ var valid=nights.filter(x=>x!=null);
+ add('Sueño',25,fresh&&d.sue!=null?0.7*clamp(d.sue/450*100)+0.3*clamp(valid.reduce((a,b)=>a+b,0)/valid.length/450*100):null,d.sue==null?'Sin dato válido':Math.round(d.sue)+' min');
+ add('FC en reposo',15,fresh&&rr.length>=14&&d.rhr>0?85-5*(d.rhr-rm):null,d.rhr==null?'Sin dato':d.rhr+' lpm');
+ add('Carga de entrenamiento',15,null,'Pendiente de calibrar carga comparable');
+ add('Sensaciones',10,null,'Pendiente de registro subjetivo fechado');
+ add('Turno laboral',5,null,'Contexto: '+(d.t||'sin turno'));
+ var usable=factors.filter(x=>x.v!=null), weight=usable.reduce((a,x)=>a+x.w,0);
+ var score=weight>=55&&fresh?Math.round(usable.reduce((a,x)=>a+x.w*x.v,0)/weight):null;
+ var level=score==null?'unknown':score>=75?'good':score>=50?'mid':'low';
+ if(d.sue!=null&&d.sue<300&&fresh)level='low';
+ if(sl.d>=3||sl.f>=4)level='low';else if((sl.d>=2||sl.f>=3||sl.s<=2||d.tp==='Noche')&&level==='good')level='mid';
+ var plan=level==='good'?['100 % de series previstas · RIR 2–3','20–25 min moderados']:level==='mid'?['70–85 % de series · RIR 3–4','10–15 min suaves']:level==='low'?['Descanso o fuerza ligera sin dolor · RIR 4–5','0–10 min suaves']:['Sin recomendación automática de fuerza','10 min suaves opcionales'];
+ return {score,level,factors,weight,plan,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
 }
+function boyleRecoveryHtml(compact){
+ var p=boyleRecovery(), color=p.level==='good'?'var(--green-text)':p.level==='low'?'var(--red-text)':'var(--orange-text)';
+ var html='<div class="card"><div class="card-lbl">Boyle Recovery 1.0 · experimental</div><div style="font-size:30px;font-weight:700;color:'+color+'">'+(p.score==null?'—':p.score+'/100')+'</div><strong>'+p.label+'</strong><div style="font-size:12px">Cobertura de factores: '+p.weight+' % · '+(p.score==null?'sin puntuación fiable':'puntuación fisiológica provisional')+'</div>';
+ if(!compact)p.factors.forEach(x=>{html+='<div style="padding:8px 0;border-top:1px solid var(--bg3)"><strong>'+x.n+'</strong> · '+(x.v==null?'—':Math.round(x.v)+'/100')+'<div style="font-size:12px">'+x.detail+'</div></div>';});
+ html+='<div style="margin-top:8px"><strong>Fuerza:</strong> '+p.plan[0]+'<br><strong>Cardio:</strong> '+p.plan[1]+'</div><div style="font-size:11px">Orientativo. El dolor y la fatiga pueden reducir la recomendación. No sustituye valoración médica.</div>';
+ if(compact)html+='<button onclick="navTo(\'recup\',\'Recuperación\')">Ver recuperación</button>';
+ return html+'</div>';
+}
+function calcularAlertaRecuperacion(){var el=document.getElementById('e-alerta-recuperacion');if(el){el.innerHTML=boyleRecoveryHtml(true);el.style.display='block';}}
 
 // EXPLICACIONES — explicaciones largas "cómo se hace" por nombre exacto de ejercicio.
 // Si no hay entrada aquí, se usa la descripción corta ('d') que ya trae cada ejercicio.
@@ -9509,21 +9487,7 @@ function protoSelectHtml(tipo,numDia,onchange,idAttr){
 }
 
 // Devuelve {fases:[{fase,tiempo,items:[{n,d,t,key}]}], etiqueta, k}
-function cardio3dPlan(dB){
-  var h=hoyLocal(), H=ST.garminHist||{}, sl=ST.sliders||{};
-  var d=recupDia(h,H,ST.historialFechas||{}), prev=Object.keys(H).filter(function(f){return f<h&&f>=fechaMasDias(h,-28);}).map(function(f){return recupDia(f,H,{});});
-  var B=recupBase(prev), e=recupEstado(d,B.n>=14?B:{m:null}), mode=ST.cardio3dMode||'auto';
-  var rhr=prev.map(function(x){return x.rhr;}).filter(function(x){return x!=null;});
-  var elevated=rhr.length>=14&&d.rhr!=null&&d.rhr>=rhr.reduce(function(a,b){return a+b;},0)/rhr.length+7;
-  var low=e==='r'||sl.d>=3||sl.f>=4||(d.sue!=null&&d.sue<300);
-  var mid=e!=='v'||elevated||sl.d>=2||sl.f>=3||sl.s<=2||d.tp==='Noche'||d.sue==null||d.sue<360;
-  var label=low?'Baja':mid?'Intermedia o datos insuficientes':'Buena';
-  var plan=low?'Descanso o 5–10 min muy suaves':mid?'10–15 min suaves':dB==='D3'?'25 min moderados':'20 min moderados';
-  if(mode==='none') plan='Sin cardio';
-  if(mode==='steady') plan=low?'Descanso o 5–10 min muy suaves':mid?'10–15 min suaves':'20 min continuos, RPE 3–4/10';
-  if(mode==='interval') plan=low?'Descanso o 5–10 min muy suaves; posponer intervalos':mid?'Hoy: 10 min suaves; posponer intervalos':'3 min suaves + 6 × (20 s moderados / 40 s suaves) + 3 min suaves. Sin sprints; intensidad alta solo con autorización médica.';
-  return {label:label,plan:plan,mode:mode};
-}
+function cardio3dPlan(dB){var p=boyleRecovery(),mode=ST.cardio3dMode||'auto',plan=p.plan[1];if(mode==='none')plan='Sin cardio';if(mode==='steady'&&p.level==='good')plan='20 min continuos moderados';if(mode==='interval')plan=p.level==='good'?'3 min suaves + 6 × (20 s moderados / 40 s suaves) + 3 min suaves. Sin sprints.':'Posponer intervalos · '+p.plan[1];return {label:p.label,plan,mode};}
 function cardio3dSet(v){ if(['auto','steady','interval','none'].indexOf(v)<0)return; ST.cardio3dMode=v; save(); renderProtoSeccion('enf'); }
 function cardio3dHtml(dB){
   var p=cardio3dPlan(dB);

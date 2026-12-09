@@ -9465,7 +9465,7 @@ function protoElegido(tipo,numDia){
   return (pd&&pd[tipo])||'auto';
 }
 function protoOpciones(tipo){
-  var o=[{k:'auto',n:'Automático (el de Boyle)'}];
+  var o=[{k:'auto',n:tipo==='enf'&&modo3d()?'Automático (movilidad adaptada)':'Automático (el de Boyle)'}];
   getProtocolosExt(PROTO_CFG[tipo].largo).forEach(function(p){ o.push({k:p.id,n:p.nombre}); });
   o.push({k:'mob',n:'Daily Mobility'});
   o.push({k:'ninguno',n:'Ninguno'});
@@ -9481,6 +9481,26 @@ function protoSelectHtml(tipo,numDia,onchange,idAttr){
 }
 
 // Devuelve {fases:[{fase,tiempo,items:[{n,d,t,key}]}], etiqueta, k}
+function cardio3dPlan(dB){
+  var h=hoyLocal(), H=ST.garminHist||{}, sl=ST.sliders||{};
+  var d=recupDia(h,H,ST.historialFechas||{}), prev=Object.keys(H).filter(function(f){return f<h&&f>=fechaMasDias(h,-28);}).map(function(f){return recupDia(f,H,{});});
+  var B=recupBase(prev), e=recupEstado(d,B.n>=14?B:{m:null}), mode=ST.cardio3dMode||'auto';
+  var rhr=prev.map(function(x){return x.rhr;}).filter(function(x){return x!=null;});
+  var elevated=rhr.length>=14&&d.rhr!=null&&d.rhr>=rhr.reduce(function(a,b){return a+b;},0)/rhr.length+7;
+  var low=e==='r'||sl.d>=3||sl.f>=4||(d.sue!=null&&d.sue<300);
+  var mid=e!=='v'||elevated||sl.d>=2||sl.f>=3||sl.s<=2||d.tp==='Noche'||d.sue==null||d.sue<360;
+  var label=low?'Baja':mid?'Intermedia o datos insuficientes':'Buena';
+  var plan=low?'Descanso o 5–10 min muy suaves':mid?'10–15 min suaves':dB==='D3'?'25 min moderados':'20 min moderados';
+  if(mode==='none') plan='Sin cardio';
+  if(mode==='steady') plan=low?'Descanso o 5–10 min muy suaves':'20 min continuos, RPE 3–4/10';
+  if(mode==='interval') plan=low||mid?'Hoy: 10 min suaves; posponer intervalos':'3 min suaves + 6 × (20 s moderados / 40 s suaves) + 3 min suaves. Sin sprints; intensidad alta solo con autorización médica.';
+  return {label:label,plan:plan,mode:mode};
+}
+function cardio3dSet(v){ if(['auto','steady','interval','none'].indexOf(v)<0)return; ST.cardio3dMode=v; save(); renderProtoSeccion('enf'); }
+function cardio3dHtml(dB){
+  var p=cardio3dPlan(dB);
+  return '<div style="background:var(--bg3);padding:10px;border-radius:8px;margin-bottom:10px"><strong>Cardio post-fuerza</strong><select onchange="cardio3dSet(this.value)" style="display:block;width:100%;margin:6px 0">'+[['auto','Adaptativo'],['steady','Continuo'],['interval','Intervalos controlados'],['none','Sin cardio']].map(function(o){return '<option value="'+o[0]+'"'+(p.mode===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><div>Recuperación: '+p.label+'</div><strong>'+p.plan+'</strong><div style="font-size:11px">Bicicleta o caminata. RPE 3–4/10 como máximo inicial. Reduce gradualmente el ritmo. Si hay dolor torácico, mareo o falta de aire anormal, detente.</div></div>';
+}
 function protoResolver(tipo,dB){
   var k=protoElegido(tipo);
   var fases=[],etiqueta='Automático';
@@ -9511,7 +9531,7 @@ function protoResolver(tipo,dB){
         {n:'Spiderman pos. lat stretch',d:'2×5 respiraciones por lado.',t:''},
         {n:'Supine Floor Slide',d:'10 repeticiones.',t:''}]});
     } else {
-      var enf=ENF[dB]||ENF.Mov||[];
+      var enf=modo3d()&&dB!=='Descanso'?[{n:'Flexores de cadera — suave',t:'30 s por lado, sin arquear lumbar',tm:'1 min'},{n:'Adductor Rock Back',t:'6–8 por lado, rango cómodo',tm:'1 min'},{n:'90/90 Hip Switch',t:'6 lentas',tm:'1 min'},{n:'Open Book',t:'5 por lado, sin forzar',tm:'1 min'},{n:'Respiración 90/90',t:'60–90 s, respiración cómoda',tm:'1.5 min'}]:ENF[dB]||ENF.Mov||[];
       var totalMin=enf.reduce(function(a,e){var m=parseFloat(e.tm);return a+(isNaN(m)?0:m);},0);
       if(enf.length) fases=[{fase:'Enfriamiento',tiempo:totalMin>0?totalMin+' min':'',items:enf.map(function(e){return {n:e.n,d:e.t,t:e.tm};})}];
     }
@@ -9595,6 +9615,7 @@ function renderProtoSeccion(tipo){
   var out=[];
   out.push('<div style="display:flex;align-items:center;gap:8px;margin-bottom:.6rem"><span style="font-size:11px;font-weight:700;color:var(--text2);white-space:nowrap">Protocolo · día '+ST.dia+'</span>'
     +protoSelectHtml(tipo,ST.dia,'protoSet('+T+',this.value)')+'</div>');
+  if(tipo==='enf'&&modo3d()&&dB!=='Descanso') out.push(cardio3dHtml(dB));
   out.push(pdfFilaHtml(tipo));
   out.push('<div style="background:'+bgTipo+';border-radius:var(--rs);padding:.4rem .75rem;margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:'+colorTipo+'">'+banner+'</span><span style="font-size:11px;color:'+colorTipo+';font-weight:700">'+n.done+'/'+n.total+'</span></div>');
   out.push('<div style="height:4px;background:var(--bg3);border-radius:2px;margin-bottom:.6rem;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+colorTipo+';border-radius:2px;transition:width .3s"></div></div>');

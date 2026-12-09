@@ -4631,14 +4631,29 @@
     },
     "2026-12-08": {
       "fecha": "2026-12-08",
-      "pasos": 10969,
-      "calorias_dia": 1623.0,
-      "calorias_activas": 367.0,
-      "distancia_km": 9.03,
+      "pasos": 14467,
+      "calorias_dia": 2536.0,
+      "calorias_activas": 437.0,
+      "distancia_km": 11.93,
       "minutos_activos": 0,
-      "fc_reposo": 54,
-      "estres_medio": 51
+      "fc_reposo": 51,
+      "estres_medio": 38,
+      "sueno_total_min": 5,
+      "sueno_profundo_min": 0,
+      "sueno_ligero_min": 5,
+      "sueno_rem_min": 0,
+      "sueno_puntuacion": 29
+    },
+    "2026-12-09": {
+      "fecha": "2026-12-09",
+      "pasos": null,
+      "calorias_dia": 215.0,
+      "calorias_activas": 0.0,
+      "distancia_km": 0.0,
+      "minutos_activos": 0,
+      "fc_reposo": 52,
+      "estres_medio": 60
     }
   },
-  "actualizado": "2026-12-08"
+  "actualizado": "2026-12-09"
 }

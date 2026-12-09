@@ -2,8 +2,8 @@ name: Garmin Sync
 
 on:
   schedule:
-    # Cada 3 horas UTC, fuera del inicio de hora
-    - cron: '15 */3 * * *'
+    # Cada 30 minutos UTC, escalonado respecto a Fitbit
+    - cron: '10,40 * * * *'
   workflow_dispatch:  # permite lanzarlo manualmente
 
 jobs:

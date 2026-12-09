@@ -695,17 +695,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     </div>
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
-        <div class="card-lbl" style="margin-bottom:0">Semaforo lumbar</div>
+        <div class="card-lbl" style="margin-bottom:0">Estado de sincronización</div>
         <div style="display:flex;align-items:center;gap:5px">
           <div id="sync-dot" style="width:10px;height:10px;border-radius:50%;background:#adadad;flex-shrink:0" title="Estado Firebase"></div>
           <span id="sync-dot-lbl" style="font-size:10px;color:var(--text3)">—</span>
         </div>
       </div>
-      <div class="slw"><div class="sll">Dolor lumbar (0-5)<strong id="vd">0</strong></div><input type="range" min="0" max="5" step="1" value="0" id="sl-d"></div>
-      <div class="slw"><div class="sll">Fatiga (1-5)<strong id="vf">1</strong></div><input type="range" min="1" max="5" step="1" value="1" id="sl-f"></div>
-      <div class="slw" style="margin-bottom:0"><div class="sll">Sueno anoche (1-5)<strong id="vs">3</strong></div><input type="range" min="1" max="5" step="1" value="3" id="sl-s"></div>
-      <div id="sem-box" class="sem sv"><div class="sem-icon" id="sem-i">🟢</div><div class="sem-txt" id="sem-t">Verde — Entrena normal</div><div class="sem-sub" id="sem-s">Fatiga y dolor dentro del rango</div></div>
     </div>
+    <div id="boyle-hoy"></div>
     <div class="card" id="f-garmin-card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
         <div class="card-lbl" id="f-garmin-titulo" style="margin-bottom:0">⌚ Garmin</div>
@@ -4167,12 +4164,6 @@ function toggleMobility(){
 
 function tnom(t){return{Manana:'Manana (7-15h)',Tarde:'Tarde (15-23h)',Noche:'Noche (23-7h)',Libre:'Dia libre'}[t]||t;}
 function tcls(e){return{Alta:'tg',Media:'to',Baja:'tr'}[e]||'tb';}
-function semaforo(d,f){
-  if(d>=4) return{cls:'sem sr2',i:'🔴',t:'Rojo — No entrenes hoy',s:'Protocolo de movilidad suave'};
-  if(f>=4) return{cls:'sem sa',i:'🟡',t:'Amarillo — Reduce volumen 20%',s:'Menos series, mismos ejercicios'};
-  return{cls:'sem sv',i:'🟢',t:'Verde — Entrena normal',s:'Fatiga y dolor dentro del rango'};
-}
-
 let ST={dia:1,sem:1,sets:{},nut:{},sliders:{d:0,f:1,s:3},cicloAnclaje:null,programaInicio:'2026-06-12',ejs:{D1:[...EJS_DEF.D1],D2:[...EJS_DEF.D2],D3:[...EJS_DEF.D3],D4:[...EJS_DEF.D4]},eval:[],cfgSes:'D1',diaBoyle:{},sesionCustom:{},restTimes:{},nutTipo:"auto",ejsCustom:{},ejsImgs:{},historialFechas:{},warmupCheck:{},warmupCustom:{},warmupRemoved:{},planDia:{},notaDia:{},programaCustom:{},notasGenerales:[],alimentosCustom:{},nutricionExtra:{},nutricionComidaAlimentos:{},boxeoBloque:'B1',boxeoChecklist:{},boxeoSesiones:[],boxeoLibreItems:[],espacioReducido:false,githubToken:'',actividadesFitbitOcultas:[],ultimoBackupLocal:null,programaExternoCache:null,ejerciciosExternoCache:null,programaExternoActualizado:null,ejerciciosExternoActualizado:null,ciclosCompletados:[],repoPrograma:'Boyle',protocoloDia:{},enfCheck:{},enfCustom:{},enfRemoved:{},protocolosExtCache:null,protocolosExtActualizado:null,circuitos:[],circuitosSesiones:{},programaActivo:'2016',diasProg2026:'4',progGuardado:{},saltoVertical:{}};
 function fmtFechaLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function hoyLocal(){return fmtFechaLocal(new Date());}
@@ -4814,8 +4805,7 @@ function navTo(id,title){
   if(btn) btn.classList.add('active');
 }
 function updateTopbarSem(){
-  const sv=semaforo(ST.sliders.d,ST.sliders.f);
-  document.getElementById('topbar-sem').textContent=sv.i;
+  const p=boyleRecovery(); document.getElementById('topbar-sem').textContent=p.level==='good'?'🟢':p.level==='mid'?'🟡':p.level==='low'?'🔴':'⚪';
 }
 
 function goTo(id,btn,fromHoy){
@@ -4939,24 +4929,12 @@ const renders={
     const sesEl=document.getElementById('f-sesion');
     sesEl.innerHTML=sesNomBoyle+' <button onclick="abrirCambiarDia()" style="border:none;background:var(--bg3);color:var(--text2);border-radius:12px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:4px">Cambiar</button>';
     const tg=document.getElementById('f-tag');tg.textContent=c.e;tg.className='tag '+tcls(c.e);
-    const sv=semaforo(ST.sliders.d,ST.sliders.f);
-    const sb=document.getElementById('sem-box');sb.className=sv.cls;
-    document.getElementById('sem-i').textContent=sv.i;
-    document.getElementById('sem-t').textContent=sv.t;
-    document.getElementById('sem-s').textContent=sv.s;
+    var br=document.getElementById('boyle-hoy');if(br)br.innerHTML=boyleRecoveryHtml(true)+boyleCheckin();
     const pr=PROG[(ST.sem-1)%12];
     renderGarminHoy();
     // Estado sync Firebase — indicador en Hoy
     if(typeof fbReady!=='undefined'&&fbReady&&fbUser) actualizarDotSync('ok');
     else actualizarDotSync('error');
-    // Sincronizar sliders con ST.sliders al renderizar
-    ['d','f','s'].forEach(function(id){
-      var sl=document.getElementById('sl-'+id);
-      var vEl=document.getElementById('v'+id);
-      var val={d:ST.sliders.d||0,f:ST.sliders.f||1,s:ST.sliders.s||3}[id];
-      if(sl) sl.value=val;
-      if(vEl) vEl.textContent=val;
-    });
     // Reset calentamiento (hidden, kept for compatibility)
     const fCalBody=document.getElementById('f-cal-body');
     if(fCalBody){fCalBody.style.display='none';fCalBody.innerHTML='';}
@@ -7219,7 +7197,7 @@ function buildEntrenoExcel(){
   Object.keys(hist).sort().forEach(function(fecha){
     var h=hist[fecha];
     if(!h||!h.completado) return;
-    var sl=ST.sliders||{};
+    var ck=(ST.recoveryCheckins||{})[fecha]||{};var sl={d:ck.pain,f:ck.fatigue,s:null};
     h1.push([
       safeVal(fecha),
       safeVal(h.diaCiclo),
@@ -8179,10 +8157,10 @@ function renderAvisoSalto(dB){
   // [vEXT_039] Boyle 2026: el salto va pegado al ejercicio de fuerza (no es un ejercicio aparte)
   var _f26=getFaseActual(ST.sem), _salto26=esProg2026()&&ejs.some(function(e){return ((SALTO_PROG[_f26]||{})[dB]||[]).indexOf(e)>=0;});
   if(_salto26){
-    var sv26=semaforo((ST.sliders&&ST.sliders.d)||0,(ST.sliders&&ST.sliders.f)||0);
+    var sv26=boyleRecovery();
     el.style.display='block';
     el.innerHTML='<div style="background:var(--orange-bg);border-radius:var(--rs);padding:.6rem .75rem;border-left:3px solid var(--orange)">'
-      +(sv26.i!=='🟢'?'<div style="font-size:12px;font-weight:700;color:var(--red-text);margin-bottom:3px">'+sv26.i+' Día cargado (semáforo): hoy haz el ejercicio de fuerza sin los saltos</div>':'')
+      +(!sv26.allowImpact?'<div style="font-size:12px;font-weight:700;color:var(--red-text);margin-bottom:3px">Boyle Recovery: hoy haz el ejercicio de fuerza sin los saltos</div>':'')
       +'<div style="font-size:12px;font-weight:700;color:var(--orange-text);margin-bottom:3px">⚠️ Complejo con salto en la sesión de hoy</div>'
       +'<div style="font-size:12px;color:var(--orange-text);opacity:.85;line-height:1.45">Empieza los saltos a media altura y sube solo si la rodilla no se queja. Si molesta, no se hacen: el ejercicio de fuerza se queda igual.</div>'
       +'</div>';
@@ -8191,10 +8169,10 @@ function renderAvisoSalto(dB){
   if(!tieneComplejo){el.style.display='none';return;}
   el.style.display='block';
   // Día rojo (Programación SHU 2026): si el semáforo de hoy no está en verde, sin saltos → trineo
-  var svSalto=semaforo((ST.sliders&&ST.sliders.d)||0,(ST.sliders&&ST.sliders.f)||0);
-  var diaCargado=svSalto.i!=='🟢';
+  var svSalto=boyleRecovery();
+  var diaCargado=!svSalto.allowImpact;
   el.innerHTML='<div style="background:var(--orange-bg);border-radius:var(--rs);padding:.6rem .75rem;border-left:3px solid var(--orange)">'
-    +(diaCargado?'<div style="font-size:12px;font-weight:700;color:var(--red-text);margin-bottom:3px">'+svSalto.i+' Día cargado (semáforo): hoy sin saltos, usa el empuje de Trineo</div>':'')
+    +(diaCargado?'<div style="font-size:12px;font-weight:700;color:var(--red-text);margin-bottom:3px">Boyle Recovery: hoy sin saltos, usa el empuje de Trineo</div>':'')
     +'<div style="font-size:12px;font-weight:700;color:var(--orange-text);margin-bottom:3px">⚠️ Complejo con salto en la sesión de hoy</div>'
     +'<div style="font-size:12px;color:var(--orange-text);opacity:.85;line-height:1.45">Recuerda que tienes variantes sin impacto disponibles: <strong>empuje de Trineo</strong> o el ejercicio <strong>sin el salto</strong>. Puedes cambiarlas desde el botón de variantes de cada ejercicio.</div>'
     +'</div>';
@@ -9269,7 +9247,7 @@ function boyleCheckin(){
 }
 function boyleSaveCheckin(){
  var d={}; for(var k of ['pain','fatigue','stress','energy']){var e=document.getElementById('br-'+k);if(!e||e.value===''){alert('Completa las cuatro valoraciones.');return;}d[k]=Number(e.value);}
- ST.recoveryCheckins=ST.recoveryCheckins||{};ST.recoveryCheckins[hoyLocal()]=d;save();renderRecup();calcularAlertaRecuperacion();
+ ST.recoveryCheckins=ST.recoveryCheckins||{};ST.recoveryCheckins[hoyLocal()]=d;save();renders.hoy();updateTopbarSem();calcularAlertaRecuperacion();
 }
 function boyleRecovery(){
  var h=hoyLocal(), H=ST.garminHist||{}, HS=ST.historialFechas||{}, d=recupDia(h,H,HS), check=(ST.recoveryCheckins||{})[h]||null;
@@ -9291,18 +9269,21 @@ function boyleRecovery(){
  var score=weight>=55&&fresh&&d.sue!=null&&B.n>=14&&d.hrv>0?Math.round(usable.reduce((a,x)=>a+x.w*x.v,0)/weight):null;
  var level=score==null?'unknown':score>=75?'good':score>=50?'mid':'low';
  if(d.sue!=null&&d.sue<300&&fresh)level='low';
- if(check&&(check.pain>=3||check.fatigue>=4))level='low';else if(((check&&(check.pain>=2||check.fatigue>=3||check.energy<=2))||d.tp==='Noche')&&level==='good')level='mid';
+ if(check&&check.fatigue>=4)level='low';else if(((check&&(check.fatigue>=3||check.energy<=2))||d.tp==='Noche')&&level==='good')level='mid';
+ var lumbar=!check?'unknown':check.pain>=3?'limited':check.pain>=2?'caution':'clear';
+ var allowImpact=level==='good'&&lumbar==='clear';
  if(weekly.rpe&&level==='good')level='mid';
  var plan=level==='good'?['100 % de series previstas · RIR 2–3','20–25 min moderados']:level==='mid'?['70–85 % de series · RIR 3–4','10–15 min suaves']:level==='low'?['Descanso o fuerza ligera sin dolor · RIR 4–5','0–10 min suaves']:['Sin recomendación automática de fuerza','10 min suaves opcionales'];
- return {score,level,factors,weight,plan,weekly,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
+ if(lumbar==='limited'){plan=['Solo ejercicios tolerados sin dolor; evitar carga lumbar provocadora','Descanso o cardio suave tolerado'];}else if(lumbar==='caution'){plan[0]+=' · adaptar carga lumbar';}
+ return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
 }
 function boyleRecoveryHtml(compact){
  var p=boyleRecovery(), color=p.level==='good'?'var(--green-text)':p.level==='low'?'var(--red-text)':'var(--orange-text)';
  var html='<div class="card"><div class="card-lbl">Boyle Recovery 1.0 · experimental</div><div style="font-size:30px;font-weight:700;color:'+color+'">'+(p.score==null?'—':p.score+'/100')+'</div><strong>'+p.label+'</strong><div style="font-size:12px">Cobertura de factores: '+p.weight+' % · '+(p.score==null?'sin puntuación fiable':'puntuación fisiológica provisional')+'</div>';
  if(!compact)p.factors.forEach(x=>{html+='<div style="padding:8px 0;border-top:1px solid var(--bg3)"><strong>'+x.n+'</strong> · '+(x.v==null?'—':Math.round(x.v)+'/100')+'<div style="font-size:12px">'+x.detail+'</div></div>';});
- html+='<div style="margin-top:8px"><strong>Fuerza:</strong> '+p.plan[0]+'<br><strong>Cardio:</strong> '+p.plan[1]+'</div><div style="font-size:11px">Orientativo. El dolor y la fatiga pueden reducir la recomendación. No sustituye valoración médica.</div>';
+ html+='<div><strong>Estado lumbar:</strong> '+({clear:'Sin limitación declarada',caution:'Precaución',limited:'Limitación',unknown:'Sin valoración'}[p.lumbar])+' · '+(p.allowImpact?'Impacto según programa':'Posponer saltos')+'</div>';html+='<div style="margin-top:8px"><strong>Fuerza:</strong> '+p.plan[0]+'<br><strong>Cardio:</strong> '+p.plan[1]+'</div><div style="font-size:11px">Orientativo. El dolor y la fatiga pueden reducir la recomendación. No sustituye valoración médica.</div>';
  if(compact)html+='<button onclick="navTo(\'recup\',\'Recuperación\')">Ver recuperación</button>';
- return html+'</div>'+(compact?'':boyleCheckin()+boyleWeeklyHtml(p.weekly));
+ return html+'</div>'+(compact?'':boyleWeeklyHtml(p.weekly));
 }
 function calcularAlertaRecuperacion(){var el=document.getElementById('e-alerta-recuperacion');if(el){el.innerHTML=boyleRecoveryHtml(true);el.style.display='block';}}
 
@@ -10584,10 +10565,10 @@ function renderFinisherBody(){
   var base=FINISHERS[dB]||[];
   var custom=(ST.finishersCustom&&ST.finishersCustom[dB])||[];
   var finishers=base.concat(custom);
-  var sv=semaforo(ST.sliders.d,ST.sliders.f);
-  var esFatiga=sv.cls==='sem-r';
+  var sv=boyleRecovery();
+  var esFatiga=sv.level!=='good'||sv.lumbar!=='clear';
   var rec="<div style=\"font-size:11px;color:var(--text3);background:var(--bg3);border-radius:var(--rs);padding:.4rem .75rem;margin-bottom:.6rem\">"
-    +(esFatiga?"⚠️ Fatiga alta — elige finisher metabólico (KB Swing, Farmer Walk). Evita trineo pesado.":"💡 Elige un finisher según el tiempo y equipo disponible.")
+    +(esFatiga?"Boyle Recovery: posponer finisher intenso; descanso o actividad suave tolerada.":"💡 Elige un finisher según el tiempo y equipo disponible.")
     +"</div>";
 
   function renderFinisher(f, isCustom){
@@ -13110,17 +13091,6 @@ mAllChk.addEventListener('change',function(){
   if(this.checked){togTrack.style.background='var(--blue)';togTrack.style.borderColor='var(--blue)';togThumb.style.transform='translateX(20px)';}
   else{togTrack.style.background='var(--bg3)';togTrack.style.borderColor='var(--border2)';togThumb.style.transform='translateX(0)';}
 });
-
-// SLIDERS
-['d','f','s'].forEach(id=>{
-  const sl=document.getElementById('sl-'+id);
-  const vmap={d:'d',f:'f',s:'s'};
-  sl.value=ST.sliders[vmap[id]]||{d:0,f:1,s:3}[id];
-  document.getElementById('v'+id).textContent=sl.value;
-  sl.addEventListener('input',function(){document.getElementById('v'+id).textContent=this.value;ST.sliders[vmap[id]]=parseInt(this.value);save();renders.hoy();updateTopbarSem();calcularAlertaRecuperacion();});
-});
-
-
 
 aplicarCacheProgramaExternoSiExiste(); // caché del programa/ejercicios externos, antes del primer render
 protoPodar();

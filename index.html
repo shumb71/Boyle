@@ -9282,13 +9282,13 @@ function boyleRecovery(){
  if(d.sue!=null&&d.sue<300&&fresh)level='low';
  if(check&&check.fatigue>=4)level='low';else if(((check&&(check.fatigue>=3||check.energy<=2))||d.tp==='Noche')&&level==='good')level='mid';
  var lumbar=!check?'unknown':check.pain>=3?'limited':check.pain>=2?'caution':'clear';
- var allowImpact=level==='good'&&lumbar==='clear';
  if(weekly.rpe&&level==='good')level='mid';
+ var allowImpact=level==='good'&&lumbar==='clear';
  var plan=level==='good'?['100 % de series previstas · RIR 2–3','20–25 min moderados']:level==='mid'?['70–85 % de series · RIR 3–4','10–15 min suaves']:level==='low'?['Descanso o fuerza ligera sin dolor · RIR 4–5','0–10 min suaves']:['Sin recomendación automática de fuerza','10 min suaves opcionales'];
- if(lumbar==='limited'){plan=['Solo ejercicios tolerados sin dolor; evitar carga lumbar provocadora','Descanso o cardio suave tolerado'];}else if(lumbar==='caution'){plan[0]+=' · adaptar carga lumbar';}
+ if(lumbar==='limited'){plan=['Solo ejercicios tolerados sin dolor; evitar carga lumbar provocadora','Descanso o cardio suave tolerado'];}else if(lumbar==='caution'){plan[0]+=' · adaptar carga lumbar';plan[1]='10–15 min suaves si se toleran';}
  var cardioTarget=level==='good'&&lumbar==='clear'?150:level==='mid'&&lumbar!=='limited'?120:90;
  var remaining=weekly.week.zoneDays>=5?Math.max(0,cardioTarget-weekly.week.moderate-2*weekly.week.vigorous):null;
- if(remaining===0&&level==='good')plan[1]='Objetivo móvil alcanzado; 10–15 min suaves opcionales';
+ if(remaining===0&&level==='good'&&lumbar==='clear')plan[1]='Objetivo móvil alcanzado; 10–15 min suaves opcionales';
  return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,cardioTarget,remaining,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
 }
 function boyleRecoveryHtml(compact){

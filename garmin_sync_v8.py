@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 EMAIL    = os.environ.get("GARMIN_EMAIL", "")
 PASSWORD = os.environ.get("GARMIN_PASSWORD", "")
@@ -145,7 +145,7 @@ def main():
     with open(FICHERO_SALIDA, "w", encoding="utf-8") as f:
         json.dump({
             "dias": dias_existentes,
-            "actualizado": hoy.isoformat()
+            "actualizado": datetime.now(timezone.utc).isoformat()
         }, f, ensure_ascii=False, indent=2)
 
     print(f"\n✅ Historial guardado: {len(dias_existentes)} días totales")

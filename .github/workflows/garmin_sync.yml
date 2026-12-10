@@ -2,9 +2,13 @@ name: Garmin Sync
 
 on:
   schedule:
-    # Cada 30 minutos UTC, escalonado respecto a Fitbit
-    - cron: '10,40 * * * *'
+    # Respaldo diario UTC; Home Assistant activa cada 30 minutos
+    - cron: '17 3 * * *'
   workflow_dispatch:  # permite lanzarlo manualmente
+
+concurrency:
+  group: boyle-health-sync
+  cancel-in-progress: false
 
 jobs:
   sync:

@@ -11345,6 +11345,20 @@ function ocultarActividadFitbit(id,fecha){
   try{renderGarminHoy();}catch(e){}
 }
 
+function healthFreshness(value,now=Date.now()){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value))return {label:'Hora de origen no disponible',tone:'orange'};
+  const age=Math.floor((now-Date.parse(value))/60000);
+  if(!Number.isFinite(age)||age< -5)return {label:'Hora de origen no válida',tone:'orange'};
+  const m=Math.max(0,age);
+  return {label:(m<=45?'Al día':m<=90?'Con retraso':'Desactualizado')+' · '+(m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'),tone:m<=45?'green':m<=90?'orange':'red'};
+}
+function showHealthFreshness(id,value,total){
+  const el=document.getElementById(id);if(!el)return;
+  const f=healthFreshness(value);
+  el.style.background='var(--'+f.tone+'-bg)';
+  el.style.color='var(--'+f.tone+'-text)';
+  el.textContent=f.label+' · '+total+' días · Origen: '+(value||'sin fecha');
+}
 async function fetchGarminAuto(manual) {
   const statusEl = document.getElementById('garmin-auto-status');
   if (statusEl) {
@@ -11385,7 +11399,7 @@ async function fetchGarminAuto(manual) {
     if (statusEl) {
       statusEl.style.background = 'var(--green-bg)';
       statusEl.style.color = 'var(--green-text)';
-      statusEl.textContent = '✅ ' + total + ' días cargados · Origen: ' + (ST.garminActualizado || '') + ' · Descarga: ' + horaLocal;
+      showHealthFreshness('garmin-auto-status',ST.garminActualizado,total);
     }
     if (manual) {
       const t = document.getElementById('fb-toast');
@@ -11440,7 +11454,7 @@ async function fetchFitbitAuto(manual) {
     if (statusEl) {
       statusEl.style.background = 'var(--green-bg)';
       statusEl.style.color = 'var(--green-text)';
-      statusEl.textContent = '✅ ' + total + ' días cargados · Origen: ' + (ST.fitbitActualizado || '') + ' · Descarga: ' + horaLocal;
+      showHealthFreshness('fitbit-auto-status',ST.fitbitActualizado,total);
     }
     if (manual) {
       const t = document.getElementById('fb-toast');

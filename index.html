@@ -644,7 +644,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <h1>Hoy</h1>
       <div style="text-align:right">
         <div id="f-fecha" style="font-size:13px;color:var(--text2)"></div>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px"></div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_069</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -14369,7 +14369,9 @@ function boyleConnectRecovery(user){
   boyleStop = ref.onSnapshot(snapshot => {
     if(boyleOwner!==uid) return;
     const entries = snapshot.data()?.recoveryCheckins || {};
-    boyleRemote = Object.fromEntries(Object.entries(entries).filter(([, entry]) => boyleValidCheckin(entry)));
+    const remote = Object.fromEntries(Object.entries(entries).filter(([, entry]) => boyleValidCheckin(entry)));
+    if(JSON.stringify(remote)===JSON.stringify(boyleRemote)) return;
+    boyleRemote = remote;
     boyleRecoveryUI();
   }, () => {
     if(boyleOwner!==uid) return;
@@ -14486,11 +14488,11 @@ function boyleRecovery(){
  function add(n,w,v,detail){factors.push({n,w,v:v==null?null:clamp(v),detail});}
  var B=recupBase(prev.filter(x=>Number.isFinite(x.hrv)&&x.hrv>0)), rr=prev.map(x=>x.rhr).filter(x=>Number.isFinite(x)&&x>0), rm=rr.length?rr.reduce((a,b)=>a+b,0)/rr.length:null;
  var source=H[h]||{}, fresh=!!source._fuenteFitbit;
- add('HRV',30,fresh&&B.n>=14&&Number.isFinite(d.hrv)&&d.hrv>0?85+25*(d.hrv-B.m)/B.sd:null,d.hrv==null?'Sin dato':d.hrv+' ms · '+B.n+'/14 base');
+ add('HRV',30,fresh&&B.n>=14&&Number.isFinite(d.hrv)&&d.hrv>0?85+25*(d.hrv-B.m)/B.sd:null,!fresh||!Number.isFinite(d.hrv)||d.hrv<=0?'Sin dato de hoy':d.hrv+' ms · '+B.n+'/14 base');
  var nights=[d.sue]; for(var i=1;i<=2;i++){const date=fechaMasDias(h,-i); if(H[date]?._fuenteFitbit) nights.push(recupDia(date,H,HS).sue);};
  var valid=nights.filter(Number.isFinite);
- add('Sueño',25,fresh&&Number.isFinite(d.sue)?0.7*clamp(d.sue/450*100)+0.3*clamp(valid.reduce((a,b)=>a+b,0)/valid.length/450*100):null,d.sue==null?'Sin dato válido':Math.round(d.sue)+' min');
- add('FC en reposo',15,fresh&&rr.length>=14&&Number.isFinite(d.rhr)&&d.rhr>0?85-5*(d.rhr-rm):null,d.rhr==null?'Sin dato':d.rhr+' lpm');
+ add('Sueño',25,fresh&&Number.isFinite(d.sue)?0.7*clamp(d.sue/450*100)+0.3*clamp(valid.reduce((a,b)=>a+b,0)/valid.length/450*100):null,!fresh||!Number.isFinite(d.sue)?'Sin dato válido de hoy':Math.round(d.sue)+' min');
+ add('FC en reposo',15,fresh&&rr.length>=14&&Number.isFinite(d.rhr)&&d.rhr>0?85-5*(d.rhr-rm):null,!fresh||!Number.isFinite(d.rhr)||d.rhr<=0?'Sin dato de hoy':d.rhr+' lpm');
  var weekly=boyleWeekly();
  add('Carga de entrenamiento',15,null,weekly.rpe?weekly.rpe.t:'Consultar carga semanal; no se mezcla duración con intensidad');
  add('Sensaciones',10,check?100-((check.fatigue+check.stress+(5-check.energy))/14)*100:null,check?'Fatiga '+check.fatigue+'/5 · Estrés '+check.stress+'/5 · Energía '+check.energy+'/5 · Lumbar '+check.pain+'/5':'Sin valoración de hoy');
@@ -14510,12 +14512,15 @@ function boyleRecovery(){
  if(remaining===0&&level==='good'&&lumbar==='clear')plan[1]='Objetivo móvil alcanzado; 10–15 min suaves opcionales';
  return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,cardioTarget,remaining,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
 }
+function boyleEscape(value){
+ return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
 function boyleRecoveryHtml(compact){
  var p=boyleRecovery(), color=p.level==='good'?'var(--green-text)':p.level==='low'?'var(--red-text)':'var(--orange-text)';
  var html='<div class="card"><div class="card-lbl">Boyle Recovery 1.0</div><div style="font-size:30px;font-weight:700;color:'+color+'">'+(p.score==null?'—':p.score+'/100')+'</div><strong>'+p.label+'</strong><div style="font-size:12px">Cobertura de factores: '+p.weight+' % · '+(p.score==null?'sin puntuación fiable':'puntuación fisiológica provisional')+'</div>';
- if(!compact)p.factors.forEach(x=>{html+='<div style="padding:8px 0;border-top:1px solid var(--bg3)"><strong>'+x.n+'</strong> · '+(x.v==null?'—':Math.round(x.v)+'/100')+'<div style="font-size:12px">'+x.detail+'</div></div>';});
- html+='<div><strong>Estado lumbar:</strong> '+({clear:'Sin limitación declarada',caution:'Precaución',limited:'Limitación',unknown:'Sin valoración'}[p.lumbar])+' · '+(p.allowImpact?'Impacto según programa':'Posponer saltos')+'</div>';html+='<div style="margin-top:8px"><strong>Fuerza:</strong> '+p.plan[0]+'<br><strong>Cardio:</strong> '+p.plan[1]+'</div><div style="font-size:11px">Orientativo. El dolor y la fatiga pueden reducir la recomendación. Consulta los síntomas persistentes con tu profesional sanitario.</div>';
- if(compact)html+='<button onclick="goTo(\'recup\',null)">Ver recuperación</button>';
+ if(!compact)p.factors.forEach(x=>{html+='<div style="padding:8px 0;border-top:1px solid var(--bg3)"><strong>'+x.n+'</strong> · '+(x.v==null?'—':Math.round(x.v)+'/100')+'<div style="font-size:12px">'+boyleEscape(x.detail)+'</div></div>';});
+ html+='<div><strong>Estado lumbar:</strong> '+({clear:'Sin limitación declarada',caution:'Precaución',limited:'Limitación',unknown:'Sin valoración'}[p.lumbar])+'</div><div><strong>Pliometría:</strong> '+(p.allowImpact?'Según lo previsto en el programa':'Posponer saltos')+'</div>';html+='<div style="margin-top:8px"><strong>Fuerza:</strong> '+p.plan[0]+'<br><strong>Cardio:</strong> '+p.plan[1]+'</div><div style="font-size:11px">Orientativo. El dolor y la fatiga pueden reducir la recomendación. Consulta los síntomas persistentes con tu profesional sanitario.</div>';
+ if(compact)html+='<button type="button" onclick="goTo(\'recup\',null)">Ver recuperación</button>';
  return html+'</div>'+(compact?'':boyleWeeklyHtml(p.weekly,p));
 }
 </script></body>

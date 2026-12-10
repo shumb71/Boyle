@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_069</title>
+<title>Entreno Boyle vEXT_070</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -471,6 +471,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .drawer-logo{font-size:18px;font-weight:700;color:var(--text)}.drawer-sub{font-size:12px;color:var(--text2);margin-top:2px}
 .drawer-nav{flex:1;padding:.75rem 0;overflow-y:auto}
 .dnav-item{display:flex;align-items:center;gap:14px;padding:.85rem 1.25rem;cursor:pointer;transition:background .15s;border:none;background:transparent;width:100%;text-align:left;-webkit-appearance:none}
+.drawer-nav > [hidden]{display:none}
+.drawer-settings-option{display:flex;align-items:center;gap:.65rem;min-height:40px;cursor:pointer;font-size:13px}
 .dnav-item:active{background:var(--bg2)}
 .dnav-item.active{background:var(--blue-bg)}
 .dnav-item.active .dnav-icon{color:var(--blue)}
@@ -644,7 +646,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <h1>Hoy</h1>
       <div style="text-align:right">
         <div id="f-fecha" style="font-size:13px;color:var(--text2)"></div>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_069</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_070</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -822,7 +824,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       </div>
       <div id="e-enf" style="display:none;margin-top:.75rem"></div>
     </div>
-    <div class="card"><div class="card-lbl">Historial reciente</div><div id="e-hist"></div></div>
     <!-- NOTA DEL DÍA -->
     <div class="card">
       <div class="card-lbl" style="margin-bottom:.5rem">📝 Nota del día</div>
@@ -1277,6 +1278,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   <div class="screen" id="s-config">
     <div class="ph"><h1>Config</h1><div id="fb-dot-config" style="width:9px;height:9px;border-radius:50%;background:#adadad;flex-shrink:0;align-self:center;margin-left:auto" title="Firebase sync"></div></div>
     <div class="card"><div class="card-lbl">Salud del sistema</div><button id="boyle-diag-open" class="bkbtn" type="button">Consultar diagnóstico</button></div>
+    <section class="card" aria-labelledby="drawer-settings-title">
+      <h2 class="card-lbl" id="drawer-settings-title">Opciones del menú</h2>
+      <p style="font-size:12px;color:var(--text2)">Marca las secciones que quieres ver en el menú de este navegador.</p>
+      <div id="drawer-settings-options"></div>
+      <p id="drawer-settings-status" role="status" style="font-size:12px;color:var(--text2);margin:0"></p>
+    </section>
     <!-- FIREBASE SYNC PANEL -->
     <div class="card" style="border:.5px solid rgba(99,153,34,.3)">
       <div class="card-lbl" style="color:var(--green)">☁️ Sync en tiempo real</div>
@@ -1406,7 +1413,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       </button>
       <div class="dnav-sep"></div>
       <button class="dnav-item" id="dnav-nut" onclick="navTo('nut','Nutricion')">
-        <i class="ti ti-salad dnav-icon" aria-hidden="true"></i><span class="dnav-label">Nutricion</span>
+        <i class="ti ti-salad dnav-icon" aria-hidden="true"></i><span class="dnav-label">Nutrición</span>
       </button>
       <div class="dnav-sep"></div>
       <button class="dnav-item" id="dnav-cal" onclick="navTo('cal','Calendario')">
@@ -1423,7 +1430,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       </button>
       <div class="dnav-sep"></div>
       <button class="dnav-item" id="dnav-eval" onclick="navTo('eval','Evaluacion')">
-        <i class="ti ti-clipboard-check dnav-icon" aria-hidden="true"></i><span class="dnav-label">Evaluacion</span>
+        <i class="ti ti-clipboard-check dnav-icon" aria-hidden="true"></i><span class="dnav-label">Evaluación</span>
       </button>
       <button class="dnav-item" id="dnav-ejercicios" onclick="navTo('ejercicios','Ejercicios')">
         <i class="ti ti-list-details dnav-icon"></i><span class="dnav-label">Ejercicios</span>
@@ -4795,6 +4802,66 @@ function abrirHistEj(ej){
   document.getElementById('mo-hist').classList.add('open');
 }
 
+function initDrawerSettings(){
+  const options = document.getElementById('drawer-settings-options');
+  const status = document.getElementById('drawer-settings-status');
+  const entries = [...document.querySelector('.drawer-nav').children];
+  const optional = entries.filter(entry =>
+    entry.matches('.dnav-item') && !['dnav-hoy','dnav-config'].includes(entry.id));
+  const allowed = new Set(optional.map(entry=>entry.id));
+  const storageKey = 'boyleHiddenDrawerItems';
+  let hidden = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if(Array.isArray(saved)) hidden = new Set(saved.filter(id=>allowed.has(id)));
+  } catch(error) {}
+
+  function updateDrawer(){
+    let seenItem = false;
+    let separator = null;
+    entries.forEach(entry=>{
+      if(entry.matches('.dnav-sep')){
+        entry.hidden = true;
+        if(seenItem && !separator) separator = entry;
+      } else {
+        entry.hidden = hidden.has(entry.id);
+        if(!entry.hidden){
+          if(separator) separator.hidden = false;
+          separator = null;
+          seenItem = true;
+        }
+      }
+    });
+  }
+
+  optional.forEach(entry=>{
+    const label = document.createElement('label');
+    label.className = 'drawer-settings-option';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = !hidden.has(entry.id);
+    input.addEventListener('change',()=>{
+      const next = new Set(hidden);
+      if(input.checked) next.delete(entry.id);
+      else next.add(entry.id);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...next]));
+      } catch(error) {
+        input.checked = !hidden.has(entry.id);
+        status.textContent = 'El navegador no pudo guardar el cambio.';
+        return;
+      }
+      hidden = next;
+      status.textContent = '';
+      updateDrawer();
+    });
+    label.append(input, entry.querySelector('.dnav-label').textContent);
+    options.append(label);
+  });
+  updateDrawer();
+}
+document.addEventListener('DOMContentLoaded',initDrawerSettings);
+
 function toggleDrawer(){
   const d=document.getElementById('drawer');
   const o=document.getElementById('drawer-overlay');
@@ -4986,7 +5053,6 @@ const renders={
       el.innerHTML='<div class="empty">Dia de descanso o movilidad</div>';
       document.getElementById('e-vol').textContent='0';
       document.getElementById('e-ser').textContent='0/0';
-      document.getElementById('e-hist').innerHTML='<div class="empty">Sin historial</div>';
       try{ renderSaltoVertical(null); }catch(e){}
       renderEnf(dB||'Mov','e-enf','e-enf-card');
       try{ renderFaseBanner(); }catch(e){}
@@ -5159,13 +5225,6 @@ const renders={
     checkDeload();
     calcularAlertaRecuperacion();
     // calentamiento en e-warmup-card
-    const hist=document.getElementById('e-hist');
-    const all=Object.entries(ST.sets).filter(([k])=>!k.startsWith(diaDayPrefix(ST.dia))&&!k.startsWith(legacyDayPrefix(ST.dia))).slice(-6).reverse();
-    hist.innerHTML=all.length?all.map(([k,v])=>{
-      const nm=k.split('_').slice(1).join(' ');
-      const last=v&&v.filter(Boolean).pop();
-      return last?`<div class="hrow"><span class="hn">${nm}</span><span class="hv">${last.p}kg×${last.r} R${last.rpe}</span></div>`:'';
-    }).join(''):'<div class="empty">Tu historial aparecera aqui</div>';
   },
   ciclo(){
     renderCicloBoyle();
@@ -11033,7 +11092,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_069';
+const APP_VERSION='vEXT_070';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

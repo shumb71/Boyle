@@ -11882,8 +11882,16 @@ window.addEventListener('load', () => {
       Object.assign(ST.garminHist, ST.garmin);
     }
   }
-  setTimeout(fetchGarminAuto, 3000); // 3s después de cargar completo
-  setTimeout(fetchFitbitAuto, 4000); // 4s — justo después de Garmin, para que el merge respete prioridad
+  let healthRefreshBusy=false, healthRefreshLast=0;
+  async function refreshHealthFiles(){
+    if(document.hidden||healthRefreshBusy||!navigator.onLine||!fbReady||!_fbLoadReady)return;
+    if(Date.now()-healthRefreshLast<60000)return;
+    healthRefreshBusy=true;healthRefreshLast=Date.now();
+    try{await fetchGarminAuto(false);await fetchFitbitAuto(false);}finally{healthRefreshBusy=false;}
+  }
+  setTimeout(refreshHealthFiles,4000);
+  setInterval(refreshHealthFiles,300000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHealthFiles();});
   setTimeout(function(){ exportarExcelDrive(true); }, 8000); // 8s — volcado inicial al Drive
   setTimeout(checkAutoBackupLocalDiario, 6000); // 6s — avisa si falta backup JSON local hoy (pide confirmación)
   setTimeout(function(){ fetchProgramaExterno(false); }, 9000); // 9s — programa externo, en segundo plano
@@ -12785,7 +12793,7 @@ function renderGarminHoy(){
   if(titEl) titEl.textContent='🩺 Salud del día';
   // Mostrar hora del sync para el día actual
   var esHoy = g.fecha===hoy;
-  var syncInfo = esHoy&&ST.garminActualizado ? '📡 '+ST.garminActualizado.split(' · ')[1]||ST.garminActualizado : g.fecha||hoy;
+  var syncInfo = esHoy&&ST.garminActualizado ? '📡 '+(ST.garminActualizado.split(' · ')[1]||ST.garminActualizado) : g.fecha||hoy;
   if(felEl) felEl.textContent=syncInfo;
   const suenoh=g.sueno_total_min?Math.floor(g.sueno_total_min/60)+'h '+( g.sueno_total_min%60)+'min':'—';
   // Bloque Garmin: SOLO actividades/entrenos, nada de pasos/sueño/FC/etc

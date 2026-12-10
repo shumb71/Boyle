@@ -4646,10 +4646,10 @@
     },
     "2026-12-09": {
       "fecha": "2026-12-09",
-      "pasos": 7521,
-      "calorias_dia": 2594.0,
+      "pasos": 7701,
+      "calorias_dia": 2676.0,
       "calorias_activas": 577.0,
-      "distancia_km": 6.23,
+      "distancia_km": 6.38,
       "minutos_activos": 38,
       "fc_reposo": 52,
       "estres_medio": 32,
@@ -4674,13 +4674,13 @@
     },
     "2026-12-10": {
       "fecha": "2026-12-10",
-      "pasos": null,
-      "calorias_dia": null,
-      "calorias_activas": null,
-      "distancia_km": 0.0,
-      "minutos_activos": null,
-      "fc_reposo": null,
-      "estres_medio": null
+      "pasos": 3271,
+      "calorias_dia": 1247.0,
+      "calorias_activas": 43.0,
+      "distancia_km": 2.69,
+      "minutos_activos": 0,
+      "fc_reposo": 54,
+      "estres_medio": 21
     }
   },
   "actualizado": "2026-12-10"

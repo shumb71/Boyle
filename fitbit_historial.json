@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-10T23:25:13.539609+00:00",
+  "actualizado": "2026-12-10T23:55:14.479066+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
@@ -4225,7 +4225,7 @@
           "fc_max": null
         }
       ],
-      "minutos_activos": 182,
+      "minutos_activos": 183,
       "fc_reposo": 54.0,
       "hrv": 28.85,
       "spo2": 94.3,
@@ -4343,6 +4343,9 @@
       "sueno_profundo_min": 74,
       "sueno_ligero_min": 286,
       "sueno_rem_min": 92
+    },
+    "2026-12-11": {
+      "minutos_activos": 5
     }
   }
 }

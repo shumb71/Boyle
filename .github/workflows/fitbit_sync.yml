@@ -2,11 +2,15 @@ name: Fitbit Sync
 
 on:
   schedule:
-    - cron: '25,55 * * * *'
+    - cron: '32 3 * * *'
   workflow_dispatch: {}
 
 permissions:
   contents: write
+
+concurrency:
+  group: boyle-health-sync
+  cancel-in-progress: false
 
 jobs:
   sync:

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_071</title>
+<title>Entreno Boyle vEXT_072</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -472,6 +472,37 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .drawer-nav{flex:1;padding:.75rem 0;overflow-y:auto}
 .dnav-item{display:flex;align-items:center;gap:14px;padding:.85rem 1.25rem;cursor:pointer;transition:background .15s;border:none;background:transparent;width:100%;text-align:left;-webkit-appearance:none}
 .drawer-nav > [hidden]{display:none}
+
+.br-panel{--br-accent:var(--text2);--br-tint:var(--bg2);container-type:inline-size}
+.br-good{--br-accent:var(--green-text);--br-tint:var(--green-bg)}
+.br-mid{--br-accent:var(--orange-text);--br-tint:var(--orange-bg)}
+.br-low{--br-accent:var(--red-text);--br-tint:var(--red-bg)}
+.br-header{display:flex;align-items:center;gap:1rem;border-radius:14px;padding:.85rem;background:var(--br-tint)}
+.br-heading{margin:0;font-size:clamp(1rem,5cqi,1.5rem);line-height:1.15;color:var(--br-accent)}
+.br-kicker{margin:0 0 .3rem;font-size:.75rem;font-weight:700;color:var(--text2)}
+.br-caption{margin:.35rem 0 0;font-size:.75rem;color:var(--text2)}
+.br-gauge{--br-accent:var(--text2);display:grid;place-items:center;flex:0 0 auto;width:clamp(68px,23cqi,108px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--br-accent) var(--br-progress),var(--border2) 0)}
+.br-gauge.br-good{--br-accent:var(--green-text)}
+.br-gauge.br-mid{--br-accent:var(--orange-text)}
+.br-gauge.br-low{--br-accent:var(--red-text)}
+.br-gauge-value{display:grid;place-content:center;text-align:center;width:83%;aspect-ratio:1;border-radius:50%;background:var(--bg);font-size:clamp(1.35rem,7cqi,2.1rem);font-weight:750;line-height:1}
+.br-gauge-value small{font-size:.65rem;color:var(--text2);margin-top:.2rem}
+.br-metrics,.br-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.65rem 0 0}
+.br-metric,.br-action{margin:0;padding:.6rem;border:1px solid var(--border);border-radius:11px;background:var(--bg2)}
+.br-metric dt,.br-action dt{font-size:.72rem;color:var(--text2);font-weight:650}
+.br-metric dd,.br-action dd{margin:.25rem 0 0;overflow-wrap:anywhere}
+.br-metric dd{font-size:clamp(.8rem,4.7cqi,1.25rem);font-weight:750;font-variant-numeric:tabular-nums}
+.br-action dd,.br-lumbar{font-size:.8rem}
+.br-lumbar{margin:.75rem 0 0}
+.br-more{margin-top:.7rem;min-height:40px;padding:.4rem .8rem;border:1px solid var(--border2);border-radius:9px;background:var(--bg);color:var(--blue-text);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.br-factors{margin-top:.8rem;border-top:1px solid var(--border);padding-top:.65rem}
+.br-factors summary,.br-factor summary{cursor:pointer;padding:.4rem 0;font-size:.82rem;font-weight:700}
+.br-factor summary span{float:right;color:var(--text2);font-variant-numeric:tabular-nums}
+.br-factor{border-top:1px solid var(--border)}
+.br-factor p{font-size:.75rem;color:var(--text2);margin:.1rem 0 .5rem}
+.br-factor progress{width:100%;height:.45rem;accent-color:var(--blue)}
+@container (max-width:350px){.br-actions{grid-template-columns:1fr}.br-action{display:grid;grid-template-columns:5.5rem 1fr;align-items:baseline}.br-action dd{margin:0}.br-metric{padding:.45rem}}
+
 .drawer-settings-option{display:flex;align-items:center;gap:.65rem;min-height:40px;cursor:pointer;font-size:13px}
 .dnav-item:active{background:var(--bg2)}
 .dnav-item.active{background:var(--blue-bg)}
@@ -646,7 +677,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <h1>Hoy</h1>
       <div style="text-align:right">
         <div id="f-fecha" style="font-size:13px;color:var(--text2)"></div>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_071</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_072</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -4987,7 +5018,7 @@ function boyleRecoveryUI(){
   if(card && boyleOwner) card.innerHTML = boyleRecoveryHtml(true)+boyleCheckin();
   else if(card) card.replaceChildren();
   const details = document.getElementById('boyle-rec-details');
-  if(boyleOwner && details) details.innerHTML = boyleRecoveryHtml(false);
+  if(boyleOwner && details) details.innerHTML = boyleRecoveryHtml(false, boyleRecovery(), boyleOpenPanels(details));
   const training = document.getElementById('boyle-training');
   if(boyleOwner && training) training.innerHTML = boyleTrainingHtml(boyleRecovery());
 }
@@ -5156,23 +5187,65 @@ function boyleRecovery(){
  var cardioTarget=level==='good'&&lumbar==='clear'?150:level==='mid'&&lumbar!=='limited'?120:90;
  var remaining=weekly.week.zoneDays>=5?Math.max(0,cardioTarget-weekly.week.moderate-2*weekly.week.vigorous):null;
  if(remaining===0&&level==='good'&&lumbar==='clear')plan[1]='Objetivo móvil alcanzado; 10–15 min suaves opcionales';
- return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,cardioTarget,remaining,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
+ const metrics = [
+   ['VFC', fresh && Number.isFinite(d.hrv) && d.hrv>0 ? Math.round(d.hrv)+' ms' : null],
+   ['Sueño', fresh && Number.isFinite(d.sue) ? Math.floor(Math.round(d.sue)/60)+' h '+(Math.round(d.sue)%60)+' min' : null],
+   ['Pulso en reposo', fresh && Number.isFinite(d.rhr) && d.rhr>0 ? Math.round(d.rhr)+' lpm' : null]
+ ];
+ return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,cardioTarget,remaining,metrics,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
 }
 function boyleEscape(value){
  return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
-function boyleTrainingHtml(plan){
- const lines = ['<strong>Fuerza:</strong> '+plan.plan[0], '<strong>Cardio:</strong> '+plan.plan[1],
-   '<strong>Pliometría:</strong> '+(plan.allowImpact?'Según el programa':'Aplazar saltos')];
- return '<div class="card"><div class="card-lbl">Ajustes de hoy · Boyle Recovery</div>'+lines.join('<br>')+'</div>';
+
+function boyleActionTiles(plan){
+ const actions = [
+   ['Fuerza',plan.plan[0]],
+   ['Cardio',plan.plan[1]],
+   ['Pliometría',plan.allowImpact?'Según el programa':'Aplazar saltos']
+ ];
+ return '<dl class="br-actions">'+actions.map(([title,value])=>
+   '<div class="br-action"><dt>'+title+'</dt><dd>'+boyleEscape(value)+'</dd></div>').join('')+'</dl>';
 }
-function boyleRecoveryHtml(compact){
- var p=boyleRecovery(), color=p.level==='good'?'var(--green-text)':p.level==='low'?'var(--red-text)':'var(--orange-text)';
- var html='<div class="card"><div class="card-lbl">Boyle Recovery 1.0</div><div style="font-size:30px;font-weight:700;color:'+color+'">'+(p.score==null?'—':p.score+'/100')+'</div><strong>'+p.label+'</strong><div style="font-size:12px">Cobertura de factores: '+p.weight+' % · '+(p.score==null?'sin puntuación fiable':'puntuación fisiológica provisional')+'</div>';
- if(!compact)p.factors.forEach(x=>{html+='<div style="padding:8px 0;border-top:1px solid var(--bg3)"><strong>'+x.n+'</strong> · '+(x.v==null?'—':Math.round(x.v)+'/100')+'<div style="font-size:12px">'+boyleEscape(x.detail)+'</div></div>';});
- html+='<div><strong>Estado lumbar:</strong> '+({clear:'Sin limitación declarada',caution:'Precaución',limited:'Limitación',unknown:'Sin valoración'}[p.lumbar])+'</div><div><strong>Pliometría:</strong> '+(p.allowImpact?'Según lo previsto en el programa':'Posponer saltos')+'</div>';html+='<div style="margin-top:8px"><strong>Fuerza:</strong> '+p.plan[0]+'<br><strong>Cardio:</strong> '+p.plan[1]+'</div><div style="font-size:11px">Orientativo. El dolor y la fatiga pueden reducir la recomendación. Consulta los síntomas persistentes con tu profesional sanitario.</div>';
- if(compact)html+='<button type="button" onclick="goTo(\'recup\',null)">Ver recuperación</button>';
- return html+'</div>'+(compact?'':boyleWeeklyHtml(p.weekly,p));
+
+function boyleTrainingHtml(plan){
+ return '<div class="card br-panel"><div class="card-lbl">Ajustes de hoy · Boyle Recovery</div>'
+   +boyleActionTiles(plan)+'</div>';
+}
+
+function boyleRecoveryHtml(compact, p=boyleRecovery(), openPanels=[]){
+ const scoreTone = p.score==null?'unknown':p.score>=75?'good':p.score>=50?'mid':'low';
+ const lumbar = {clear:'Sin limitación declarada',caution:'Precaución',limited:'Limitación',unknown:'Sin valoración'}[p.lumbar];
+ const scoreLabel = p.score==null?'Puntuación no disponible':'Puntuación fisiológica: '+p.score+' de 100';
+ const heading = p.score==null && p.level==='unknown'?'Datos insuficientes':p.label;
+ const tiles = p.metrics.map(([title,value])=>'<div class="br-metric"><dt>'+title
+   +'</dt><dd>'+(value || 'Sin dato')+'</dd></div>').join('');
+ let html = '<section class="card br-panel br-'+p.level+'">'
+   +'<div class="br-header"><div class="br-gauge br-'+scoreTone+'" role="img" aria-label="'+scoreLabel
+   +'" style="--br-progress:'+(p.score??0)+'%"><span class="br-gauge-value" aria-hidden="true">'
+   +(p.score??'—')+(p.score==null?'':'<small>de 100</small>')+'</span></div>'
+   +'<div><p class="br-kicker">Boyle Recovery</p><h2 class="br-heading">'+heading+'</h2>'
+   +'<p class="br-caption">'+(p.score==null?'Puntuación fisiológica no disponible':'Puntuación fisiológica · '+p.weight+' % de cobertura')+'</p></div></div>'
+   +'<dl class="br-metrics">'+tiles+'</dl>'
+   +'<p class="br-lumbar"><strong>Estado lumbar:</strong> '+lumbar+'</p>'
+   +boyleActionTiles(p);
+ if(compact){
+   html += '<button class="br-more" type="button" onclick="navTo(\'recup\',\'Recuperación\')">Ver recuperación</button>';
+ } else {
+   html += '<details class="br-factors" data-br-panel="factors"'+(openPanels.includes('factors')?' open':'')+'>'
+     +'<summary>Qué influye en tu recuperación</summary>'+p.factors.map((factor,index)=>{
+       const value = factor.v==null?null:Math.round(factor.v);
+       return '<details class="br-factor" data-br-panel="'+index+'"'+(openPanels.includes(String(index))?' open':'')+'>'
+         +'<summary>'+factor.n+'<span>'+(value==null?'—':value+'/100')+'</span></summary>'
+         +(value==null?'':'<progress value="'+value+'" max="100" aria-label="'+factor.n+'"></progress>')
+         +'<p>'+boyleEscape(factor.detail)+'</p></details>';
+     }).join('')+'</details>';
+ }
+ return html+'</section>'+(compact?'':boyleWeeklyHtml(p.weekly,p));
+}
+
+function boyleOpenPanels(root){
+ return Array.from(root.querySelectorAll('details[data-br-panel][open]'), panel=>panel.dataset.brPanel);
 }
 
 const renders={
@@ -9254,7 +9327,7 @@ function recupHtmlFuentes(){
 
 function renderRecup(){
   var root=document.getElementById('recup-body'); if(!root) return;
-  const recovery = '<div id="boyle-rec-details">'+(boyleOwner?boyleRecoveryHtml(false):'')+'</div>';
+  const recovery = '<div id="boyle-rec-details">'+(boyleOwner?boyleRecoveryHtml(false, boyleRecovery(), boyleOpenPanels(root)):'')+'</div>';
   if(!ST.cicloAnclaje){ root.innerHTML=recovery+'<div class="card"><div class="empty">Fija primero el anclaje del ciclo en Programa para conocer tus turnos.</div></div>'; return; }
   var D=recupDatos(), dias=D.dias;
   if(!dias.length){ root.innerHTML=recovery+'<div class="card"><div class="empty">Aún no hay días con datos de Fitbit.</div></div>'; return; }
@@ -11180,7 +11253,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_071';
+const APP_VERSION='vEXT_072';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

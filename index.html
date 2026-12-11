@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_073</title>
+<title>Entreno Boyle vEXT_074</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -688,7 +688,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_073</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_074</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -5002,6 +5002,19 @@ function boyleWeekly(h=hoyLocal()){
  var ratio=recent.days===7&&prior.days>=18&&prior.activityMin>=90?recent.activityMin/(prior.activityMin/3):null;
  return {week,recent,prior,ratio,rpe};
 }
+function boyleLoadSummary(p){
+ const week = p.weekly.week;
+ const range = boyleDateLabel(fechaMasDias(p.date,-6))+' al '+boyleDateLabel(p.date);
+ const items = [
+   ['Días de fuerza',week.days?week.strength:'Sin datos'],
+   ['Series registradas',week.days?week.sets:'Sin datos'],
+   ['Actividad',week.days?Math.round(week.activityMin)+' min':'Sin datos']
+ ];
+ return '<section class="card br-panel"><div class="card-lbl">Carga registrada · 7 días</div>'
+   +'<p class="br-caption">'+range+'</p><dl class="br-metrics">'
+   +items.map(([label,value])=>'<div class="br-metric"><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')
+   +'</dl></section>';
+}
 function boyleWeeklyHtml(w,p){
  var a=w.week, eq=a.moderate+2*a.vigorous, target=p.cardioTarget;
  return '<div class="card"><div class="card-lbl">Carga y objetivo móvil · 7 días</div><div style="font-size:20px;font-weight:700">'+a.strength+' / 3 días de fuerza</div><div>Series registradas: '+a.sets+' · Actividad registrada: '+Math.round(a.activityMin)+' min</div><div style="margin-top:8px"><strong>Cardio equivalente moderado: '+(a.zoneDays?Math.round(eq)+' / '+target+' min':'Sin datos de zonas')+'</strong></div><div>Moderado: '+Math.round(a.moderate)+' min · Vigoroso/pico: '+Math.round(a.vigorous)+' min · Cobertura: '+a.zoneDays+'/7 días</div><div style="font-size:11px">Objetivo móvil adaptativo orientativo; no es una obligación ni reproduce las zonas Morpheus. Las zonas Fitbit pueden incluir actividad cotidiana. No se suman minutos Garmin a las zonas Fitbit.</div><div style="margin-top:8px">Duración de actividad 7 días completos frente a las 3 semanas previas: '+(w.ratio==null?'Datos insuficientes':w.ratio.toFixed(2)+'×')+'</div><div style="font-size:11px">La duración no equivale a carga fisiológica ni predice lesiones. '+(w.rpe?w.rpe.t:'Sin alerta RPE comparativa disponible')+'</div></div>';
@@ -5303,7 +5316,7 @@ function boyleRecoveryHtml(compact, p=boyleRecovery(), openPanels=[]){
          +'<p>'+boyleEscape(factor.detail)+'</p></details>';
      }).join('')+'</details>';
  }
- return html+'</section>'+(compact?'':boyleWeeklyHtml(p.weekly,p));
+ return html+'</section>'+(compact?boyleLoadSummary(p):boyleWeeklyHtml(p.weekly,p));
 }
 
 function boyleOpenPanels(root){
@@ -11314,7 +11327,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_073';
+const APP_VERSION='vEXT_074';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

@@ -10,12 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_076</title>
+<title>Entreno Boyle vEXT_077</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="./body-composition.js?v=1" defer></script>
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -58,7 +59,7 @@ function initFirebase() {
 
     fbAuth.onAuthStateChanged(user => {
       if(user && user.uid !== 'ZlyhVRm6U2Oyep1SWU54N5d8MTP2'){
-        fbReady=false;fbUser=null;boyleConnectRecovery(null);boyleGate(false,'Cuenta no autorizada');fbAuth.signOut();return;
+        fbReady=false;fbUser=null;boyleConnectRecovery(null);window.BoyleBody?.connect(null);boyleGate(false,'Cuenta no autorizada');fbAuth.signOut();return;
       }
       boyleGate(!!user);
       if (user) {
@@ -66,6 +67,7 @@ function initFirebase() {
         fbReady = true;
         updateSyncUI("connected", user.displayName || user.email);
         boyleConnectRecovery(user);
+        window.BoyleBody?.connect(user);
         // Siempre cargar desde Firebase al arrancar — es la fuente de verdad
         // v2.0: intentar cargar desde subcollecciones
         fbDb.collection(FB_COL_V2).doc(user.uid).get().then(function(cfgDoc){
@@ -115,6 +117,7 @@ function initFirebase() {
         if (fbUnsubscribe) { fbUnsubscribe(); fbUnsubscribe = null; }
         if (fbUnsubSesiones) { fbUnsubSesiones(); fbUnsubSesiones = null; }
         boyleConnectRecovery(null);
+        window.BoyleBody?.connect(null);
         updateSyncUI("logged-out");
         actualizarDotSync('error');
       }
@@ -473,6 +476,31 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .dnav-item{display:flex;align-items:center;gap:14px;padding:.85rem 1.25rem;cursor:pointer;transition:background .15s;border:none;background:transparent;width:100%;text-align:left;-webkit-appearance:none}
 .drawer-nav > [hidden]{display:none}
 
+
+.bc-panel{display:grid;gap:.75rem;margin-bottom:1rem}
+.bc-panel h2,.bc-panel h3{margin:0 0 .45rem;line-height:1.2}
+.bc-panel h2{font-size:1.25rem}
+.bc-panel h3{font-size:.95rem}
+.bc-panel p,.bc-panel li{font-size:.8rem;line-height:1.45;color:var(--text2);margin:.32rem 0}
+.bc-heading{background:var(--blue-bg);border:1px solid var(--border);border-radius:16px;padding:1rem;color:var(--blue-text)}
+.bc-date,.bc-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.bc-panel input:not([type=checkbox]){width:100%;min-width:0;padding:.55rem;min-height:40px;border:1px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+.bc-date input:not([type=checkbox]){width:auto}
+.bc-button{border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);padding:.5rem .7rem;min-height:40px;font:inherit;font-size:.8rem;cursor:pointer}
+.bc-primary{background:var(--blue-bg);color:var(--blue-text);font-weight:700}
+.bc-button:disabled{opacity:.5;cursor:default}
+.bc-grid{display:grid;gap:.45rem;grid-template-columns:repeat(4,minmax(0,1fr));margin:.5rem 0}
+.bc-grid>div{padding:.6rem;background:var(--bg2);border:1px solid var(--border);border-radius:10px}
+.bc-grid dt,.bc-form label{color:var(--text2);font-size:.73rem;font-weight:650}
+.bc-grid dd{font-size:.92rem;font-weight:700;margin:.22rem 0 0;overflow-wrap:anywhere}
+.bc-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:.6rem 0}
+.bc-form label{display:grid;gap:.25rem}
+.bc-chart{height:230px;position:relative}
+.bc-milestones{display:flex;gap:.35rem;flex-wrap:wrap;margin:.45rem 0}
+.bc-milestones span{font-size:.78rem;padding:.3rem .6rem;border-radius:999px;background:var(--blue-bg);color:var(--blue-text)}
+.bc-panel [hidden]{display:none}
+@media(max-width:560px){.bc-grid,.bc-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .br-date-nav{display:flex;align-items:center;justify-content:flex-end;gap:.35rem}
 .br-date-nav button,.br-date-today{border:1px solid var(--border2);border-radius:9px;background:var(--bg2);color:var(--text);font:inherit;cursor:pointer}
 .br-date-nav button{min-width:40px;min-height:40px;font-size:1.35rem;line-height:1}
@@ -688,7 +716,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_076</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_077</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -1021,6 +1049,86 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   <!-- ENTRENAMIENTO BOYLE -->
   <div class="screen" id="s-nut">
     <div class="ph"><h1>Nutricion</h1><span id="n-ttag" class="tag tb">—</span><div id="fb-dot-nut" style="width:9px;height:9px;border-radius:50%;background:#adadad;flex-shrink:0;align-self:center;margin-left:auto" title="Firebase sync"></div></div>
+
+    <section id="bc-panel" class="bc-panel" aria-labelledby="bc-title">
+      <div class="bc-heading">
+        <h2 id="bc-title">Boyle Body Composition 1.0</h2>
+        <div class="bc-date">
+          <label for="bc-date">Fecha</label>
+          <input id="bc-date" type="date">
+          <button id="bc-today" type="button" class="bc-button">Hoy</button>
+        </div>
+      </div>
+      <section id="bc-setup" class="card">
+        <h3>Configura tu objetivo</h3>
+        <form id="bc-profile-form">
+          <div class="bc-form">
+            <label>Edad<input id="bc-profile-age" type="number" min="18" max="100" step="1" required></label>
+            <label>Altura (cm)<input id="bc-profile-height" type="number" min="100" max="240" step="1" required></label>
+            <label>Peso inicial (kg)<input id="bc-profile-startKg" type="number" min="25" max="350" step="0.1" required></label>
+            <label>Peso objetivo (kg)<input id="bc-profile-goalKg" type="number" min="25" max="350" step="0.1" required></label>
+            <label>Calorías al día<input id="bc-profile-kcal" type="number" min="1800" max="2800" step="1" required></label>
+            <label>Proteína (g)<input id="bc-profile-p" type="number" min="1" max="400" step="1" required></label>
+            <label>Grasas (g)<input id="bc-profile-fat" type="number" min="1" max="250" step="1" required></label>
+            <label>Carbohidratos (g)<input id="bc-profile-carbs" type="number" min="0" max="600" step="1" required></label>
+            <label>Objetivo de pasos<input id="bc-profile-steps" type="number" min="1000" max="30000" step="1" required></label>
+            <label>Sesiones de fuerza por semana<input id="bc-profile-strength" type="number" min="1" max="7" step="1" required></label>
+          </div>
+          <button id="bc-profile-save" type="submit" class="bc-button bc-primary" disabled>Guardar perfil</button>
+        </form>
+      </section>
+      <p id="bc-status" role="status" aria-live="polite"></p>
+      <div id="bc-dashboard" class="bc-panel" hidden>
+      <section class="card">
+        <h3>Tendencia y objetivos intermedios</h3>
+        <dl id="bc-indicators" class="bc-grid"></dl>
+        <div id="bc-milestones" class="bc-milestones" aria-label="Objetivos intermedios"></div>
+        <p id="bc-chart-empty">Aún no hay pesadas para la gráfica.</p>
+        <div id="bc-chart-box" class="bc-chart" hidden><canvas id="bc-chart" aria-label="Evolución del peso durante los últimos 90 días" role="img"></canvas></div>
+      </section>
+      <section class="card">
+        <h3>Registro del día</h3>
+        <p id="bc-waist-note"></p>
+        <form id="bc-entry">
+          <div class="bc-form">
+            <label>Peso (kg)<input id="bc-kg" type="number" min="25" max="350" step="0.1" inputmode="decimal"></label>
+            <label>Cintura (cm)<input id="bc-waist" type="number" min="40" max="250" step="0.1" inputmode="decimal"></label>
+            <label>Calorías (kcal)<input id="bc-kcal" type="number" min="1" max="12000" step="0.1" inputmode="decimal"></label>
+            <label>Proteínas (g)<input id="bc-p" type="number" min="0" max="600" step="0.1" inputmode="decimal"></label>
+            <label>Grasas (g)<input id="bc-fat" type="number" min="0" max="600" step="0.1" inputmode="decimal"></label>
+            <label>Carbohidratos (g)<input id="bc-carbs" type="number" min="0" max="1500" step="0.1" inputmode="decimal"></label>
+          </div>
+          <p><label><input id="bc-complete" type="checkbox"> He registrado toda la ingesta del día</label></p>
+          <div class="bc-buttons">
+            <button id="bc-food" type="button" class="bc-button">Usar totales de alimentos</button>
+            <button id="bc-save" type="submit" class="bc-button bc-primary" disabled>Guardar registro</button>
+            <button id="bc-discard" type="button" class="bc-button">Ver registro guardado</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <h3>Objetivo nutricional y gasto energético</h3>
+        <dl id="bc-targets" class="bc-grid"></dl>
+        <strong id="bc-energy"></strong>
+        <p id="bc-calibration"></p>
+        <p id="bc-calorie-advice"></p>
+        <button id="bc-confirm" type="button" class="bc-button bc-primary" hidden>Confirmar nuevo objetivo</button>
+      </section>
+      <section class="card">
+        <h3>Actividad y recuperación</h3>
+        <p id="bc-recovery"></p>
+        <p id="bc-activity-advice"></p>
+        <p id="bc-recovery-advice"></p>
+      </section>
+      <section class="card">
+        <h3>Adherencia y rendimiento de fuerza</h3>
+        <dl id="bc-adherence" class="bc-grid"></dl>
+        <details><summary>Comparar marcas</summary><div id="bc-strength"></div></details>
+      </section>
+      </div>
+    </section>
+    <details class="card">
+      <summary>Menú y registro por alimentos</summary>
     <div class="card" style="margin-bottom:.75rem">
       <div class="card-lbl" style="margin-bottom:.5rem">Tipo de dia</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="n-tipo-btns">
@@ -1033,9 +1141,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     </div>
     <div class="mgrid">
       <div class="mbox"><div class="mval" style="color:var(--blue)" id="n-k">0</div><div class="mlbl">kcal</div><div class="msub" id="n-kobj">/ 2100</div></div>
-      <div class="mbox"><div class="mval" style="color:var(--green)" id="n-p">0g</div><div class="mlbl">proteina</div><div class="msub">/ 170g</div></div>
+      <div class="mbox"><div class="mval" style="color:var(--green)" id="n-p">0g</div><div class="mlbl">proteina</div><div class="msub" id="n-pobj">/ 170 g</div></div>
       <div class="mbox"><div class="mval" style="color:var(--orange)" id="n-h">0g</div><div class="mlbl">carbohidratos</div><div class="msub" id="n-hobj">/ 225g</div></div>
-      <div class="mbox"><div class="mval" style="color:var(--text2)" id="n-g">0g</div><div class="mlbl">grasas</div><div class="msub">/ 57g</div></div>
+      <div class="mbox"><div class="mval" style="color:var(--text2)" id="n-g">0g</div><div class="mlbl">grasas</div><div class="msub" id="n-gobj">/ 57 g</div></div>
     </div>
     <div class="bw"><div class="bl"><span>Proteina</span><span id="bp">0%</span></div><div class="bt"><div class="bf" id="bpb" style="width:0%;background:var(--green)"></div></div></div>
     <div class="bw"><div class="bl"><span>Carbohidratos</span><span id="bh">0%</span></div><div class="bt"><div class="bf" id="bhb" style="width:0%;background:var(--orange)"></div></div></div>
@@ -1054,6 +1162,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     <div style="text-align:center;margin-top:.5rem">
       <button onclick="abrirHistorialNutricion()" style="border:none;background:transparent;color:var(--blue);font-size:12px;cursor:pointer;text-decoration:underline">📅 Ver otro día</button>
     </div>
+    </details>
   </div>
 
   <!-- MODAL HISTORIAL DE NUTRICION (solo lectura: extras + comidas personalizadas por fecha) -->
@@ -5586,8 +5695,12 @@ const renders={
     const key='n_'+ST.dia+'_'+t;
     const done=ST.nut[key]||{};
     const esE=!['Descanso','Mov'].includes(c.s);
-    const kO=esE?2300:2000,hO=esE?270:195;
     var fechaHoyNut=hoyLocal();
+    const target=window.BoyleBody?.target(fechaHoyNut)||{kcal:esE?2300:2000,p:170,fat:57,carbs:esE?270:195};
+    const kO=target.kcal,hO=target.carbs;
+    document.getElementById('n-pobj').textContent='/ '+target.p+' g';
+    document.getElementById('n-gobj').textContent='/ '+target.fat+' g';
+    window.BoyleBody?.refresh();
     var comidaAlim=(ST.nutricionComidaAlimentos&&ST.nutricionComidaAlimentos[fechaHoyNut]&&ST.nutricionComidaAlimentos[fechaHoyNut][t])||{};
     let k=0,p=0,h=0,g=0;
     cms.forEach((cm,i)=>{
@@ -5606,9 +5719,9 @@ const renders={
     document.getElementById('n-h').textContent=Math.round(h)+'g';
     document.getElementById('n-hobj').textContent='/ '+hO+'g';
     document.getElementById('n-g').textContent=Math.round(g)+'g';
-    const pp=Math.min(100,Math.round(p/170*100));
+    const pp=Math.min(100,Math.round(p/target.p*100));
     const hp=Math.min(100,Math.round(h/hO*100));
-    const gp=Math.min(100,Math.round(g/57*100));
+    const gp=Math.min(100,Math.round(g/target.fat*100));
     document.getElementById('bpb').style.width=pp+'%';
     document.getElementById('bhb').style.width=hp+'%';
     document.getElementById('bgb').style.width=gp+'%';
@@ -11327,7 +11440,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_076';
+const APP_VERSION='vEXT_077';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -11715,6 +11828,7 @@ async function fetchGarminAuto(manual) {
     if (typeof renderGarminHoy === 'function') renderGarminHoy();
     if(document.getElementById('s-garmin')?.classList.contains('active')) renders.garmin();
     boyleRecoveryUI();
+    window.BoyleBody?.refresh();
 
     const total = Object.keys(ST.garmin).length;
     if (statusEl) {
@@ -11766,6 +11880,7 @@ async function fetchFitbitAuto(manual) {
     save();
     stage = 'display';
     boyleRecoveryUI();
+    window.BoyleBody?.refresh();
     if (typeof renderGarminHoy === 'function') renderGarminHoy();
     if(document.getElementById('s-garmin')?.classList.contains('active')) renders.garmin();
     if(document.getElementById('s-cal')&&document.getElementById('s-cal').classList.contains('active')&&typeof renders!=='undefined'&&renders.cal) renders.cal();

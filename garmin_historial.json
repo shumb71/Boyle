@@ -4685,7 +4685,7 @@
     "2026-12-11": {
       "fecha": "2026-12-11",
       "pasos": 5011,
-      "calorias_dia": 2562.0,
+      "calorias_dia": 2578.0,
       "calorias_activas": 806.0,
       "distancia_km": 4.18,
       "minutos_activos": 11,
@@ -4711,5 +4711,5 @@
       }
     }
   },
-  "actualizado": "2026-12-11T19:10:42.708070+00:00"
+  "actualizado": "2026-12-11T19:37:35.259629+00:00"
 }

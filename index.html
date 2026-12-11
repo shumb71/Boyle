@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_072</title>
+<title>Entreno Boyle vEXT_073</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -473,6 +473,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .dnav-item{display:flex;align-items:center;gap:14px;padding:.85rem 1.25rem;cursor:pointer;transition:background .15s;border:none;background:transparent;width:100%;text-align:left;-webkit-appearance:none}
 .drawer-nav > [hidden]{display:none}
 
+.br-date-nav{display:flex;align-items:center;justify-content:flex-end;gap:.35rem}
+.br-date-nav button,.br-date-today{border:1px solid var(--border2);border-radius:9px;background:var(--bg2);color:var(--text);font:inherit;cursor:pointer}
+.br-date-nav button{min-width:40px;min-height:40px;font-size:1.35rem;line-height:1}
+.br-date-nav button:disabled{opacity:.35;cursor:default}
+.br-date-nav span{font-size:.78rem;color:var(--text2);text-align:center}
+.br-date-today{margin-top:.25rem;padding:.35rem .65rem;font-size:.75rem;color:var(--blue-text)}
 .br-panel{--br-accent:var(--text2);--br-tint:var(--bg2);container-type:inline-size}
 .br-good{--br-accent:var(--green-text);--br-tint:var(--green-bg)}
 .br-mid{--br-accent:var(--orange-text);--br-tint:var(--orange-bg)}
@@ -676,8 +682,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     <div class="ph">
       <h1>Hoy</h1>
       <div style="text-align:right">
-        <div id="f-fecha" style="font-size:13px;color:var(--text2)"></div>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_072</div>
+        <div class="br-date-nav" role="group" aria-label="Fecha de Recovery">
+          <button id="br-date-prev" type="button" aria-label="Día anterior" onclick="boyleMoveDate(-1)">‹</button>
+          <span id="f-fecha" aria-live="polite"></span>
+          <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
+        </div>
+        <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_073</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -4972,8 +4983,8 @@ function toggleEnf(bodyId,btnId){
   }
 }
 
-function boyleWeekly(){
- var h=hoyLocal(), H=ST.garminHist||{}, HS=ST.historialFechas||{};
+function boyleWeekly(h=hoyLocal()){
+ var H=ST.garminHist||{}, HS=ST.historialFechas||{};
  function period(start,end){
   var o={strength:0,moderate:0,vigorous:0,zoneDays:0,sets:0,activityMin:0,days:0};
   for(var i=start;i<=end;i++){
@@ -5013,12 +5024,61 @@ function boyleReadCheckin(date){
   return boylePending[date] || boyleRemote[date] || null;
 }
 
+
+let boyleViewedDate = null;
+
+function boyleRecoveryDateBounds(){
+ const today = hoyLocal();
+ const sensorDates = Object.keys(ST.garminHist||{}).filter(date=>ST.garminHist[date]?._fuenteFitbit);
+ const dates = [...sensorDates,...Object.keys(boyleRemote),...Object.keys(boylePending),today];
+ const first = dates.filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date) && date<=today).sort()[0];
+ return {today,first};
+}
+
+function boyleActiveRecoveryDate({today,first}=boyleRecoveryDateBounds()){
+ return boyleViewedDate && boyleViewedDate>=first && boyleViewedDate<today?boyleViewedDate:today;
+}
+
+function boyleMoveDate(step){
+ const {today,first} = boyleRecoveryDateBounds();
+ const current = boyleActiveRecoveryDate({today,first});
+ const next = step===0?today:fechaMasDias(current,step);
+ if(next<first||next>today) return;
+ boyleViewedDate = next===today?null:next;
+ boyleRecoveryUI();
+}
+
+function boyleDateLabel(date){
+ const [year,month,day] = date.split('-').map(Number);
+ return new Date(year,month-1,day,12).toLocaleDateString('es-ES',{
+   weekday:'short',day:'numeric',month:'short',...(year!==new Date().getFullYear()?{year:'numeric'}:{})
+ });
+}
+
+function boyleHistoricalCheckin(date){
+ const d = boyleReadCheckin(date);
+ const items = d ? [['Dolor lumbar',d.pain],['Fatiga',d.fatigue],['Estrés',d.stress],['Energía',d.energy]] : [];
+ return '<section class="card br-panel"><div class="card-lbl">Valoración del día</div>'
+   +(d?'<dl class="br-metrics">'+items.map(([title,value])=>'<div class="br-metric"><dt>'+title
+      +'</dt><dd>'+value+'/5</dd></div>').join('')+'</dl>':'<p class="br-caption">Sin valoración registrada</p>')
+   +'</section>';
+}
+
 function boyleRecoveryUI(){
   const card = document.getElementById('boyle-hoy');
-  if(card && boyleOwner) card.innerHTML = boyleRecoveryHtml(true)+boyleCheckin();
-  else if(card) card.replaceChildren();
+  const {today,first} = boyleRecoveryDateBounds();
+  const date = boyleActiveRecoveryDate({today,first});
+  const historical = date!==today;
+  document.getElementById('f-fecha').textContent = boyleDateLabel(date);
+  document.getElementById('br-date-prev').disabled = !boyleOwner || date<=first;
+  document.getElementById('br-date-next').disabled = !boyleOwner || !historical;
+  document.getElementById('br-date-today').hidden = !historical;
   const details = document.getElementById('boyle-rec-details');
-  if(boyleOwner && details) details.innerHTML = boyleRecoveryHtml(false, boyleRecovery(), boyleOpenPanels(details));
+  if(boyleOwner){
+    const recovery = boyleRecovery(date);
+    if(card) card.innerHTML = boyleRecoveryHtml(true,recovery)+(historical?boyleHistoricalCheckin(date):boyleCheckin());
+    if(details) details.innerHTML = boyleRecoveryHtml(false,recovery,boyleOpenPanels(details));
+  } else if(card) card.replaceChildren();
   const training = document.getElementById('boyle-training');
   if(boyleOwner && training) training.innerHTML = boyleTrainingHtml(boyleRecovery());
 }
@@ -5031,6 +5091,7 @@ function boyleConnectRecovery(user){
   if(boyleStop) boyleStop();
   boyleStop = null;
   boyleOwner = user?.uid || null;
+  boyleViewedDate = null;
   boyleRemote = {};
   boylePending = {};
   boyleDraft = null;
@@ -5158,22 +5219,22 @@ function boyleExerciseAdvice(ej,p){
  }
  return msg?'<div style="font-size:11px;padding:5px 8px;margin:4px 0;border-left:3px solid var(--orange);background:var(--bg3)">Boyle Recovery: '+msg+'</div>':'';
 }
-function boyleRecovery(){
- var h=hoyLocal(), H=ST.garminHist||{}, HS=ST.historialFechas||{}, d=recupDia(h,H,HS), check=boyleReadCheckin(h);
+function boyleRecovery(h=hoyLocal()){
+ var H=ST.garminHist||{}, HS=ST.historialFechas||{}, d=recupDia(h,H,HS), check=boyleReadCheckin(h);
  var prev=Object.keys(H).filter(f=>H[f]?._fuenteFitbit&&f<h&&f>=fechaMasDias(h,-28)).map(f=>recupDia(f,H,HS));
  var clamp=x=>Math.max(0,Math.min(100,x)), factors=[];
  function add(n,w,v,detail){factors.push({n,w,v:v==null?null:clamp(v),detail});}
  var B=recupBase(prev.filter(x=>Number.isFinite(x.hrv)&&x.hrv>0)), rr=prev.map(x=>x.rhr).filter(x=>Number.isFinite(x)&&x>0), rm=rr.length?rr.reduce((a,b)=>a+b,0)/rr.length:null;
  var source=H[h]||{}, fresh=!!source._fuenteFitbit;
- add('HRV',30,fresh&&B.n>=14&&Number.isFinite(d.hrv)&&d.hrv>0?85+25*(d.hrv-B.m)/B.sd:null,!fresh||!Number.isFinite(d.hrv)||d.hrv<=0?'Sin dato de hoy':d.hrv+' ms · '+B.n+'/14 base');
+ add('HRV',30,fresh&&B.n>=14&&Number.isFinite(d.hrv)&&d.hrv>0?85+25*(d.hrv-B.m)/B.sd:null,!fresh||!Number.isFinite(d.hrv)||d.hrv<=0?'Sin dato del día':d.hrv+' ms · '+B.n+'/14 base');
  var nights=[d.sue]; for(var i=1;i<=2;i++){const date=fechaMasDias(h,-i); if(H[date]?._fuenteFitbit) nights.push(recupDia(date,H,HS).sue);};
  var valid=nights.filter(Number.isFinite);
- add('Sueño',25,fresh&&Number.isFinite(d.sue)?0.7*clamp(d.sue/450*100)+0.3*clamp(valid.reduce((a,b)=>a+b,0)/valid.length/450*100):null,!fresh||!Number.isFinite(d.sue)?'Sin dato válido de hoy':Math.round(d.sue)+' min');
- add('FC en reposo',15,fresh&&rr.length>=14&&Number.isFinite(d.rhr)&&d.rhr>0?85-5*(d.rhr-rm):null,!fresh||!Number.isFinite(d.rhr)||d.rhr<=0?'Sin dato de hoy':d.rhr+' lpm');
- var weekly=boyleWeekly();
+ add('Sueño',25,fresh&&Number.isFinite(d.sue)?0.7*clamp(d.sue/450*100)+0.3*clamp(valid.reduce((a,b)=>a+b,0)/valid.length/450*100):null,!fresh||!Number.isFinite(d.sue)?'Sin dato válido del día':Math.round(d.sue)+' min');
+ add('FC en reposo',15,fresh&&rr.length>=14&&Number.isFinite(d.rhr)&&d.rhr>0?85-5*(d.rhr-rm):null,!fresh||!Number.isFinite(d.rhr)||d.rhr<=0?'Sin dato del día':d.rhr+' lpm');
+ var weekly=boyleWeekly(h);
  add('Carga de entrenamiento',15,null,weekly.rpe?weekly.rpe.t:'Consultar carga semanal; no se mezcla duración con intensidad');
- add('Sensaciones',10,check?100-((check.fatigue+check.stress+(5-check.energy))/14)*100:null,check?'Fatiga '+check.fatigue+'/5 · Estrés '+check.stress+'/5 · Energía '+check.energy+'/5 · Lumbar '+check.pain+'/5':'Sin valoración de hoy');
- add('Turno laboral',5,null,'Hoy: '+(d.t||'sin turno')+' · Ayer: '+(d.tp||'sin turno')+' · Contexto, no penalización duplicada');
+ add('Sensaciones',10,check?100-((check.fatigue+check.stress+(5-check.energy))/14)*100:null,check?'Fatiga '+check.fatigue+'/5 · Estrés '+check.stress+'/5 · Energía '+check.energy+'/5 · Lumbar '+check.pain+'/5':'Sin valoración del día');
+ add('Turno laboral',5,null,'Turno: '+(d.t||'sin turno')+' · Día anterior: '+(d.tp||'sin turno')+' · Contexto, no penalización duplicada');
  var usable=factors.filter(x=>x.v!=null), weight=usable.reduce((a,x)=>a+x.w,0);
  var score=weight>=55&&fresh&&Number.isFinite(d.sue)&&B.n>=14&&Number.isFinite(d.hrv)&&d.hrv>0?Math.round(usable.reduce((a,x)=>a+x.w*x.v,0)/weight):null;
  var level=score==null?'unknown':score>=75?'good':score>=50?'mid':'low';
@@ -5192,7 +5253,7 @@ function boyleRecovery(){
    ['Sueño', fresh && Number.isFinite(d.sue) ? Math.floor(Math.round(d.sue)/60)+' h '+(Math.round(d.sue)%60)+' min' : null],
    ['Pulso en reposo', fresh && Number.isFinite(d.rhr) && d.rhr>0 ? Math.round(d.rhr)+' lpm' : null]
  ];
- return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,cardioTarget,remaining,metrics,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
+ return {score,level,factors,weight,plan,weekly,lumbar,allowImpact,cardioTarget,remaining,metrics,date:h,label:{good:'Buena',mid:'Moderada',low:'Baja',unknown:'Datos insuficientes'}[level]};
 }
 function boyleEscape(value){
  return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -5214,6 +5275,7 @@ function boyleTrainingHtml(plan){
 }
 
 function boyleRecoveryHtml(compact, p=boyleRecovery(), openPanels=[]){
+ const historical = p.date!==hoyLocal();
  const scoreTone = p.score==null?'unknown':p.score>=75?'good':p.score>=50?'mid':'low';
  const lumbar = {clear:'Sin limitación declarada',caution:'Precaución',limited:'Limitación',unknown:'Sin valoración'}[p.lumbar];
  const scoreLabel = p.score==null?'Puntuación no disponible':'Puntuación fisiológica: '+p.score+' de 100';
@@ -5224,11 +5286,11 @@ function boyleRecoveryHtml(compact, p=boyleRecovery(), openPanels=[]){
    +'<div class="br-header"><div class="br-gauge br-'+scoreTone+'" role="img" aria-label="'+scoreLabel
    +'" style="--br-progress:'+(p.score??0)+'%"><span class="br-gauge-value" aria-hidden="true">'
    +(p.score??'—')+(p.score==null?'':'<small>de 100</small>')+'</span></div>'
-   +'<div><p class="br-kicker">Boyle Recovery</p><h2 class="br-heading">'+heading+'</h2>'
+   +'<div><p class="br-kicker">Boyle Recovery'+(historical?' · '+boyleDateLabel(p.date):'')+'</p><h2 class="br-heading">'+heading+'</h2>'
    +'<p class="br-caption">'+(p.score==null?'Puntuación fisiológica no disponible':'Puntuación fisiológica · '+p.weight+' % de cobertura')+'</p></div></div>'
    +'<dl class="br-metrics">'+tiles+'</dl>'
    +'<p class="br-lumbar"><strong>Estado lumbar:</strong> '+lumbar+'</p>'
-   +boyleActionTiles(p);
+   +(historical?'<p class="br-caption">Ajustes para la fecha consultada</p>':'')+boyleActionTiles(p);
  if(compact){
    html += '<button class="br-more" type="button" onclick="navTo(\'recup\',\'Recuperación\')">Ver recuperación</button>';
  } else {
@@ -5260,7 +5322,6 @@ const renders={
       if(_diaAnclado&&_diaAnclado!==ST.dia){ ST.dia=_diaAnclado; save(); }
     }
     const d=new Date();
-    document.getElementById('f-fecha').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
     const verEl=document.getElementById('f-version');if(verEl)verEl.textContent=APP_VERSION;
     document.title='Entreno Boyle '+APP_VERSION;
     boyleRecoveryUI();
@@ -9327,7 +9388,7 @@ function recupHtmlFuentes(){
 
 function renderRecup(){
   var root=document.getElementById('recup-body'); if(!root) return;
-  const recovery = '<div id="boyle-rec-details">'+(boyleOwner?boyleRecoveryHtml(false, boyleRecovery(), boyleOpenPanels(root)):'')+'</div>';
+  const recovery = '<div id="boyle-rec-details">'+(boyleOwner?boyleRecoveryHtml(false, boyleRecovery(boyleActiveRecoveryDate()), boyleOpenPanels(root)):'')+'</div>';
   if(!ST.cicloAnclaje){ root.innerHTML=recovery+'<div class="card"><div class="empty">Fija primero el anclaje del ciclo en Programa para conocer tus turnos.</div></div>'; return; }
   var D=recupDatos(), dias=D.dias;
   if(!dias.length){ root.innerHTML=recovery+'<div class="card"><div class="empty">Aún no hay días con datos de Fitbit.</div></div>'; return; }
@@ -11253,7 +11314,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_072';
+const APP_VERSION='vEXT_073';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

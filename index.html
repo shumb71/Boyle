@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_075</title>
+<title>Entreno Boyle vEXT_076</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -688,7 +688,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_075</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_076</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -11327,7 +11327,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_075';
+const APP_VERSION='vEXT_076';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -11713,7 +11713,8 @@ async function fetchGarminAuto(manual) {
     save();
     stage = 'display';
     if (typeof renderGarminHoy === 'function') renderGarminHoy();
-    if (typeof renderHoy === 'function') renderHoy();
+    if(document.getElementById('s-garmin')?.classList.contains('active')) renders.garmin();
+    boyleRecoveryUI();
 
     const total = Object.keys(ST.garmin).length;
     if (statusEl) {
@@ -11766,7 +11767,7 @@ async function fetchFitbitAuto(manual) {
     stage = 'display';
     boyleRecoveryUI();
     if (typeof renderGarminHoy === 'function') renderGarminHoy();
-    if (typeof renderHoy === 'function') renderHoy();
+    if(document.getElementById('s-garmin')?.classList.contains('active')) renders.garmin();
     if(document.getElementById('s-cal')&&document.getElementById('s-cal').classList.contains('active')&&typeof renders!=='undefined'&&renders.cal) renders.cal();
     if(document.getElementById('s-peso')&&document.getElementById('s-peso').classList.contains('active')&&typeof renders!=='undefined'&&renders.peso) renders.peso();
     if(document.getElementById('s-recup')&&document.getElementById('s-recup').classList.contains('active')) renderRecup();
@@ -13141,6 +13142,10 @@ function renderGarminHoy(){
     }
     bloqueGarmin+='<div style="margin-top:10px"></div>';
   }
+  const sleepMinutes = Number(g.sueno_total_min);
+  const suenoh = Number.isFinite(sleepMinutes) && sleepMinutes>0
+    ? Math.floor(sleepMinutes/60)+' h '+Math.round(sleepMinutes%60)+' min'
+    : '—';
   // Bloque Fitbit: pasos, kcal, sueño, FC reposo, HRV, SpO2 — todo lo que no es entreno
   var bloqueFitbit=`<div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;margin:0 0 6px">🩹 FITBIT AIR</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">

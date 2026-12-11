@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-11T18:25:17.619368+00:00",
+  "actualizado": "2026-12-11T18:55:14.330993+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
@@ -4252,7 +4252,7 @@
       ],
       "pasos": 9200,
       "distancia_km": 6.86,
-      "minutos_activos": 236,
+      "minutos_activos": 234,
       "fc_reposo": 53.0,
       "hrv": 36.6,
       "spo2": 92,
@@ -4346,11 +4346,33 @@
       "sueno_rem_min": 92
     },
     "2026-12-11": {
-      "minutos_activos": 240,
-      "pasos": 7741,
-      "distancia_km": 5.75,
-      "calorias_dia": 2240.54,
+      "minutos_activos": 261,
+      "pasos": 8272,
+      "distancia_km": 6.15,
+      "calorias_dia": 2353.12,
       "actividadesFitbit": [
+        {
+          "id": "9175165321746130624",
+          "tipo": "WALKING",
+          "nombre": "Caminar",
+          "inicio": "2026-12-11T17:33:58.600Z",
+          "fin": "2026-12-11T18:06:58.600Z",
+          "duracion_min": 33,
+          "calorias": 226,
+          "fc_media": 88,
+          "fc_max": null
+        },
+        {
+          "id": "2966854153384558232",
+          "tipo": "STRENGTH_TRAINING",
+          "nombre": "Fortalecimiento muscular",
+          "inicio": "2026-12-11T17:14:03.600Z",
+          "fin": "2026-12-11T17:33:28.600Z",
+          "duracion_min": 19,
+          "calorias": 122,
+          "fc_media": 106,
+          "fc_max": null
+        },
         {
           "id": "6015570300935125280",
           "tipo": "WALKING",

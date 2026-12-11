@@ -4684,14 +4684,32 @@
     },
     "2026-12-11": {
       "fecha": "2026-12-11",
-      "pasos": 1737,
-      "calorias_dia": 662.0,
-      "calorias_activas": 34.0,
-      "distancia_km": 1.45,
-      "minutos_activos": 0,
+      "pasos": 5011,
+      "calorias_dia": 2524.0,
+      "calorias_activas": 806.0,
+      "distancia_km": 4.18,
+      "minutos_activos": 11,
       "fc_reposo": 53,
-      "estres_medio": 22
+      "estres_medio": 22,
+      "actividades": [
+        {
+          "nombre": "Fuerza",
+          "tipo": "strength_training",
+          "duracion_min": 83,
+          "calorias": 893.0,
+          "fc_media": 144.0,
+          "fc_max": 183.0
+        }
+      ],
+      "fuerza": {
+        "nombre": "Fuerza",
+        "tipo": "strength_training",
+        "duracion_min": 83,
+        "calorias": 893.0,
+        "fc_media": 144.0,
+        "fc_max": 183.0
+      }
     }
   },
-  "actualizado": "2026-12-11T18:10:31.044672+00:00"
+  "actualizado": "2026-12-11T18:40:25.752175+00:00"
 }

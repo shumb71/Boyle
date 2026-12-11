@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_074</title>
+<title>Entreno Boyle vEXT_075</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -688,7 +688,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_074</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_075</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -11327,7 +11327,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_074';
+const APP_VERSION='vEXT_075';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -11662,6 +11662,19 @@ function showHealthFreshness(id,value,total){
   el.style.color='var(--'+f.tone+'-text)';
   el.textContent=f.label+' · '+total+' días · Origen: '+(value||'sin fecha');
 }
+function showHealthSyncFailure(statusEl,stage,error){
+ if(!statusEl) return;
+ statusEl.style.background='var(--orange-bg)';
+ statusEl.style.color='var(--orange-text)';
+ const http=/^HTTP \d{3}$/.test(error.message)?' ('+error.message+')':'';
+ const messages={
+   download:'No se pudo descargar el archivo desde GitHub Pages'+http+'.',
+   format:'GitHub Pages respondió, pero el archivo no tiene el formato esperado.',
+   import:'El archivo se descargó correctamente, pero hubo un problema al aplicar los datos.',
+   display:'Datos descargados y guardados. Hubo un problema al actualizar la vista.'
+ };
+ statusEl.textContent=messages[stage];
+}
 async function fetchGarminAuto(manual) {
   const statusEl = document.getElementById('garmin-auto-status');
   if (statusEl) {
@@ -11669,11 +11682,14 @@ async function fetchGarminAuto(manual) {
     statusEl.style.color = 'var(--blue-text)';
     statusEl.textContent = '⏳ Descargando historial desde GitHub...';
   }
+  let stage = 'download';
   try {
     const resp = await fetch(GARMIN_JSON_URL + '?t=' + Date.now(), {cache:'no-store'});
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    stage = 'format';
     const data = await resp.json();
-    if (!data.dias) throw new Error('Formato incorrecto');
+    if (!data?.dias || typeof data.dias!=='object' || Array.isArray(data.dias)) throw new Error('Formato incorrecto');
+    stage = 'import';
 
     // Fusión respetando prioridad por fuente (ver mergeDiaGarmin)
     if (!ST.garminHist) ST.garminHist = {};
@@ -11695,6 +11711,7 @@ async function fetchGarminAuto(manual) {
     var fechaLocal = ahora.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
     ST.garminActualizado = data.actualizado || 'Fecha de origen no disponible';
     save();
+    stage = 'display';
     if (typeof renderGarminHoy === 'function') renderGarminHoy();
     if (typeof renderHoy === 'function') renderHoy();
 
@@ -11709,11 +11726,7 @@ async function fetchGarminAuto(manual) {
       if (t) { t.textContent = '✅ Garmin actualizado · ' + total + ' días'; t.style.opacity='1'; setTimeout(()=>{t.style.opacity='0';},3000); }
     }
   } catch(e) {
-    if (statusEl) {
-      statusEl.style.background = 'var(--orange-bg)';
-      statusEl.style.color = 'var(--orange-text)';
-      statusEl.textContent = '⚠️ No se pudo cargar automáticamente. Usa importación manual.';
-    }
+    showHealthSyncFailure(statusEl,stage,e);
     console.warn('Garmin auto-fetch error:', e);
   }
 }
@@ -11730,11 +11743,14 @@ async function fetchFitbitAuto(manual) {
     statusEl.style.color = 'var(--blue-text)';
     statusEl.textContent = '⏳ Descargando historial desde GitHub...';
   }
+  let stage = 'download';
   try {
     const resp = await fetch(FITBIT_JSON_URL + '?t=' + Date.now(), {cache:'no-store'});
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    stage = 'format';
     const data = await resp.json();
-    if (!data.dias) throw new Error('Formato incorrecto');
+    if (!data?.dias || typeof data.dias!=='object' || Array.isArray(data.dias)) throw new Error('Formato incorrecto');
+    stage = 'import';
 
     if (!ST.garminHist) ST.garminHist = {};
     Object.keys(data.dias).forEach(function(fecha){ mergeDiaFitbit(fecha,data.dias[fecha]); });
@@ -11747,6 +11763,7 @@ async function fetchFitbitAuto(manual) {
     ST.takeoutHasta = data.takeout_hasta || null;
     ST.fitbitUltimoDato = (data.sync_resumen && data.sync_resumen.ultimo_dato) || null;
     save();
+    stage = 'display';
     boyleRecoveryUI();
     if (typeof renderGarminHoy === 'function') renderGarminHoy();
     if (typeof renderHoy === 'function') renderHoy();
@@ -11765,11 +11782,7 @@ async function fetchFitbitAuto(manual) {
       if (t) { t.textContent = '✅ Fitbit actualizado · ' + total + ' días'; t.style.opacity='1'; setTimeout(()=>{t.style.opacity='0';},3000); }
     }
   } catch(e) {
-    if (statusEl) {
-      statusEl.style.background = 'var(--orange-bg)';
-      statusEl.style.color = 'var(--orange-text)';
-      statusEl.textContent = '⚠️ No se pudo cargar automáticamente.';
-    }
+    showHealthSyncFailure(statusEl,stage,e);
     console.warn('Fitbit auto-fetch error:', e);
   }
 }

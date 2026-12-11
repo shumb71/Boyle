@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-11T23:25:15.615619+00:00",
+  "actualizado": "2026-12-11T23:55:14.349869+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
@@ -4407,7 +4407,7 @@
       "sueno_rem_min": 79
     },
     "2026-12-12": {
-      "minutos_activos": 2
+      "minutos_activos": 22
     }
   }
 }

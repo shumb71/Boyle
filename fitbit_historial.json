@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-11T06:25:29.071887+00:00",
+  "actualizado": "2026-12-11T06:55:16.390623+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
@@ -4225,7 +4225,7 @@
           "fc_max": null
         }
       ],
-      "minutos_activos": 84,
+      "minutos_activos": 75,
       "fc_reposo": 54.0,
       "hrv": 28.85,
       "spo2": 94.3,
@@ -4348,7 +4348,7 @@
       "minutos_activos": 83,
       "pasos": 1902,
       "distancia_km": 1.41,
-      "calorias_dia": 799.1,
+      "calorias_dia": 835.58,
       "actividadesFitbit": [],
       "fc_reposo": 53.0
     }

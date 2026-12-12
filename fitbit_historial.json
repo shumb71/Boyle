@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T18:25:16.605639+00:00",
+  "actualizado": "2026-12-12T18:49:50.616780+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
@@ -4266,7 +4266,7 @@
     "2026-12-08": {
       "pasos": 15350,
       "distancia_km": 11.4,
-      "minutos_activos": 244,
+      "minutos_activos": 223,
       "calorias_dia": 3383.99,
       "fc_reposo": 52.0,
       "hrv": 35.3,
@@ -4407,10 +4407,10 @@
       "sueno_rem_min": 79
     },
     "2026-12-12": {
-      "minutos_activos": 426,
-      "pasos": 9482,
-      "distancia_km": 7.07,
-      "calorias_dia": 2392.37,
+      "minutos_activos": 429,
+      "pasos": 9491,
+      "distancia_km": 7.08,
+      "calorias_dia": 2428.97,
       "actividadesFitbit": [
         {
           "id": "4170178655269983440",

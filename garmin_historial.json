@@ -4709,7 +4709,17 @@
         "fc_media": 144.0,
         "fc_max": 183.0
       }
+    },
+    "2026-12-12": {
+      "fecha": "2026-12-12",
+      "pasos": null,
+      "calorias_dia": null,
+      "calorias_activas": null,
+      "distancia_km": 0.0,
+      "minutos_activos": null,
+      "fc_reposo": null,
+      "estres_medio": null
     }
   },
-  "actualizado": "2026-12-11T23:40:24.216647+00:00"
+  "actualizado": "2026-12-12T00:10:26.350120+00:00"
 }

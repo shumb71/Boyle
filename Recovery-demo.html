@@ -1,0 +1,326 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boyle Recovery · vEXT_078-beta.1</title><style>
+:root{--bg:white;--border:#dce7ea;--text:#102938;--text2:#405765;--text3:#536770;--green-text:#007665;--orange-text:#ad5505;--red-text:#ad2947;--blue:#0967a4;--blue-text:#095286;--bg2:white;--bg3:#eef4f7;--border2:#d5e0e5;--rs:12px}
+*{box-sizing:border-box}body{max-width:620px;margin:auto;background:#edf3f5;color:var(--text);padding:16px;font:15px system-ui}
+header{background:#113443;border-radius:20px;padding:20px;color:white}header small{color:#92e7d3;font-weight:700;letter-spacing:1px}
+h1{font-size:26px;margin:6px 0}select,button{padding:9px;border-radius:9px;border:1px solid #bdd2dc;background:white;color:#133746;font:inherit;max-width:100%}
+header select{width:100%;margin-top:8px}.card{background:white;border-radius:18px;padding:16px;margin-top:12px}
+summary,button,select{cursor:pointer}summary{font-weight:650;padding:12px 0}details{border-top:1px solid #dae4e9;margin-top:14px}
+.br-metric{margin:8px 0}dt{font-weight:bold}dd{margin:0}small{color:var(--text2)}
+.br-date-nav{display:flex;align-items:center;justify-content:flex-end;gap:.35rem}
+.br-date-nav button,.br-date-today{border:1px solid var(--border2);border-radius:9px;background:var(--bg2);color:var(--text);font:inherit;cursor:pointer}
+.br-date-nav button{min-width:40px;min-height:40px;font-size:1.35rem;line-height:1}
+.br-date-nav button:disabled{opacity:.35;cursor:default}
+.br-date-nav span{font-size:.78rem;color:var(--text2);text-align:center}
+.br-date-today{margin-top:.25rem;padding:.35rem .65rem;font-size:.75rem;color:var(--blue-text)}
+.br-panel{--br-accent:var(--text2);--br-tint:var(--bg2);container-type:inline-size}
+.br-good{--br-accent:var(--green-text);--br-tint:var(--green-bg)}
+.br-mid{--br-accent:var(--orange-text);--br-tint:var(--orange-bg)}
+.br-low{--br-accent:var(--red-text);--br-tint:var(--red-bg)}
+.br-header{display:flex;align-items:center;gap:1rem;border-radius:14px;padding:.85rem;background:var(--br-tint)}
+.br-heading{margin:0;font-size:clamp(1rem,5cqi,1.5rem);line-height:1.15;color:var(--br-accent)}
+.br-kicker{margin:0 0 .3rem;font-size:.75rem;font-weight:700;color:var(--text2)}
+.br-caption{margin:.35rem 0 0;font-size:.75rem;color:var(--text2)}
+.br-gauge{--br-accent:var(--text2);display:grid;place-items:center;flex:0 0 auto;width:clamp(68px,23cqi,108px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--br-accent) var(--br-progress),var(--border2) 0)}
+.br-gauge.br-good{--br-accent:var(--green-text)}
+.br-gauge.br-mid{--br-accent:var(--orange-text)}
+.br-gauge.br-low{--br-accent:var(--red-text)}
+.br-gauge-value{display:grid;place-content:center;text-align:center;width:83%;aspect-ratio:1;border-radius:50%;background:var(--bg);font-size:clamp(1.35rem,7cqi,2.1rem);font-weight:750;line-height:1}
+.br-gauge-value small{font-size:.65rem;color:var(--text2);margin-top:.2rem}
+.br-metrics,.br-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.65rem 0 0}
+.br-metric,.br-action{margin:0;padding:.6rem;border:1px solid var(--border);border-radius:11px;background:var(--bg2)}
+.br-metric dt,.br-action dt{font-size:.72rem;color:var(--text2);font-weight:650}
+.br-metric dd,.br-action dd{margin:.25rem 0 0;overflow-wrap:anywhere}
+.br-metric dd{font-size:clamp(.8rem,4.7cqi,1.25rem);font-weight:750;font-variant-numeric:tabular-nums}
+.br-action dd,.br-lumbar{font-size:.8rem}
+.br-lumbar{margin:.75rem 0 0}
+.br-more{margin-top:.7rem;min-height:40px;padding:.4rem .8rem;border:1px solid var(--border2);border-radius:9px;background:var(--bg);color:var(--blue-text);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.br-factors{margin-top:.8rem;border-top:1px solid var(--border);padding-top:.65rem}
+.br-factors summary,.br-factor summary{cursor:pointer;padding:.4rem 0;font-size:.82rem;font-weight:700}
+.br-factor summary span{float:right;color:var(--text2);font-variant-numeric:tabular-nums}
+.br-factor{border-top:1px solid var(--border)}
+.br-factor p{font-size:.75rem;color:var(--text2);margin:.1rem 0 .5rem}
+.br-factor progress{width:100%;height:.45rem;accent-color:var(--blue)}
+.br-metric{white-space:normal;overflow-wrap:anywhere;padding:10px;font-size:14px}.br-gauge-value small{font-size:10px}.br-date-nav{margin:15px 0}
+</style><header><small>BOYLE / vEXT_078-beta.1</small><h1>Recovery 2.0</h1>
+<p>Simulación local con datos ficticios. Elige un caso y compara cómo cambia la propuesta.</p>
+<label>Escenario<select id="case" onchange="scenario()"><option>Descanso habitual</option><option>Dos noches cortas y una larga</option><option>Molestias lumbares</option><option>Falta la VFC</option><option>Sin valoración</option><option>Tras dos turnos nocturnos</option><option>Archivo antiguo</option></select></label></header>
+<main id="result"></main><script>
+/* Recovery 2.0. Motor puro, sin red ni persistencia. */
+const Recovery2=(()=>{
+ const ok=Number.isFinite, clamp=x=>Math.min(100,Math.max(0,x))
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
+ const sum=a=>a.length?a.reduce((x,y)=>x+y,0):null
+ const med=a=>{const b=a.slice().sort((x,y)=>x-y);return avg(b.slice((b.length-1)>>1,(b.length>>1)+1))}
+ const shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10)
+ const validDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&ok(Date.parse(d))&&shift(d,0)===d
+ const ranges={hrv:[1,400],fc_reposo:[25,160],sueno_total_min:[1,1440],pasos:[0,150000],peso_kg:[25,300],
+ zona_moderada_min:[0,1440],zona_vigorosa_min:[0,1440],zona_pico_min:[0,1440]}
+ function stats(values,log=false){
+  const a=values.filter(ok),b=log?a.map(Math.log):a,m=avg(a),center=med(b)
+  const scale=Math.max(log?.05:1,1.4826*med(b.map(x=>Math.abs(x-center))))
+  return {n:a.length,mean:m,median:med(a),sd:a.length?Math.sqrt(avg(a.map(x=>(x-m)**2))):null,
+    z:x=>a.length>=14&&ok(x)?Math.max(-3,Math.min(3,((log?Math.log(x):x)-center)/scale)):null}
+ }
+ function metric(file,date,key,today,now){
+  const row=file?.dias?.[date], raw=row?.[key], [lo,hi]=ranges[key]
+  const stamp=row?._sync?.[key],time=Date.parse(stamp||file?.actualizado)
+  const age=Math.floor((now-time)/60000),current=date===today
+  let status=raw==null?'ausente':!ok(raw)||raw<lo||raw>hi||date>today?'inválido':
+   current&&(!ok(time)||age< -5||age>1440||date>new Date(time+14*3600000).toISOString().slice(0,10))?'antiguo':
+   current&&file?.error?'sin verificar':current&&file?.schema===2&&(!stamp||time<Date.parse(row?._attempt))?'sin verificar':
+   !stamp?'parcial':'válido'
+  if(key==='sueno_total_min'&&row?.sleepIncomplete)status='incompleto'
+  return {value:['parcial','válido'].includes(status)?raw:null,status,date,stamp,source:file?.takeout_hasta>=date?'Fitbit · archivo histórico':'Fitbit · Google Health'}
+ }
+ function activities(g,f,catG,catF,hidden=[]){
+  const out=[],seen=new Set()
+  for(const [source,list,cat] of [['Garmin',g?.actividades,x=>catG(x.tipo)],['Fitbit',f?.actividadesFitbit,catF]]){
+   for(const a of Array.isArray(list)?list:[]){
+    if(!a||source==='Fitbit'&&hidden.includes(a.id))continue
+    const id=a.id&&source+a.id
+    if(id&&seen.has(id))continue
+    if(id)seen.add(id)
+    const min=ok(a.duracion_min)&&a.duracion_min>0&&a.duracion_min<=1440?a.duracion_min:null
+    const type=String(a.tipo||'')
+    const kind=/run/i.test(type)?'carrera':/cycl|bik/i.test(type)?'bici':cat(a)
+    const start=Date.parse(a.inicio)
+    let duplicate=false,possible=false
+    for(const x of out){
+     if(x.fuente===source||x.used||!min||!x.min)continue
+     const alike=x.cat===kind||['senderismo','caminata'].includes(x.cat)&&['senderismo','caminata'].includes(kind)
+     if(!alike||Math.abs(x.min-min)>Math.max(3,.2*min))continue
+     if(ok(x.start)&&ok(start)){
+      if(Math.abs(x.start-start)<=Math.min(300000,min*12000)&&kind!=='otro'){x.used=true;duplicate=true;break}
+     }else possible=true
+    }
+    if(!duplicate)out.push({cat:kind,min,start,possible,fuente:source,hr:a.fc_media??null,cal:a.calorias??null})
+   }
+  }
+  return out
+ }
+ function load(session,acts,zones){
+  const s=session?.completado?session:null
+  const sets=(s?.ejerciciosRealizados||[]).flatMap(e=>e.sets||[]).filter(x=>x.r>0||x.t>0||x.dist>0)
+  const rpe=sets.map(x=>x.rpe).filter(x=>ok(x)&&x>=1&&x<=10)
+  const rir=sets.map(x=>x.rir).filter(x=>ok(x)&&x>=0&&x<=10)
+  const duration=s?.duracion_min, sr=s?.sessionRPE
+  const confirmed=acts.filter(a=>!a.possible&&ok(a.min))
+  const strength=!!s||acts.some(a=>a.cat==='pesas')
+  return {strength,duration:ok(duration)&&duration>0&&duration<=1440?duration:null,sets:sets.length||null,effective:sets.some(x=>typeof x.efectiva==='boolean')?sets.filter(x=>x.efectiva===true).length:null,
+   rpe:avg(rpe),rir:avg(rir),internal:ok(duration)&&duration>0&&duration<=1440&&ok(sr)&&sr>=1&&sr<=10?duration*sr:null,
+   activity:sum(confirmed.map(a=>a.min)),cardio:sum(confirmed.filter(a=>['carrera','bici','natacion','caminata','senderismo'].includes(a.cat)).map(a=>a.min)),
+   zones:zones.every(ok)&&sum(zones)<=1440?sum(zones):null,uncertain:acts.some(a=>a.possible||!a.min),duplicates:acts.filter(a=>a.used).length}
+ }
+ function rollingSleep(fit,date,now){
+  // Únicamente si existen tramos observados. Unir solapamientos, incluso entre fechas.
+  const spans=[]
+  for(let i=0;i<5;i++){
+   const list=fit?.dias?.[shift(date,-i)]?.sleepSpans
+   if(!Array.isArray(list))continue
+   for(const pair of list){
+    if(!Array.isArray(pair))continue
+    const [a,b]=pair.map(x=>Date.parse(x))
+    if(a<b&&b<=now&&b-a<=86400000)spans.push([a,b])
+   }
+  }
+  const minutes=h=>{
+   let last=now-h*3600000,total=0
+   for(const [a,b] of spans.sort((x,y)=>x[0]-y[0])){
+    if(b<=last)continue
+    total+=b-Math.max(a,last);last=b
+   }
+   return total?Math.round(total/60000):null
+  }
+  return [minutes(24),minutes(72)]
+ }
+ function model({fit,gar,today,now=Date.now(),target=450,check,session,turn,catG,catF,hidden,signal}){
+  const cache=new Map()
+  function day(date){
+   if(cache.has(date))return cache.get(date)
+   const f=fit?.dias?.[date],g=gar?.dias?.[date]
+   const fields=Object.fromEntries(Object.keys(ranges).map(k=>[k,metric(fit,date,k,today,now)]))
+   const vals=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))
+   const recent=date===today
+   const old=(file,stamp)=>file?.error||!ok(Date.parse(stamp))||now-Date.parse(stamp)>86400000
+   const garOld=recent&&(old(gar,g?._sync?.actividades||gar?.actualizado)||(!g&&gar?.schema===2)||g?._sync&&!g._sync.actividades&&g.actividades?.length)
+   const fitOld=recent&&(old(fit,f?._sync?.actividadesFitbit||fit?.actualizado)||fit?.schema===2&&!f?._sync?.actividadesFitbit||Date.parse(f?._sync?.actividadesFitbit)<Date.parse(f?._attempt))
+   const acts=activities(garOld?null:g,fitOld?null:f,catG,catF,hidden)
+   const row={...vals,date,fields,acts,garOld,check:check(date),turn:turn(date),load:load(session(date),acts,[vals.zona_moderada_min,vals.zona_vigorosa_min,vals.zona_pico_min])}
+   cache.set(date,row);return row
+  }
+  function evaluate(date){
+   const rows=Array.from({length:29},(_,i)=>day(shift(date,-i))),[d,...past]=rows,c=d.check
+   const base=k=>stats(past.map(x=>x[k]),k==='hrv'),hz=base('hrv').z(d.hrv),rz=base('fc_reposo').z(d.fc_reposo)
+   const sleep=rows.slice(0,7).map(x=>x.sueno_total_min),three=sleep.slice(0,3).filter(ok)
+   const debt=a=>sum(a.filter(ok).map(x=>Math.max(0,target-x)))
+   const loss=debt(three),debt7=debt(sleep)
+   const sleepScore=three.length===3?clamp(100*(1-.35*Math.max(0,1-sleep[0]/target)-.65*loss/(3*target))):null
+   const core=[hz,rz,sleepScore].every(ok)
+   const score=core?Math.round(.4*clamp(75+18*hz)+.2*clamp(75-15*rz)+.4*sleepScore):null
+   const night=rows[1].turn==='Noche',consecutive=night&&rows[2].turn==='Noche'
+   const transition=d.turn!==rows[1].turn&&!!d.turn&&!!rows[1].turn
+   const work=night&&loss===0?(consecutive?6:3):0
+   const effort=signal(shift(date,-1)),cost=effort?.f===2?8:effort?.f===1?4:0
+   const sensations=c?100*(1-(c.fatigue+c.stress+5-c.energy)/14):null
+   let ready=core&&c?Math.round(clamp(.75*score+.25*sensations-work-cost)):null
+   if(ok(ready)){
+    if(loss>=target*.5||debt7>=target||night||cost||c.energy<=2||c.stress>=3||c.fatigue>=3)ready=Math.min(ready,74)
+    if(d.sueno_total_min<target*.6||loss>=target||c.fatigue>=4||c.stress>=5)ready=Math.min(ready,49)
+   }
+   const lumbar=!c?'unknown':c.pain>=3?'limited':c.pain>0?'caution':'clear'
+   const confidence=!core?'Datos insuficientes':!c||sleep.filter(ok).length<6||!d.turn||gar?.error||!gar||d.garOld||d.load.uncertain?'Baja':
+     ['hrv','fc_reposo','sueno_total_min'].every(k=>d.fields[k].status==='válido'&&base(k).n>=24)&&date===today?'Alta':'Media'
+   const level=lumbar==='limited'?'low':ready==null?'unknown':ready<50?'low':ready<75||lumbar==='caution'||confidence==='Baja'?'mid':'good'
+   const plan=lumbar==='limited'?['Aplaza la fuerza y los movimientos que provoquen dolor','Descanso o paseo cómodo si lo toleras']:
+    level==='unknown'?['Sin pauta automática. Revisa los datos y la valoración','Solo actividad cómoda si la toleras']:
+    level==='low'?['Descanso de fuerza','Paseo suave opcional']:
+    level==='mid'?['Hasta ⅔ de las series previstas · carga ligera · RIR 4','10–15 min suaves si se toleran']:
+    ['Series previstas · RIR 2–3 · sin forzar','20 min cómodos']
+   const periods=[7,14,28].map(n=>{
+    const a=rows.slice(0,n).map(x=>x.load),values=k=>a.map(x=>x[k]).filter(ok)
+    return {n,duration:sum(values('duration')),strength:a.filter(x=>x.strength).length||null,sets:sum(values('sets')),effective:sum(values('effective')),activity:sum(values('activity')),cardio:sum(values('cardio')),zones:sum(values('zones')),zoneDays:values('zones').length,internal:sum(values('internal')),rpe:avg(values('rpe')),rir:avg(values('rir')),uncertain:a.filter(x=>x.uncertain).length,duplicates:sum(values('duplicates'))}
+   })
+   return {date,d,rows,base,score,ready,level,lumbar,confidence,plan,periods,night,consecutive,transition,work,cost,hz,rz,
+    sleepScore,loss,debt7,sleepMean:avg(three),mean7:avg(sleep.filter(ok)),coverage:three.length,days:sleep.filter(ok).length,
+    allowImpact:false,label:lumbar==='limited'?'Prioriza la zona lumbar':{unknown:'Evaluación incompleta',low:'Recuperación ligera',mid:'Reduce la carga',good:'Sesión habitual'}[level]}
+  }
+  return {evaluate,day}
+ }
+ return {rollingSleep,model,metric,load,activities,stats,validDate,shift,avg}
+})()
+if(typeof module!=='undefined')module.exports=Recovery2
+
+;function boyleActionTiles(plan){
+ const actions = [
+   ['Fuerza',plan.plan[0]],
+   ['Cardio',plan.plan[1]],
+   ['Pliometría',plan.allowImpact?'Según el programa':'Aplazar saltos']
+ ];
+ return '<dl class="br-actions">'+actions.map(([title,value])=>
+   '<div class="br-action"><dt>'+title+'</dt><dd>'+boyleEscape(value)+'</dd></div>').join('')+'</dl>';
+}
+
+/* Adaptador de Boyle y vista móvil. Los datos del sensor se reconstruyen en memoria. */
+const r2Files={}, r2Errors={}
+let r2Window=14
+function r2Receive(key,data){
+ if(!Number.isFinite(Date.parse(data.actualizado))||Date.parse(data.actualizado)>Date.now()+300000||
+    Date.parse(data.actualizado)<Date.parse(r2Files[key]?.actualizado)||
+    !Object.keys(data.dias).length||Object.entries(data.dias).some(([d,v])=>!Recovery2.validDate(d)||!v||typeof v!=='object'||Array.isArray(v)||v.fecha&&v.fecha!==d))
+   throw Error('Fecha o formato no válido')
+ r2Files[key]=data
+ delete r2Errors[key]
+}
+function r2Target(){
+ const t=Number(localStorage.getItem('r2Target:'+boyleOwner))
+ return t>=240&&t<=720?t:450
+}
+function r2Model(){
+ return Recovery2.model({fit:r2Files.fit,gar:r2Files.gar,today:hoyLocal(),target:r2Target(),check:boyleReadCheckin,
+   session:d=>ST.historialFechas?.[d],turn:turnoEfectivo,catG:catGarmin,catF:catFitbit,hidden:ST.actividadesFitbitOcultas,signal:recRpeSenal})
+}
+function boyleRecovery(date=hoyLocal()){
+ const model=r2Model(),p=model.evaluate(date)
+ if(date===hoyLocal()&&sessionStorage.getItem('r2Rest:'+boyleOwner)===date){
+   p.level='low';p.label='Descanso elegido';p.plan=['Descanso de fuerza','Descanso']
+ }
+ return {...p,model}
+}
+function r2Change(key,value){
+ if(key==='days')r2Window=Number(value)
+ if(key==='sleep')localStorage.setItem('r2Target:'+boyleOwner,value)
+ if(key==='rest')sessionStorage.setItem('r2Rest:'+boyleOwner,value?hoyLocal():'')
+ boyleRecoveryUI()
+}
+function r2Graph(values,label){
+ const a=values.filter(Number.isFinite)
+ if(!a.length)return '<p>'+label+' · sin datos</p>'
+ const lo=Math.min(...a),hi=Math.max(...a)
+ let last='',svg=''
+ values.forEach((v,i)=>{
+   if(v==null){last='';return}
+   const x=5+i*290/(values.length-1),y=hi===lo?28:51-46*(v-lo)/(hi-lo)
+   if(last)svg+='<path d="M'+last+' L'+x+' '+y+'" stroke="currentColor" stroke-width="2"/>'
+   svg+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="currentColor"><title>'+v+'</title></circle>'
+   last=x+' '+y
+ })
+ return '<p>'+label+' · '+lo+' – '+hi+' · '+a.length+'/'+values.length+'</p><svg role="img" aria-label="'+label+'" viewBox="0 0 300 56" style="color:var(--blue);width:100%">'+svg+'</svg>'
+}
+function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
+ const {d,rows,date}=p,fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):'—'
+ const panel=(id,title,body)=>'<details class="br-factors" data-br-panel="'+id+'" '+(open.includes(id)?'open':'')+'><summary>'+title+'</summary>'+body+'</details>'
+ const lumbar={unknown:'Sin valorar',limited:'Rojo · aplaza la fuerza',caution:'Ámbar · adapta los movimientos',clear:'Verde · sin dolor declarado'}[p.lumbar]
+ const reasons=[...['hrv','fc_reposo','sueno_total_min'].filter(k=>['antiguo','sin verificar','inválido','incompleto'].includes(d.fields[k].status)).map(k=>({hrv:'VFC',fc_reposo:'Pulso',sueno_total_min:'Sueño'})[k]+' ('+d.fields[k].status+')'),p.hz==null?'VFC sin base suficiente o sin dato':p.hz<-.5?'VFC por debajo de lo habitual':p.hz>.5?'VFC superior a tu referencia':'VFC cerca de tu referencia',
+   p.rz==null?'Pulso sin referencia o sin dato':p.rz>.5?'Pulso en reposo elevado respecto a tu base':'Pulso sin elevación destacada',
+   p.coverage<3?'Sueño incompleto ('+p.coverage+'/3)':p.loss?'Faltan '+fmt(p.loss)+' min de sueño en tres días':'Objetivo de sueño cubierto',
+   !d.check?'Falta tu valoración':'Fatiga '+d.check.fatigue+'/5 · Estrés '+d.check.stress+'/5 · Energía '+d.check.energy+'/5',
+   p.cost?'RPE reciente elevado (−'+p.cost+')':'',p.consecutive?'Tras noches consecutivas':p.night?'Tras turno nocturno':p.transition?'Cambio de turno':'',
+   p.work?'Ajuste por noche (−'+p.work+')':''].filter(Boolean)
+ const issue=Object.keys(r2Errors).length?' · Error de actualización':''
+ let html='<section class="card br-panel br-'+p.level+'" style="overflow-wrap:anywhere;line-height:1.45">'+
+ '<div class="br-header"><div class="br-gauge br-'+p.level+'" style="--br-progress:'+(p.score??0)+'%"><span class="br-gauge-value">'+fmt(p.score)+'<small>Fisiología</small></span></div>'+
+ '<div><p class="br-kicker">Recovery 2.0 · '+date+'</p><h2 class="br-heading">'+p.label+'</h2>'+
+ '<strong>Disponibilidad '+fmt(p.ready)+(p.ready==null?'':'/100')+'</strong><br>Confianza · '+p.confidence+'</div></div>'+
+ '<p class="br-lumbar">Lumbar · '+lumbar+'</p><p>'+reasons.join(' · ')+'</p>'+boyleActionTiles(p)+
+ '<p>Movilidad cómoda, sin provocar dolor. Omite cualquier ejercicio que aumente las molestias.</p>'+
+ '<small>Estimación orientativa · '+(date===hoyLocal()?'Hoy':'Recalculada con el historial disponible')+issue+'</small>'
+ const sync=['fit','gar'].map(k=>{
+  const file=r2Files[k],stamp=Date.parse(file?.actualizado)
+  return '<p>'+(k==='fit'?'Fitbit':'Garmin')+' · '+(r2Errors[k]||'')+(file?' Archivo de '+new Date(stamp).toLocaleString('es-ES')+' · hace '+Math.max(0,Math.floor((Date.now()-stamp)/60000))+' min':' Sin archivo verificado')+'</p>'
+ }).join('')
+ html+=sync
+ if(compact)return html+'<button class="br-more" onclick="navTo(\'recup\',\'Recuperación\')">Ver métricas y tendencias</button></section>'
+ html+='<div class="br-date-nav"><button aria-label="Anterior" onclick="boyleMoveDate(-1)">‹</button><button onclick="boyleMoveDate(0)">Hoy</button><button aria-label="Siguiente" onclick="boyleMoveDate(1)">›</button></div>'
+ if(date===hoyLocal())html+='<label><input type="checkbox" '+(p.label==='Descanso elegido'?'checked':'')+' onchange="r2Change(\'rest\',this.checked)"> Elegir descanso hoy en esta pestaña</label>'
+ const fields=[['hrv','VFC','ms'],['fc_reposo','Pulso','lpm'],['sueno_total_min','Sueño','min'],['pasos','Pasos','pasos'],['peso_kg','Peso','kg']]
+ const cards=fields.concat([['zona_moderada_min','Moderada','min'],['zona_vigorosa_min','Vigorosa','min'],['zona_pico_min','Pico','min']]).map(([k,label,unit])=>{
+  const b=p.base(k),m=d.fields[k],v=m.value
+  const previous=rows.slice(1).find(r=>r[k]!=null)
+  const age=Math.round((Date.parse(hoyLocal())-Date.parse(date))/86400000)
+  const note=v==null?(previous?'Última fecha válida en 28 días · '+previous.date:'Sin lectura reciente'):b.n<7?'Pocas mediciones para comparar':v>b.mean?'Por encima de tu media':v<b.mean?'Por debajo de tu media':'En tu media'
+  const mean=i=>{const a=rows.slice(i,i+7).map(r=>r[k]).filter(Number.isFinite);return a.length>=4?Recovery2.avg(a):null}
+  const trend=mean(0)!=null&&mean(7)!=null?mean(0)-mean(7):null
+  return '<div class="br-metric"><strong>'+label+' · '+fmt(v,k==='hrv'||k==='peso_kg'?2:0)+' '+unit+'</strong><br>Media previa '+fmt(b.mean,1)+' ('+b.n+'/28) · diferencia '+fmt(v!=null&&b.n?v-b.mean:null,1)+
+   '<br>Cambio semanal '+fmt(trend,1)+' '+unit+'<br><small>'+m.source+' · '+date+' ('+age+' d) · '+m.status+' · '+(Number.isFinite(Date.parse(m.stamp))?'Sincronizado '+new Date(m.stamp).toLocaleString('es-ES'):'Sin hora individual')+'<br>'+note+'</small></div>'
+ }).join('')
+ html+=panel('data','Mediciones y procedencia',cards+'<p>Parcial indica que falta la hora individual. El cambio semanal compara dos bloques de siete días.</p>')
+ const [h24,h72]=date===hoyLocal()?Recovery2.rollingSleep(r2Files.fit,date,Date.now()):[]
+ const variability=Recovery2.stats(rows.slice(0,7).map(x=>x.sueno_total_min))
+ html+=panel('sleep','Sueño y turnos','<p>Tramos observados en 24 h · '+fmt(h24)+' min · 72 h · '+fmt(h72)+' min. La cobertura puede ser parcial.</p><p>Variación de duración semanal (DE) · '+fmt(variability.n>=5?variability.sd:null)+' min</p><p>Media de tres fechas '+fmt(p.sleepMean)+' min ('+p.coverage+'/3) · media semanal '+fmt(p.mean7)+' min ('+p.days+'/7) · déficit observado '+fmt(p.debt7)+' min.</p>'+
+ '<p>Por fecha de despertar. Sin intervalos completos, tres fechas no equivalen a 72 horas móviles. La duración extra no borra el déficit previo.</p>'+
+ '<label>Objetivo diario local <select onchange="r2Change(\'sleep\',this.value)">'+Array.from({length:17},(_,i)=>300+i*15).map(t=>'<option '+(r2Target()===t?'selected':'')+' value="'+t+'">'+t+' min</option>').join('')+'</select></label><p>Turno · '+boyleEscape(d.turn||'Sin asignar')+'</p>'+_botonesTurno(date))
+ html+=panel('load','Carga registrada',p.periods.map(a=>'<div class="br-metric"><b>'+a.n+' días</b><br>Fuerza '+fmt(a.strength)+' días · '+fmt(a.duration)+' min de sesiones Boyle · series '+fmt(a.sets)+' · efectivas '+fmt(a.effective)+'<br>RPE medio '+fmt(a.rpe,1)+' · RIR '+fmt(a.rir,1)+' · carga interna '+fmt(a.internal)+' UA<br>Actividad '+fmt(a.activity)+' min · cardio '+fmt(a.cardio)+' min · zonas '+fmt(a.zones,1)+' min ('+a.zoneDays+'/'+a.n+' días)<br>Duplicados agrupados '+a.duplicates+' · días dudosos '+a.uncertain+'</div>').join('')+'<p>Solo registros observados. Las actividades dudosas de Fitbit se excluyen del total. Sin zonas completas no se calcula un objetivo pendiente.</p>')
+ const hist=Array.from({length:r2Window},(_,i)=>p.model.evaluate(Recovery2.shift(date,i+1-r2Window)))
+ html+=panel('charts','Evolución','<select aria-label="Periodo" onchange="r2Change(\'days\',this.value)">'+[7,14,28].map(n=>'<option value="'+n+'" '+(n===r2Window?'selected':'')+'>'+n+' días</option>').join('')+'</select><p>'+hist[0].date+' → '+date+'</p>'+
+ [['VFC (ms)',x=>x.d.hrv],['Pulso (lpm)',x=>x.d.fc_reposo],['Sueño (min)',x=>x.d.sueno_total_min],['Déficit 7 días (min)',x=>x.days===7?x.debt7:null],['Fisiología',x=>x.score],['Disponibilidad',x=>x.ready],['Carga interna (UA)',x=>x.d.load.internal],['Actividad (min)',x=>x.d.load.activity],['Lumbar (0–5)',x=>x.d.check?.pain]].map(([l,get])=>r2Graph(hist.map(get),l)).join(''))
+ return html+panel('how','Cómo se calcula','<p>40 % VFC, 20 % pulso y 40 % sueño. Se requieren 14 registros anteriores de VFC y pulso y tres fechas de sueño. Disponibilidad combina 75 % de fisiología y 25 % de sensaciones, con ajustes por esfuerzo y turno. La zona lumbar limita la pauta de forma independiente. No es una medición clínica.</p>')+'</section>'
+}
+
+const boyleOwner='demo',ST={},today=new Date().toISOString().slice(0,10),hoyLocal=()=>today
+const catGarmin=()=> 'caminata',catFitbit=catGarmin,recRpeSenal=()=>null,boyleEscape=x=>x,_botonesTurno=()=>''
+const box=document.getElementById('case')
+let selected=today
+const turnoEfectivo=d=>box.selectedIndex===5&&[1,2].some(i=>Recovery2.shift(today,-i)===d)?'Noche':'Libre'
+const boyleReadCheckin=d=>d===today&&box.selectedIndex===4?null:{fatigue:1,energy:4,stress:1,pain:d===today&&box.selectedIndex===2?4:0}
+function boyleMoveDate(n){const next=n?Recovery2.shift(selected,n):today;if(next<=today&&next>=Recovery2.shift(today,-28))selected=next;boyleRecoveryUI()}
+function boyleRecoveryUI(){
+ const main=document.getElementById('result')
+ main.innerHTML=boyleRecoveryHtml(false,boyleRecovery(selected),Array.from(main.querySelectorAll('details[open]'),e=>e.dataset.brPanel))
+}
+function scenario(){
+ selected=today;sessionStorage.removeItem('r2Rest:demo')
+ const dias={},gs={},i=box.selectedIndex
+ const actualizado=new Date(Date.now()-(i===6?172800000:0)).toISOString()
+ for(let n=0;n<90;n++){
+  const d=Recovery2.shift(today,-n)
+  dias[d]={hrv:41+Math.round(4*Math.sin(n)),fc_reposo:54+n%4,sueno_total_min:455+n%6*5,pasos:6000+n%5*800}
+  gs[d]={actividades:[{tipo:'walking',duracion_min:20+n%6*5}]}
+ }
+ if(i===1)[550,225,290].forEach((v,n)=>dias[Recovery2.shift(today,-n)].sueno_total_min=v)
+ if(i===3)delete dias[today].hrv
+ r2Files.fit={dias,actualizado};r2Files.gar={dias:gs,actualizado}
+ boyleRecoveryUI()
+}
+scenario()
+</script></html>

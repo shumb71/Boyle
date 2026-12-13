@@ -61,6 +61,12 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 
 import requests
+from zoneinfo import ZoneInfo
+LOCAL = ZoneInfo("Europe/Madrid")
+PRIVATE = os.getenv("BOYLE_PRIVATE_SENSOR_OUTPUT") == "1"
+def mark(row, key):
+    row.setdefault("_sync", {})[key] = datetime.now(timezone.utc).isoformat()
+
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 API_BASE = "https://health.googleapis.com/v4"
@@ -71,7 +77,7 @@ DEBUG_LEN = 2000
 
 def log_json(prefijo, obj):
     print(prefijo)
-    print(f"    {json.dumps(obj, ensure_ascii=False)[:DEBUG_LEN]}")
+    # No registrar respuestas crudas.
 
 
 def fecha_desde_civil_date(date_obj):
@@ -97,13 +103,15 @@ def fecha_civil_desde_utc(iso_str, utc_offset_str):
     dt = parse_iso(iso_str)
     if dt is None:
         return None
-    offset_sec = 0
+    if dt.tzinfo is None:
+        return None
     if utc_offset_str and utc_offset_str.endswith("s"):
         try:
-            offset_sec = int(utc_offset_str[:-1])
+            offset = timezone(timedelta(seconds=int(utc_offset_str[:-1])))
+            return dt.astimezone(offset).date().isoformat()
         except ValueError:
-            pass
-    return (dt + timedelta(seconds=offset_sec)).date().isoformat()
+            return None
+    return dt.astimezone(LOCAL).date().isoformat()
 
 
 def a_numero(v):
@@ -134,14 +142,14 @@ def obtener_access_token():
     )
     if not resp.ok:
         print(f"❌ Google devolvió {resp.status_code} al pedir el access_token:")
-        print(f"   {resp.text}")
+        print(f"   respuesta omitida")
     resp.raise_for_status()
     return resp.json()["access_token"]
 
 
 def pedir_lista_interval(session, tipo_endpoint):
     """GET .../dataPoints con filtro de rango de fechas. Devuelve la lista de puntos o None."""
-    hoy = date.today()
+    hoy = datetime.now(LOCAL).date()
     desde = (hoy - timedelta(days=DIAS_ATRAS)).isoformat()
     hasta = (hoy + timedelta(days=1)).isoformat()
     url = f"{API_BASE}/users/me/dataTypes/{tipo_endpoint}/dataPoints"
@@ -153,11 +161,11 @@ def pedir_lista_interval(session, tipo_endpoint):
     try:
         resp = session.get(url, params={"filter": filtro, "pageSize": 10000}, timeout=30)
         if not resp.ok:
-            print(f"  ⚠️  {tipo_endpoint}: HTTP {resp.status_code} — {resp.text[:DEBUG_LEN]}")
+            print(f"  ⚠️  {tipo_endpoint}: HTTP {resp.status_code} — ")
             return None
         data = resp.json()
     except requests.RequestException as e:
-        print(f"  ⚠️  {tipo_endpoint}: error de red — {e}")
+        print(f"  ⚠️  {tipo_endpoint}: error de red — error")
         return None
 
     puntos = data.get("dataPoints") or data.get("data_points") or []
@@ -166,14 +174,31 @@ def pedir_lista_interval(session, tipo_endpoint):
     return puntos
 
 
+def zone_minutes(block):
+    fields = {"MODERATE":"zona_moderada_min", "VIGOROUS":"zona_vigorosa_min", "PEAK":"zona_pico_min"}
+    out = {}
+    for part in block.get("timeInHeartRateZones") or []:
+        field = fields.get(part.get("heartRateZone"))
+        duration = part.get("duration")
+        if not field or not isinstance(duration,str) or not duration.endswith("s"):
+            continue
+        seconds = a_numero(duration[:-1])
+        if seconds is None or not 0 <= seconds <= 86400 or field in out:
+            return None
+        out[field] = round(seconds/60,2)
+    return out if out and sum(out.values()) <= 1440 else None
+
+
 def rollup_diario(session, tipo_endpoint, bloque, campo):
     """dailyRollUp reconciliado. Devuelve {fecha: valor} o None si falla.
     Prueba primero solo relojes de Google/Fitbit y, si falla, todas las fuentes reconciliadas."""
-    hoy = date.today()
+    hoy = datetime.now(LOCAL).date()
     desde_d = hoy - timedelta(days=DIAS_ATRAS)
     hasta_d = hoy + timedelta(days=1)
     url = f"{API_BASE}/users/me/dataTypes/{tipo_endpoint}/dataPoints:dailyRollUp"
     for familia in ("google-wearables", None):
+        if not familia and tipo_endpoint == "time-in-heart-rate-zone":
+            continue
         body = {
             "range": {
                 "start": {"date": {"year": desde_d.year, "month": desde_d.month, "day": desde_d.day}},
@@ -187,18 +212,19 @@ def rollup_diario(session, tipo_endpoint, bloque, campo):
         try:
             resp = session.post(url, json=body, timeout=30)
             if not resp.ok:
-                print(f"  ⚠️  {tipo_endpoint} rollup ({etiqueta}): HTTP {resp.status_code} — {resp.text[:DEBUG_LEN]}")
+                print(f"  ⚠️  {tipo_endpoint} rollup ({etiqueta}): HTTP {resp.status_code} — ")
                 continue
             data = resp.json()
         except requests.RequestException as e:
-            print(f"  ⚠️  {tipo_endpoint} rollup ({etiqueta}): error de red — {e}")
+            print(f"  ⚠️  {tipo_endpoint} rollup ({etiqueta}): error de red — error")
             continue
         puntos = data.get("rollupDataPoints") or data.get("rollup_data_points") or []
         out = {}
         for p in puntos:
             civil = p.get("civilStartTime") or {}
             fecha = fecha_desde_civil_date(civil.get("date"))
-            valor = a_numero((p.get(bloque) or {}).get(campo))
+            block = p.get(bloque) or {}
+            valor = zone_minutes(block) if bloque=="timeInHeartRateZone" else a_numero(block.get(campo))
             if fecha is not None and valor is not None:
                 out[fecha] = valor
         if out:
@@ -214,6 +240,7 @@ def procesar_steps(session, dias):
     if rollup:
         for fecha, total in rollup.items():
             dias.setdefault(fecha, {})["pasos"] = round(total)
+            mark(dias[fecha], "pasos")
         return
     print("  ⚠️  steps: usando el método antiguo (list), puede contar varias fuentes a la vez.")
     puntos = pedir_lista_interval(session, "steps")
@@ -234,6 +261,7 @@ def procesar_steps(session, dias):
         log_json(f"  ⚠️  steps: {sin_reconocer}/{len(puntos)} sin reconocer. Ejemplo:", puntos[0])
     for fecha, total in acumulado.items():
         dias.setdefault(fecha, {})["pasos"] = round(total)
+        mark(dias[fecha], "pasos")
 
 
 def procesar_distancia(session, dias):
@@ -242,6 +270,7 @@ def procesar_distancia(session, dias):
     if rollup:
         for fecha, mm in rollup.items():
             dias.setdefault(fecha, {})["distancia_km"] = round(mm / 1_000_000, 2)
+            mark(dias[fecha], "distancia_km")
         return
     print("  ⚠️  distance: usando el método antiguo (list), puede contar varias fuentes a la vez.")
     puntos = pedir_lista_interval(session, "distance")
@@ -262,6 +291,7 @@ def procesar_distancia(session, dias):
         log_json(f"  ⚠️  distance: {sin_reconocer}/{len(puntos)} sin reconocer. Ejemplo:", puntos[0])
     for fecha, total_mm in acumulado_mm.items():
         dias.setdefault(fecha, {})["distancia_km"] = round(total_mm / 1_000_000, 2)
+        mark(dias[fecha], "distancia_km")
 
 
 def procesar_minutos_activos(session, dias):
@@ -291,11 +321,12 @@ def procesar_minutos_activos(session, dias):
         log_json(f"  ⚠️  active-minutes: {sin_reconocer}/{len(puntos)} sin reconocer. Ejemplo:", puntos[0])
     for fecha, total in acumulado.items():
         dias.setdefault(fecha, {})["minutos_activos"] = round(total)
+        mark(dias[fecha], "minutos_activos")
 
 
 def procesar_calorias(session, dias):
     print("Pidiendo total-calories (dailyRollUp)...")
-    hoy = date.today()
+    hoy = datetime.now(LOCAL).date()
     desde_d = hoy - timedelta(days=DIAS_ATRAS)
     hasta_d = hoy + timedelta(days=1)
     url = f"{API_BASE}/users/me/dataTypes/total-calories/dataPoints:dailyRollUp"
@@ -311,11 +342,11 @@ def procesar_calorias(session, dias):
     try:
         resp = session.post(url, json=body, timeout=30)
         if not resp.ok:
-            print(f"  ⚠️  total-calories: HTTP {resp.status_code} — {resp.text[:DEBUG_LEN]}")
+            print(f"  ⚠️  total-calories: HTTP {resp.status_code} — ")
             return
         data = resp.json()
     except requests.RequestException as e:
-        print(f"  ⚠️  total-calories: error de red — {e}")
+        print(f"  ⚠️  total-calories: error de red — error")
         return
 
     # La respuesta de dailyRollUp usa "rollupDataPoints", no "dataPoints" (distinto del list).
@@ -335,6 +366,7 @@ def procesar_calorias(session, dias):
             sin_reconocer += 1
             continue
         dias.setdefault(fecha, {})["calorias_dia"] = round(valor, 2)
+        mark(dias[fecha], "calorias_dia")
     if sin_reconocer:
         log_json(f"  ⚠️  total-calories: {sin_reconocer}/{len(puntos)} sin reconocer. Ejemplo:", puntos[0])
 
@@ -348,7 +380,7 @@ TIPOS_DAILY = [
 
 
 def procesar_daily(session, dias):
-    hoy = date.today()
+    hoy = datetime.now(LOCAL).date()
     desde = (hoy - timedelta(days=DIAS_ATRAS)).isoformat()
     hasta = (hoy + timedelta(days=1)).isoformat()
 
@@ -358,11 +390,11 @@ def procesar_daily(session, dias):
         try:
             resp = session.get(url, params={"pageSize": 100}, timeout=30)
             if not resp.ok:
-                print(f"  ⚠️  {tipo_endpoint}: HTTP {resp.status_code} — {resp.text[:DEBUG_LEN]}")
+                print(f"  ⚠️  {tipo_endpoint}: HTTP {resp.status_code} — ")
                 continue
             data = resp.json()
         except requests.RequestException as e:
-            print(f"  ⚠️  {tipo_endpoint}: error de red — {e}")
+            print(f"  ⚠️  {tipo_endpoint}: error de red — error")
             continue
 
         puntos = data.get("dataPoints") or data.get("data_points") or []
@@ -383,6 +415,7 @@ def procesar_daily(session, dias):
                 sin_reconocer += 1
                 continue
             dias.setdefault(fecha, {})[campo_local] = round(valor, 2)
+            mark(dias[fecha], campo_local)
 
         if sin_reconocer == len(puntos) and puntos:
             log_json(f"  ⚠️  {tipo_endpoint}: ningún punto reconocido de {len(puntos)}. Ejemplo:", puntos[0])
@@ -390,7 +423,7 @@ def procesar_daily(session, dias):
 
 def procesar_sueno(session, dias):
     print("Pidiendo sleep (sin filtro, tomando lo más reciente)...")
-    hoy = date.today()
+    hoy = datetime.now(LOCAL).date()
     desde = (hoy - timedelta(days=DIAS_ATRAS)).isoformat()
     hasta = (hoy + timedelta(days=1)).isoformat()
 
@@ -401,11 +434,11 @@ def procesar_sueno(session, dias):
         # historial no se notaba, pero al acumular más sesiones podía dejar fuera las de hoy.
         resp = session.get(url, params={"pageSize": 200}, timeout=30)
         if not resp.ok:
-            print(f"  ⚠️  sleep: HTTP {resp.status_code} — {resp.text[:DEBUG_LEN]}")
+            print(f"  ⚠️  sleep: HTTP {resp.status_code} — ")
             return
         data = resp.json()
     except requests.RequestException as e:
-        print(f"  ⚠️  sleep: error de red — {e}")
+        print(f"  ⚠️  sleep: error de red — error")
         return
 
     puntos = data.get("dataPoints") or data.get("data_points") or []
@@ -414,61 +447,54 @@ def procesar_sueno(session, dias):
         log_json("  ℹ️  sleep: sin dataPoints, respuesta completa:", data)
         return
 
-    # Limpiar campos de sueño obsoletos dentro del rango, SOLO ahora que sabemos que la petición
-    # trajo puntos con los que repoblar (si hubiera fallado antes, ya habríamos salido con
-    # `return` sin tocar nada). Necesario porque este endpoint no admite filtro de fecha fiable
-    # y en una versión anterior del script la fecha se calculaba desde el inicio del sueño en
-    # vez del despertar — eso dejó restos mal fechados en el JSON (sueño de una noche archivado
-    # un día antes de lo correcto). Al limpiar y repoblar cada vez, esos restos se autocorrigen
-    # solos en la siguiente ejecución sin tener que editar el JSON a mano.
-    CAMPOS_SUENO = ("sueno_total_min", "sueno_profundo_min", "sueno_ligero_min", "sueno_rem_min")
-    for fecha_existente, dia_existente in dias.items():
-        if desde <= fecha_existente < hasta:
-            for campo in CAMPOS_SUENO:
-                dia_existente.pop(campo, None)
+    if data.get("nextPageToken") or data.get("next_page_token"):
+        print("Sueño paginado, se conserva la última lectura.")
+        return
+    combine_sleep(puntos, dias, desde, hasta)
 
-    sin_reconocer = 0
-    fechas_vistas = []
-    for p in puntos:
-        sub = p.get("sleep") or {}
+
+def combine_sleep(points, days, start, stop):
+    # Agrupar por despertar. Eliminar tramos solapados antes de redondear.
+    grouped = {}
+    for point in points:
+        sub = point.get("sleep") or {}
         interval = sub.get("interval") or {}
-        # Fecha del sueño = día en que te DESPIERTAS (endTime), no en que te duermes (startTime).
-        # Es la convención habitual (Garmin, Fitbit, etc): el sueño de la noche del 21 al 22
-        # se etiqueta como "sueño del 22", que es el día al que realmente pertenece para el
-        # usuario. Con startTime se etiquetaba mal bajo el día anterior.
-        fecha = fecha_civil_desde_utc(interval.get("endTime"), interval.get("endUtcOffset"))
-        if fecha:
-            fechas_vistas.append(fecha)
-        stages = sub.get("stages") or []
-
-        if fecha is None or fecha < desde or fecha >= hasta or not stages:
-            sin_reconocer += 1
+        end = parse_iso(interval.get("endTime"))
+        day = fecha_civil_desde_utc(interval.get("endTime"), interval.get("endUtcOffset"))
+        if not day or not start <= day < stop:
             continue
-
-        segundos = {"DEEP": 0, "LIGHT": 0, "REM": 0}
-        for s in stages:
-            tipo = s.get("type")
-            if tipo not in segundos:
+        for stage in sub.get("stages") or []:
+            kind = stage.get("type")
+            if kind not in ("LIGHT", "DEEP", "REM"):
                 continue
-            ini, fin = parse_iso(s.get("startTime")), parse_iso(s.get("endTime"))
-            if ini and fin:
-                segundos[tipo] += (fin - ini).total_seconds()
-
-        total_seg = segundos["DEEP"] + segundos["LIGHT"] + segundos["REM"]
-        if total_seg <= 0:
-            sin_reconocer += 1
+            a, b = (parse_iso(stage.get(k)) for k in ("startTime", "endTime"))
+            if a and b and a.tzinfo and b.tzinfo and a < b <= end and end-a <= timedelta(hours=24):
+                grouped.setdefault(day, []).append((a, b, kind))
+    for day, parts in grouped.items():
+        seconds = dict.fromkeys(("LIGHT", "DEEP", "REM"), 0)
+        spans = []
+        last = None
+        for a,b,kind in sorted(parts):
+            if last:
+                a = max(a,last)
+            if a >= b:
+                continue
+            seconds[kind] += (b-a).total_seconds()
+            if spans and a == last:
+                spans[-1][1] = b
+            else:
+                spans.append([a,b])
+            last = b
+        total = round(sum(seconds.values()) / 60)
+        if not 0 < total <= 1440:
             continue
-
-        dia = dias.setdefault(fecha, {})
-        dia["sueno_total_min"] = round(total_seg / 60)
-        dia["sueno_profundo_min"] = round(segundos["DEEP"] / 60)
-        dia["sueno_ligero_min"] = round(segundos["LIGHT"] / 60)
-        dia["sueno_rem_min"] = round(segundos["REM"] / 60)
-
-    if fechas_vistas:
-        print(f"  ℹ️  sleep: fechas recibidas desde {min(fechas_vistas)} hasta {max(fechas_vistas)}.")
-    if sin_reconocer == len(puntos) and puntos:
-        log_json(f"  ⚠️  sleep: ningún punto reconocido de {len(puntos)}. Ejemplo:", puntos[0])
+        row = days.setdefault(day,{})
+        row["sueno_total_min"] = total
+        for k,name in zip(("LIGHT","DEEP","REM"),("ligero","profundo","rem")):
+            row["sueno_"+name+"_min"] = round(seconds[k]/60)
+        mark(row,"sueno_total_min")
+        if PRIVATE:
+            row["sleepSpans"] = [[a.isoformat(),b.isoformat()] for a,b in spans]
 
 
 def procesar_ejercicios(session, dias):
@@ -486,7 +512,7 @@ def procesar_ejercicios(session, dias):
     versión, siguiendo el mismo patrón iterativo que ya se usó para total-calories y sleep.
     """
     print("Pidiendo exercise...")
-    hoy = date.today()
+    hoy = datetime.now(LOCAL).date()
     desde = (hoy - timedelta(days=DIAS_ATRAS)).isoformat()
     hasta = (hoy + timedelta(days=1)).isoformat()
     url = f"{API_BASE}/users/me/dataTypes/exercise/dataPoints"
@@ -507,11 +533,11 @@ def procesar_ejercicios(session, dias):
         try:
             resp = session.get(url, params=params, timeout=30)
             if not resp.ok:
-                print(f"  ⚠️  exercise: HTTP {resp.status_code} — {resp.text[:DEBUG_LEN]}")
+                print(f"  ⚠️  exercise: HTTP {resp.status_code} — ")
                 break
             data = resp.json()
         except requests.RequestException as e:
-            print(f"  ⚠️  exercise: error de red — {e}")
+            print(f"  ⚠️  exercise: error de red — error")
             break
         pagina = data.get("dataPoints") or data.get("data_points") or []
         puntos.extend(pagina)
@@ -523,15 +549,8 @@ def procesar_ejercicios(session, dias):
     if not puntos:
         return
 
-    # Log del primer punto SIEMPRE (no solo si algo falla) — es territorio no confirmado
-    # todavía, interesa ver la forma real del dato la primera vez que haya sesiones de verdad.
-    log_json("  🔍  exercise: ejemplo de punto crudo recibido:", puntos[0])
-
-    # Limpiar sesiones dentro del rango antes de repoblar (mismo patrón que sleep), para no
-    # ir acumulando duplicados en cada ejecución del cron cada 3h.
-    for fecha_existente, dia_existente in dias.items():
-        if desde <= fecha_existente < hasta:
-            dia_existente["actividadesFitbit"] = []
+    # No incluir detalles de ejercicios en el registro.
+    received = {}
 
     sin_reconocer = 0
     for p in puntos:
@@ -574,7 +593,10 @@ def procesar_ejercicios(session, dias):
             "fc_media": round(fc_media) if fc_media is not None else None,
             "fc_max": round(fc_max) if fc_max is not None else None,
         }
-        dias.setdefault(fecha, {}).setdefault("actividadesFitbit", []).append(sesion)
+        received.setdefault(fecha, []).append(sesion)
+    for day, activities in received.items():
+        dias.setdefault(day, {})["actividadesFitbit"] = activities
+        mark(dias[day], "actividadesFitbit")
 
     if sin_reconocer:
         print(f"  ⚠️  exercise: {sin_reconocer}/{len(puntos)} fuera de rango o sin fecha reconocible.")
@@ -590,7 +612,7 @@ def procesar_peso(session, dias):
     candidatos anteriores como fallback por si la API cambia de formato más adelante.
     """
     print("Pidiendo weight...")
-    hoy = date.today()
+    hoy = datetime.now(LOCAL).date()
     desde = (hoy - timedelta(days=DIAS_ATRAS)).isoformat()
     hasta = (hoy + timedelta(days=1)).isoformat()
     url = f"{API_BASE}/users/me/dataTypes/weight/dataPoints"
@@ -601,11 +623,11 @@ def procesar_peso(session, dias):
     try:
         resp = session.get(url, params={"filter": filtro, "pageSize": 1000}, timeout=30)
         if not resp.ok:
-            print(f"  ⚠️  weight: HTTP {resp.status_code} — {resp.text[:DEBUG_LEN]}")
+            print(f"  ⚠️  weight: HTTP {resp.status_code} — ")
             return
         data = resp.json()
     except requests.RequestException as e:
-        print(f"  ⚠️  weight: error de red — {e}")
+        print(f"  ⚠️  weight: error de red — error")
         return
 
     puntos = data.get("dataPoints") or data.get("data_points") or []
@@ -653,6 +675,7 @@ def procesar_peso(session, dias):
             sin_reconocer += 1
             continue
         dias.setdefault(fecha, {})["peso_kg"] = round(peso_kg, 1)
+        mark(dias[fecha], "peso_kg")
 
     if sin_reconocer:
         print(f"  ⚠️  weight: {sin_reconocer}/{len(puntos)} sin reconocer (revisa el log del punto crudo de arriba).")
@@ -663,7 +686,7 @@ def main():
     try:
         access_token = obtener_access_token()
     except Exception as e:
-        print(f"❌ No se pudo obtener access_token: {e}", file=sys.stderr)
+        print(f"❌ No se pudo obtener access_token: error", file=sys.stderr)
         sys.exit(1)
 
     session = requests.Session()
@@ -680,11 +703,20 @@ def main():
                     if k in previo:
                         extra[k] = previo[k]
         except (json.JSONDecodeError, OSError):
-            print("⚠️  No se pudo leer el fitbit_historial.json previo, empezando de cero.")
+            raise RuntimeError("Historial ilegible, no se sobrescribe")
 
+    for day,row in dias.items():
+        if day >= (datetime.now(LOCAL).date()-timedelta(days=1)).isoformat():
+            row["_attempt"] = datetime.now(timezone.utc).isoformat()
     procesar_steps(session, dias)
     procesar_distancia(session, dias)
     procesar_minutos_activos(session, dias)
+    zones = rollup_diario(session,"time-in-heart-rate-zone","timeInHeartRateZone",None)
+    for day, values in (zones or {}).items():
+        row = dias.setdefault(day,{})
+        row.update(values)
+        for key in values:
+            mark(row,key)
     procesar_calorias(session, dias)
     procesar_daily(session, dias)
     procesar_sueno(session, dias)
@@ -700,6 +732,7 @@ def main():
     print("📋 Último día con dato:", ", ".join(f"{c}={u or '—'}" for c, u in ultimos.items()))
 
     salida = {
+        "schema": 2,
         "actualizado": datetime.now(timezone.utc).isoformat(),
         **extra,
         "sync_resumen": {"ultimo_dato": ultimos},

@@ -1,6 +1,7 @@
 import json
 import os
 import time
+from zoneinfo import ZoneInfo
 from datetime import date, datetime, timedelta, timezone
 
 EMAIL    = os.environ.get("GARMIN_EMAIL", "")
@@ -26,7 +27,7 @@ def cargar_historial_existente():
                 print(f"📂 Historial existente: {len(dias)} día(s)")
                 return dias
         except Exception:
-            pass
+            raise RuntimeError("Historial ilegible, no se sobrescribe")
     return {}
 
 def fetch_dia(client, fecha_str, reintentos=2):
@@ -35,11 +36,11 @@ def fetch_dia(client, fecha_str, reintentos=2):
     for intento in range(reintentos + 1):
         try:
             stats = client.get_stats(fecha_str)
-            d["pasos"]            = stats.get("totalSteps", 0)
-            d["calorias_dia"]     = stats.get("totalKilocalories", 0)
-            d["calorias_activas"] = stats.get("activeKilocalories", 0)
-            d["distancia_km"]     = round((stats.get("totalDistanceMeters") or 0) / 1000, 2)
-            d["minutos_activos"]  = stats.get("moderateIntensityMinutes", 0)
+            d["pasos"]            = stats.get("totalSteps")
+            d["calorias_dia"]     = stats.get("totalKilocalories")
+            d["calorias_activas"] = stats.get("activeKilocalories")
+            d["distancia_km"]     = round(stats["totalDistanceMeters"] / 1000, 2) if stats.get("totalDistanceMeters") is not None else None
+            d["minutos_activos"]  = stats.get("moderateIntensityMinutes")
             d["fc_reposo"]        = stats.get("restingHeartRate")
             d["estres_medio"]     = stats.get("averageStressLevel")
             print(f"  Pasos: {d['pasos']}")
@@ -52,11 +53,11 @@ def fetch_dia(client, fecha_str, reintentos=2):
     try:
         sueno = client.get_sleep_data(fecha_str)
         sd = sueno.get("dailySleepDTO", {})
-        d["sueno_total_min"]    = sd.get("sleepTimeSeconds", 0) // 60
-        d["sueno_profundo_min"] = sd.get("deepSleepSeconds", 0) // 60
-        d["sueno_ligero_min"]   = sd.get("lightSleepSeconds", 0) // 60
-        d["sueno_rem_min"]      = sd.get("remSleepSeconds", 0) // 60
-        d["sueno_puntuacion"]   = sd.get("sleepScores", {}).get("overall", {}).get("value", 0)
+        d["sueno_total_min"]    = sd["sleepTimeSeconds"] // 60 if sd.get("sleepTimeSeconds") is not None else None
+        d["sueno_profundo_min"] = sd["deepSleepSeconds"] // 60 if sd.get("deepSleepSeconds") is not None else None
+        d["sueno_ligero_min"]   = sd["lightSleepSeconds"] // 60 if sd.get("lightSleepSeconds") is not None else None
+        d["sueno_rem_min"]      = sd["remSleepSeconds"] // 60 if sd.get("remSleepSeconds") is not None else None
+        d["sueno_puntuacion"]   = sd.get("sleepScores", {}).get("overall", {}).get("value")
         print(f"  Sueño: {d['sueno_total_min']} min")
     except Exception as e:
         print(f"  ⚠️ Sueño: {e}")
@@ -64,7 +65,7 @@ def fetch_dia(client, fecha_str, reintentos=2):
     try:
         bb = client.get_body_battery(fecha_str)
         if bb:
-            vals = [x.get("value", 0) for x in bb if x.get("value") is not None]
+            vals = [x.get("value") for x in bb if x.get("value") is not None]
             if vals:
                 d["body_battery_max"] = max(vals)
                 d["body_battery_min"] = min(vals)
@@ -80,11 +81,13 @@ def fetch_dia(client, fecha_str, reintentos=2):
                 act = {
                     "nombre":       a.get("activityName", ""),
                     "tipo":         a.get("activityType", {}).get("typeKey", ""),
-                    "duracion_min": round((a.get("duration") or 0) / 60),
-                    "calorias":     a.get("calories", 0),
+                    "duracion_min": round(a["duration"] / 60) if a.get("duration") is not None else None,
+                    "calorias":     a.get("calories"),
                     "fc_media":     a.get("averageHR"),
                     "fc_max":       a.get("maxHR"),
                 }
+                if os.getenv("BOYLE_PRIVATE_SENSOR_OUTPUT") == "1" and a.get("startTimeGMT"):
+                    act["inicio"] = datetime.fromisoformat(a["startTimeGMT"]).replace(tzinfo=timezone.utc).isoformat()
                 d["actividades"].append(act)
                 tipo = act["tipo"].lower()
                 if "strength" in tipo or "fuerza" in tipo or "weight" in tipo:
@@ -101,7 +104,7 @@ def main():
         exit(1)
 
     dias_existentes = cargar_historial_existente()
-    hoy = date.today()
+    hoy = datetime.now(ZoneInfo("Europe/Madrid")).date()
     fechas_a_descargar = []
 
     for i in range(0, DIAS_ATRAS + 1):
@@ -137,13 +140,19 @@ def main():
         print(f"\n📅 {fecha}")
         try:
             datos = fetch_dia(client, fecha)
-            dias_existentes[fecha] = datos
+            previous = dias_existentes.get(fecha, {})
+            if "actividades" in datos:
+                previous.pop("fuerza", None)
+            previous.update({k:v for k,v in datos.items() if v is not None})
+            previous["_sync"] = {k: datetime.now(timezone.utc).isoformat() for k,v in datos.items() if v is not None}
+            dias_existentes[fecha] = previous
         except Exception as e:
             print(f"  ❌ Error: {e}")
         time.sleep(1)  # Pausa entre peticiones para no saturar la API
 
     with open(FICHERO_SALIDA, "w", encoding="utf-8") as f:
         json.dump({
+            "schema": 2,
             "dias": dias_existentes,
             "actualizado": datetime.now(timezone.utc).isoformat()
         }, f, ensure_ascii=False, indent=2)

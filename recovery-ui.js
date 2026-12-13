@@ -48,25 +48,60 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  const {d,rows,date}=p,fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):'—'
  const panel=(id,title,body)=>'<details class="br-factors" data-br-panel="'+id+'" '+(open.includes(id)?'open':'')+'><summary>'+title+'</summary>'+body+'</details>'
  const lumbar={unknown:'Sin valorar',limited:'Rojo · aplaza la fuerza',caution:'Ámbar · adapta los movimientos',clear:'Verde · sin dolor declarado'}[p.lumbar]
- const reasons=[...['hrv','fc_reposo','sueno_total_min'].filter(k=>['antiguo','sin verificar','inválido','incompleto'].includes(d.fields[k].status)).map(k=>({hrv:'VFC',fc_reposo:'Pulso',sueno_total_min:'Sueño'})[k]+' ('+d.fields[k].status+')'),p.hz==null?'VFC sin base suficiente o sin dato':p.hz<-.5?'VFC por debajo de lo habitual':p.hz>.5?'VFC superior a tu referencia':'VFC cerca de tu referencia',
-   p.rz==null?'Pulso sin referencia o sin dato':p.rz>.5?'Pulso en reposo elevado respecto a tu base':'Pulso sin elevación destacada',
-   p.coverage<3?'Sueño incompleto ('+p.coverage+'/3)':p.loss?'Faltan '+fmt(p.loss)+' min de sueño en tres días':'Objetivo de sueño cubierto',
-   !d.check?'Falta tu valoración':'Fatiga '+d.check.fatigue+'/5 · Estrés '+d.check.stress+'/5 · Energía '+d.check.energy+'/5',
-   p.cost?'RPE reciente elevado (−'+p.cost+')':'',p.consecutive?'Tras noches consecutivas':p.night?'Tras turno nocturno':p.transition?'Cambio de turno':'',
-   p.work?'Ajuste por noche (−'+p.work+')':''].filter(Boolean)
- const issue=Object.keys(r2Errors).length?' · Error de actualización':''
- let html='<section class="card br-panel br-'+p.level+'" style="overflow-wrap:anywhere;line-height:1.45">'+
- '<div class="br-header"><div class="br-gauge br-'+p.level+'" style="--br-progress:'+(p.score??0)+'%"><span class="br-gauge-value">'+fmt(p.score)+'<small>Fisiología</small></span></div>'+
- '<div><p class="br-kicker">Recovery 2.0 · '+date+'</p><h2 class="br-heading">'+p.label+'</h2>'+
- '<strong>Disponibilidad '+fmt(p.ready)+(p.ready==null?'':'/100')+'</strong><br>Confianza · '+p.confidence+'</div></div>'+
- '<p class="br-lumbar">Lumbar · '+lumbar+'</p><p>'+reasons.join(' · ')+'</p>'+boyleActionTiles(p)+
- '<p>Movilidad cómoda, sin provocar dolor. Omite cualquier ejercicio que aumente las molestias.</p>'+
- '<small>Estimación orientativa · '+(date===hoyLocal()?'Hoy':'Recalculada con el historial disponible')+issue+'</small>'
+ const c=d.check, num=(x,n=0)=>x==null?'—':x.toLocaleString('es-ES',{maximumFractionDigits:n})
+ const clock=m=>m==null?'—':Math.floor(m/60)+' h '+Math.round(m%60)+' min'
+ const color=n=>n==null?'neutral':n>=75?'ok':n>=50?'warn':'stop'
+ const ring=(name,n)=>`<div class="rv-score ${color(n)}"><div style="--pct:${n??0}%"><b>${num(n)}</b></div><strong>${name}</strong></div>`
+ const lumbarTone={limited:'stop',caution:'warn',clear:'ok',unknown:'neutral'}[p.lumbar]
+ const metric=(title,key,z,adverse)=>{
+   const v=d[key],base=p.base(key),delta=v!=null&&base.n?v-base.mean:null
+   const sleep=key==='sueno_total_min',unit=key==='hrv'?' ms':' lpm'
+   const tone=v==null||z==null?'neutral':adverse?'warn':'ok'
+   const compare=delta==null?'Sin media':delta===0?'En tu media':(delta>0?'↑ ':'↓ ')+num(Math.abs(delta),sleep?0:1)+(sleep?' min':unit)
+   const status=v==null?d.fields[key].status:z==null?'Sin base':sleep?(adverse?'Bajo objetivo':'Objetivo cubierto'):adverse?(key==='hrv'?'VFC baja':'Pulso elevado'):'Favorable'
+   return `<div class="rv-row ${tone}"><div>${title}<b>${sleep?clock(v):num(v,2)+(v==null?'':unit)}</b></div><div>${base.n?'Media '+(sleep?clock(Math.round(base.mean)):num(base.mean,1)+unit):'Sin referencia'}<strong>${compare}</strong></div><em>${status}</em></div>`
+ }
+ const scale=(name,v,tone)=>`<div class="${tone}">${name} <b>${v}/5</b><div class="rv-scale">${Array.from({length:5},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')}</div></div>`
+ const notes=[p.cost?'Esfuerzo reciente elevado · −'+p.cost+' puntos':'',p.consecutive?'Tras noches consecutivas':p.night?'Tras turno nocturno':p.transition?'Cambio de turno':'',p.work?'Ajuste por noche · −'+p.work+' puntos':''].filter(Boolean)
+ const conclusion=p.lumbar==='limited'?'El dolor lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para calcular tu disponibilidad.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'La disponibilidad es baja. Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
+ let html=`<section class="card br-panel br-${p.level} rv">
+ <style>
+ .rv{font-size:14px;line-height:1.4;overflow-wrap:anywhere;--ink:var(--text);--muted:var(--text2);--line:var(--border2)}
+ .rv .ok{--tone:var(--green-text)}.rv .warn{--tone:var(--orange-text)}.rv .stop{--tone:var(--red-text)}.rv .neutral{--tone:var(--muted)}
+ .rv-top{border-radius:16px;background:#103643;color:#f7fcff;padding:15px}
+ .rv-top small{color:#adcfda;font-size:12px}.rv-top h2{color:white;font-size:21px;line-height:1.15;margin:6px 0}
+ .rv-top p{color:#e0edf1;margin:0;font-size:13px}
+ .rv-pair,.rv-scale,.rv-feel{display:flex;gap:8px}.rv-pair{margin:14px 0 8px}
+ .rv-score{flex:1;text-align:center;font-size:12px}.rv-score.ok{--tone:#54dbbd}.rv-score.warn{--tone:#ffc66d}.rv-score.stop{--tone:#ff9692}.rv-score.neutral{--tone:#acc5cc}
+ .rv-score>div{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 5px;border-radius:50%;background:conic-gradient(var(--tone) var(--pct),#315361 0)}
+ .rv-score b{display:grid;place-items:center;background:#103643;border-radius:50%;width:66px;height:66px;font-size:26px;color:white}
+ .rv h3{margin:16px 0 5px;font-size:15px;color:var(--ink)}.rv-banner,.rv-row em{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent);font-weight:650;font-style:normal;border-radius:9px}
+ .rv-banner{margin-top:8px;padding:10px;font-size:13px;border-left:4px solid var(--tone)}
+ .rv-row{display:grid;grid-template-columns:1fr 1fr .85fr;align-items:center;gap:5px;border-bottom:1px solid var(--line);padding:10px 0;color:var(--muted);font-size:12px}
+ .rv-row b,.rv-row strong{display:block;color:var(--ink)}.rv-row b{font-size:15px}.rv-row em{padding:5px;text-align:center;font-size:11px}
+ .rv-feel{margin:14px 0;font-size:12px}.rv-feel>div{flex:1}.rv-scale{gap:3px;margin-top:5px}.rv-scale i{flex:1;height:6px;border-radius:3px;background:var(--line)}.rv-scale .on{background:var(--tone)}
+ .rv .br-actions{display:block;margin:4px 0}.rv .br-action{display:grid;grid-template-columns:30% 1fr;gap:7px;align-items:baseline;margin:4px 0;padding:9px;background:var(--bg3)}
+ .rv .br-action dt,.rv .br-action dd{font-size:13px;margin:0}.rv details summary{cursor:pointer}
+ </style>
+ <div class="rv-top"><small>RECOVERY 2.0　·　${date.split('-').reverse().join('/')}</small>
+ <h2>${p.label}</h2><p>${conclusion}</p>
+ <div class="rv-pair">${ring('Fisiología',p.score)}${ring('Disponibilidad',p.ready)}</div>
+ <small>Estimación sobre 100 · Confianza ${p.confidence.toLowerCase()}</small></div>
+ <div class="rv-banner ${lumbarTone}">Lumbar ${c?c.pain+'/5':''} · ${lumbar}</div>
+ <h3>Mediciones y media de 28 días</h3>
+ ${metric('VFC','hrv',p.hz,p.hz<-.5)}
+ ${metric('Pulso en reposo','fc_reposo',p.rz,p.rz>.5)}
+ ${metric('Sueño','sueno_total_min',d.sueno_total_min,d.sueno_total_min<r2Target())}
+ <div class="rv-banner ${p.coverage<3?'neutral':p.loss?'warn':'ok'}">${p.coverage<3?'Sueño incompleto · '+p.coverage+'/3 días':p.loss?'Déficit en 3 días · '+clock(p.loss):'Objetivo cubierto los 3 días'}</div>
+ ${c?'<div class="rv-feel">'+scale('Fatiga',c.fatigue,c.fatigue>=3?'warn':'ok')+scale('Estrés',c.stress,c.stress>=3?'warn':'ok')+scale('Energía',c.energy,c.energy<=2?'warn':'ok')+'</div>':''}
+ ${notes.map(n=>'<div class="rv-banner warn">'+n+'</div>').join('')}
+ <h3>${date===hoyLocal()?'Plan de hoy':'Plan recalculado'}</h3>${boyleActionTiles(p)}
+ <small>Movilidad cómoda. Omite cualquier ejercicio que aumente las molestias.</small>`
  const sync=['fit','gar'].map(k=>{
   const file=r2Files[k],stamp=Date.parse(file?.actualizado)
   return '<p>'+(k==='fit'?'Fitbit':'Garmin')+' · '+(r2Errors[k]||'')+(file?' Archivo de '+new Date(stamp).toLocaleString('es-ES')+' · hace '+Math.max(0,Math.floor((Date.now()-stamp)/60000))+' min':' Sin archivo verificado')+'</p>'
  }).join('')
- html+=sync
+ html+=Object.keys(r2Errors).length?sync:panel("sync","Sincronización · Fitbit y Garmin",sync)
  if(compact)return html+'<button class="br-more" onclick="navTo(\'recup\',\'Recuperación\')">Ver métricas y tendencias</button></section>'
  html+='<div class="br-date-nav"><button aria-label="Anterior" onclick="boyleMoveDate(-1)">‹</button><button onclick="boyleMoveDate(0)">Hoy</button><button aria-label="Siguiente" onclick="boyleMoveDate(1)">›</button></div>'
  if(date===hoyLocal())html+='<label><input type="checkbox" '+(p.label==='Descanso elegido'?'checked':'')+' onchange="r2Change(\'rest\',this.checked)"> Elegir descanso hoy en esta pestaña</label>'

@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -42,7 +43,11 @@ def run(ref, source, seed=None):
         if not any(row.get("_sync") != original["dias"].get(day, {}).get("_sync") and row.get("_sync")
                    for day, row in updated["dias"].items()):
             raise ValueError("No hay lecturas nuevas verificadas")
-        ref.update(encode(updated, original), option=ref._client.write_option(last_update_time=snapshot.update_time))
+        payload = encode(updated, original)
+        ref.update(payload, option=ref._client.write_option(last_update_time=snapshot.update_time))
+        if ref.get().get("payload") != payload["payload"]:
+            raise ValueError("Verificación fallida")
+        print("Actualización verificada")
 
 
 if __name__ == "__main__":
@@ -52,7 +57,12 @@ if __name__ == "__main__":
     parser.add_argument("provider", choices=["fitbit","garmin"])
     parser.add_argument("--seed")
     args = parser.parse_args()
-    uid = os.environ["BOYLE_OWNER_UID"]
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        if args.seed:
+            parser.error("Importación deshabilitada")
+        uid, = re.findall(r"user\.uid !== '([A-Za-z0-9]{20,64})'", Path("index.html").read_text())
+    else:
+        uid = os.environ["BOYLE_OWNER_UID"]
     if not uid or "/" in uid:
         raise ValueError("Usuario incorrecto")
     client = firestore.Client(project=os.environ["BOYLE_PROJECT_ID"])

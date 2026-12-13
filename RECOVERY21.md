@@ -14,3 +14,7 @@ No fusionar aún. El cliente de esta rama solo lee sensores desde Firestore, sin
 ## Pruebas
 
 Ejecutar node tests/recovery.cjs --history sobre el commit de referencia e76f450, python -m unittest discover tests y python tests/browser.py. CHROME admite una ruta a Chromium. Para python -m tests.emulator iniciar antes el emulador Firestore 1.19.8 en 127.0.0.1:8787 con proyecto demo-recovery y reglas sensors/test-only.rules. SDK_DIR debe contener app.js y firestore.js de Firebase compat 10.12.0. Se necesitan Python Playwright, google-cloud-firestore y requests. Todos los datos de la prueba de servidor son sintéticos.
+
+## Activación en main
+
+Los dos flujos conservan workflow_dispatch y sus horarios UTC. Usan la cuenta boyle-sync por federación y extraen el único titular ya configurado en index.html. Si cambia el formato se detienen. IAM permite leer y actualizar documentos existentes en toda la base predeterminada. Revisar esta amplitud antes de activar. Detener o esperar los trabajos antiguos, comprobar las diferencias desde la importación, guardar respaldo privado y desplegar ambos flujos y la interfaz juntos. Verificar dos ejecuciones por proveedor y la ausencia de commits de datos. Ante fallos suspender el flujo afectado y conservar el último documento verificado.

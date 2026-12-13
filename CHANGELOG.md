@@ -2,6 +2,7 @@
 ## vEXT_079-beta.1 · Recovery 2.1 en desarrollo
 
 Lectura privada de sensores, control por métrica, sueño observado de 24 y 72 horas y pruebas de Firestore en emulador. Requiere migración antes del despliegue.
+Flujos privados de Fitbit y Garmin con comprobación de lectura después de escribir. Pendiente de prueba en main.
 
 ## vEXT_078-beta.3 · 13 de diciembre de 2026
 

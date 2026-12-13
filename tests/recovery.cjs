@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict'), R=require('../recovery2.js')
+const today='2025-03-30', now=Date.parse(today+'T11:00:00Z'),updated=new Date(now).toISOString()
+const good={pain:0,fatigue:1,energy:5,stress:0}
+const days=Object.fromEntries(Array.from({length:60},(_,i)=>[R.shift(today,-i),{hrv:42,fc_reposo:55,sueno_total_min:450}]))
+const config={fit:{dias:days,actualizado:updated},gar:{dias:{},actualizado:updated},check:()=>good,session:()=>null,signal:()=>null,turn:()=>'Libre',catG:()=> 'pesas',catF:()=> 'pesas',today,now}
+const run=(opts={})=>R.model({...config,...opts}).evaluate(today)
+const base=run()
+assert.equal(base.level,'good')
+assert.equal(run({check:()=>null}).ready,null)
+assert.equal(run({check:()=>null}).score,base.score)
+assert.equal(run({check:()=>({...good,pain:4})}).level,'low')
+assert.equal(run({check:()=>({...good,pain:1})}).level,'mid')
+assert.equal(run({check:()=>({...good,fatigue:5})}).level,'low')
+assert.equal(run({signal:()=>({f:2})}).cost,8)
+assert.equal(run({turn:()=>'Noche'}).work,6)
+assert.equal(run({fit:{...config.fit,actualizado:'2025-03-28T07:00Z'}}).score,null)
+assert.equal(run({fit:{...config.fit,error:true}}).score,null)
+assert.equal(run({fit:{...config.fit,schema:2}}).score,null)
+assert.equal(run({fit:null}).score,null)
+assert.equal(run().periods[0].zones,null)
+assert.equal(R.shift(today,1),'2025-03-31')
+assert.equal(R.validDate('2025-02-29'),false)
+const d=days[today]
+for(const x of [null,1000,0,-1,'42',Infinity]){d.hrv=x;assert.equal(run().score,null)}
+d.hrv=23;assert(run().score<base.score)
+d.hrv=42;d.sueno_total_min=560;days[R.shift(today,-1)].sueno_total_min=215;days[R.shift(today,-2)].sueno_total_min=300
+assert(run().sleepScore<85);assert.equal(run({turn:()=>'Noche'}).work,0)
+const act={duracion_min:30,inicio:updated}
+const match=a=>R.activities({actividades:[act]},{actividadesFitbit:a},config.catG,config.catF)
+assert.equal(match([act]).length,1)
+assert.equal(match([act,{...act,inicio:'2025-03-30T16:00Z'}]).length,2)
+assert(match([{duracion_min:31}])[1].possible)
+assert.equal(R.load({completado:true,duracion_min:45,sessionRPE:7},[],[0,null,null]).internal,315)
+assert.equal(R.load({completado:true,duracion_min:45},[],[0,null,null]).internal,null)
+console.log('Regresión sintética correcta')
+if(process.argv.includes('--history')){
+ const fit=require('../fitbit_historial.json'),gar=require('../garmin_historial.json')
+ const m=R.model({...config,fit,gar,now:Date.parse(fit.actualizado),today:fit.actualizado.slice(0,10),check:()=>null,turn:()=>null,catG:()=> 'otro',catF:()=> 'otro'})
+ const rows=Object.keys(fit.dias).map(d=>m.evaluate(d))
+ assert(rows.every(x=>x.ready===null&&(x.score===null||x.score>=0&&x.score<=100)))
+ console.log('Días, puntuables',rows.length,rows.filter(x=>x.score!=null).length)
+ const p=m.evaluate('2026-12-13')
+ assert.equal(p.coverage,3);assert.equal(p.periods[0].zoneDays,0);assert(p.sleepScore<85)
+ console.log('Caso retrospectivo',p.score,p.sleepScore,p.loss,p.sleepMean,p.hz,p.rz,p.base('hrv').mean,p.base('fc_reposo').mean)
+}
+assert.deepEqual(R.rollingSleep({dias:{[today]:{sleepSpans:[[today+'T01:00Z',today+'T02:00Z'],[today+'T01:30Z',today+'T02:30Z']]}}},today,now),[90,90])
+const privateFile={schema:2,attempt:updated,actualizado:updated,dias:{[today]:{hrv:41,_sync:{hrv:updated}}}}
+assert.equal(R.metric(privateFile,today,'hrv',today,now).status,'válido')
+privateFile.dias[today]._sync.hrv=new Date(now-60000).toISOString()
+assert.equal(R.metric(privateFile,today,'hrv',today,now).value,null)
+assert.deepEqual(R.rollingSleep({...privateFile,error:true},today,now),[null,null])

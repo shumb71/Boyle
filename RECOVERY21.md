@@ -1,0 +1,16 @@
+# Recovery 2.1 · rama de validación
+
+No fusionar aún. El cliente de esta rama solo lee sensores desde Firestore, sin alternativa pública. Los flujos antiguos siguen en producción. La rama no retira los JSON ya accesibles en Git, ramas, cachés ni copias. No lanzar flujos heredados en la rama.
+
+## Transición
+
+1. Revisar las reglas activas del proyecto y todos los permisos solapados. Incorporar únicamente el bloque de sensores de sensors/test-only.rules bajo usuarios_v2/{uid}. El archivo completo sirve exclusivamente al emulador. Excluir payload de los índices. Probar lectura del titular, rechazo de terceros y de escrituras del cliente. El emulador usa identidades de prueba.
+2. En un entorno privado con Python 3.12, requests, garminconnect y google-cloud-firestore, usar credenciales predeterminadas de aplicación para una identidad de servicio de permisos mínimos. Definir BOYLE_PROJECT_ID y BOYLE_OWNER_UID fuera del código. El servidor requiere IAM y no depende de las reglas del cliente. Nunca incluir secretos en archivos, registros o comandos compartidos.
+3. Importar copias actuales verificadas con python -m sensors.ingest fitbit --seed RUTA y análogo para garmin. Solo crea destinos inexistentes. Verificar número de fechas y contenido antes de avanzar. Ejecutar python -m sensors.ingest fitbit y python -m sensors.ingest garmin con los secretos del proveedor en el entorno privado. Los recolectores nuevos se ejecutan en directorios temporales. No efectuar commits ni generar artefactos con resultados. Las actualizaciones comprueban la versión previa. Si el JSON supera 900000 bytes, dividir en meses antes de seguir.
+4. Validar dos ciclos, permisos de Google Health, zonas completas y sueño diurno. Comprobar dos dispositivos reales y reintentos sin conexión. Los intervalos se suman sin solapamientos, solo si se confirmaron. Las últimas 24 y 72 horas representan minutos observados, no cobertura total. Se mantiene la fórmula de días civiles. Una lectura de la API no certifica que el reloj haya sincronizado.
+5. Con autorización, cambiar los disparadores de sincronización al entorno privado y retirar los escritores antiguos de forma coordinada. Verificar las integraciones de Drive y Sheets. Esta rama suprime el envío incremental directo de Garmin a Sheets durante la descarga. El resto de exportaciones, cachés locales e historiales de compatibilidad requieren revisión aparte. Los campos privados de sueño no se exportan por el adaptador Fitbit.
+6. Antes de publicar pedir autorización. Separar retirada pública y limpieza histórica. Inventariar forks, ramas, clones, logs, artefactos y Drive. No borrar archivos, reescribir Git, cambiar visibilidad ni invalidar copias sin autorización específica. Reversión mediante la versión anterior con sensores privados adaptados, sin volver a publicar datos.
+
+## Pruebas
+
+Ejecutar node tests/recovery.cjs --history sobre el commit de referencia e76f450, python -m unittest discover tests y python tests/browser.py. CHROME admite una ruta a Chromium. Para python -m tests.emulator iniciar antes el emulador Firestore 1.19.8 en 127.0.0.1:8787 con proyecto demo-recovery y reglas sensors/test-only.rules. SDK_DIR debe contener app.js y firestore.js de Firebase compat 10.12.0. Se necesitan Python Playwright, google-cloud-firestore y requests. Todos los datos de la prueba de servidor son sintéticos.

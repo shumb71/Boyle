@@ -1,4 +1,8 @@
 # Boyle
+## vEXT_079-beta.1 · Recovery 2.1 en desarrollo
+
+Lectura privada de sensores, control por métrica, sueño observado de 24 y 72 horas y pruebas de Firestore en emulador. Requiere migración antes del despliegue.
+
 ## vEXT_078-beta.3 · 13 de diciembre de 2026
 
 Doble indicador, comparación con media personal, déficit acumulado, sensaciones y pauta por actividad. Sin cambios en las fórmulas.

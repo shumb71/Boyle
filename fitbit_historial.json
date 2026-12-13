@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-13T03:25:14.421906+00:00",
+  "actualizado": "2026-12-13T03:55:15.507523+00:00",
   "takeout_importado": "2026-11-25",
   "takeout_hasta": "2026-11-24",
   "sync_resumen": {
@@ -4437,7 +4437,7 @@
       "minutos_activos": 19,
       "pasos": 488,
       "distancia_km": 0.35,
-      "calorias_dia": 363.13,
+      "calorias_dia": 399.25,
       "actividadesFitbit": []
     }
   }

@@ -1,4 +1,8 @@
 # Boyle
+## vEXT_079-beta.2 · En desarrollo
+
+Diagnóstico privado de la última consulta de zonas de Google Health. Sin cambios en las puntuaciones.
+
 ## vEXT_079-beta.1 · Recovery 2.1 en desarrollo
 
 Lectura privada de sensores, control por métrica, sueño observado de 24 y 72 horas y pruebas de Firestore en emulador. Requiere migración antes del despliegue.

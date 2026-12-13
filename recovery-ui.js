@@ -114,11 +114,21 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
   const field=d.fields[key],when=Date.parse(field.stamp)
   return '<p><b>'+title+' · '+field.status+'</b><br><small>'+field.source+' · '+date+'<br>'+(Number.isFinite(when)&&when<=Date.now()?'Última lectura de la API hace '+Math.floor((Date.now()-when)/60000)+' min':'Sin hora individual confirmada')+'</small></p>'
  }).join('')
+ const zoneMessages=new Map(Object.entries({
+  request:'Google rechazó los parámetros de consulta.',auth:'Autenticación rechazada.',
+  access:'Acceso denegado. Revisar permisos de actividad.',quota:'Límite de consultas alcanzado.',
+  network:'Fallo de conexión o respuesta ilegible.',http:'Error del servicio.',
+  empty:'Google no devolvió registros para los dispositivos Google o Fitbit en el periodo consultado.',
+  format:'Llegaron registros sin duraciones válidas reconocibles.',page:'Respuesta paginada incompleta.',
+  missing:'Hay datos de otros días. Falta el día de la consulta.',partial:'Faltan zonas el día de la consulta.',
+  complete:'Se recibieron las tres zonas el día de la consulta.'
+ }))
+ const zoneMessage=zoneMessages.get(r2Files.fit?.zone_query?.status)
  const sync=['fit','gar'].map(k=>{
   const file=r2Files[k],stamp=Date.parse(file?.actualizado)
   return '<p>'+(k==='fit'?'Fitbit':'Garmin')+' · '+(r2Errors[k]||'')+(file?' Archivo de '+new Date(stamp).toLocaleString('es-ES')+' · hace '+Math.max(0,Math.floor((Date.now()-stamp)/60000))+' min':' Sin archivo verificado')+'</p>'
  }).join('')
- html+=(Object.keys(r2Errors).length?sync:'')+panel("sync","Sincronización y calidad de datos",(Object.keys(r2Errors).length?'':sync)+'<p>La hora del archivo indica cuándo se generó. Cada métrica puede tener una antigüedad distinta.</p>'+audit)
+ html+=(Object.keys(r2Errors).length?sync:'')+panel("sync","Sincronización y calidad de datos",(Object.keys(r2Errors).length?'':sync)+'<p>La hora del archivo indica cuándo se generó. Cada métrica puede tener una antigüedad distinta.</p>'+(zoneMessage?'<p><b>Última consulta de zonas · </b>'+zoneMessage+'</p>':'')+audit)
  if(compact)return html+'<button class="br-more" onclick="navTo(\'recup\',\'Recuperación\')">Ver métricas y tendencias</button></section>'
  html+='<div class="br-date-nav"><button aria-label="Anterior" onclick="boyleMoveDate(-1)">‹</button><button onclick="boyleMoveDate(0)">Hoy</button><button aria-label="Siguiente" onclick="boyleMoveDate(1)">›</button></div>'
  if(date===hoyLocal())html+='<label><input type="checkbox" '+(p.label==='Descanso elegido'?'checked':'')+' onchange="r2Change(\'rest\',this.checked)"> Elegir descanso hoy en esta pestaña</label>'

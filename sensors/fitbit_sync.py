@@ -189,7 +189,7 @@ def zone_minutes(block):
     return out if out and sum(out.values()) <= 1440 else None
 
 
-def rollup_diario(session, tipo_endpoint, bloque, campo):
+def rollup_diario(session, tipo_endpoint, bloque, campo, diagnostic=None):
     """dailyRollUp reconciliado. Devuelve {fecha: valor} o None si falla.
     Prueba primero solo relojes de Google/Fitbit y, si falla, todas las fuentes reconciliadas."""
     hoy = datetime.now(LOCAL).date()
@@ -212,10 +212,14 @@ def rollup_diario(session, tipo_endpoint, bloque, campo):
         try:
             resp = session.post(url, json=body, timeout=30)
             if not resp.ok:
+                if diagnostic is not None:
+                    diagnostic["status"] = {400:"request",401:"auth",403:"access",429:"quota"}.get(resp.status_code,"http")
                 print(f"  ⚠️  {tipo_endpoint} rollup ({etiqueta}): HTTP {resp.status_code} — ")
                 continue
             data = resp.json()
         except requests.RequestException as e:
+            if diagnostic is not None:
+                diagnostic["status"] = "network"
             print(f"  ⚠️  {tipo_endpoint} rollup ({etiqueta}): error de red — error")
             continue
         puntos = data.get("rollupDataPoints") or data.get("rollup_data_points") or []
@@ -227,6 +231,11 @@ def rollup_diario(session, tipo_endpoint, bloque, campo):
             valor = zone_minutes(block) if bloque=="timeInHeartRateZone" else a_numero(block.get(campo))
             if fecha is not None and valor is not None:
                 out[fecha] = valor
+        if diagnostic is not None:
+            current = out.get(hoy.isoformat())
+            diagnostic["status"] = ("page" if data.get("nextPageToken") else
+                                    "empty" if not puntos else "format" if not out else
+                                    "missing" if not current else "partial" if len(current)<3 else "complete")
         if out:
             print(f"  ✅ {tipo_endpoint}: {len(out)} días vía dailyRollUp ({etiqueta})")
             return out
@@ -725,7 +734,8 @@ def main(OUTPUT_FILE):
     procesar_steps(session, dias)
     procesar_distancia(session, dias)
     procesar_minutos_activos(session, dias)
-    zones = rollup_diario(session,"time-in-heart-rate-zone","timeInHeartRateZone",None)
+    extra["zone_query"] = {}
+    zones = rollup_diario(session,"time-in-heart-rate-zone","timeInHeartRateZone",None,extra["zone_query"])
     for day, values in (zones or {}).items():
         row = dias.setdefault(day,{})
         row.update(values)

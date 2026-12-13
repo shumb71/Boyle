@@ -19,3 +19,16 @@ class Sleep(unittest.TestCase):
         self.assertIsNone(f.zone_minutes({}))
         self.assertEqual(f.zone_minutes({"timeInHeartRateZones":[{"heartRateZone":"PEAK","duration":"90s"},{"heartRateZone":"MODERATE","duration":"0s"}]}),{"zona_pico_min":1.5,"zona_moderada_min":0})
         self.assertIsNone(f.zone_minutes({"timeInHeartRateZones":[{"heartRateZone":"PEAK","duration":"-9s"}]}))
+
+    def test_query(self):
+        from unittest.mock import Mock
+        session = Mock()
+        response = session.post.return_value
+        for code, points, status in [(403, [], "access"), (429, [], "quota"),
+                                     (200, [], "empty"), (200, [{}], "format")]:
+            response.ok = code == 200
+            response.status_code = code
+            response.json.return_value = {"rollupDataPoints": points}
+            result = {}
+            self.assertIsNone(f.rollup_diario(session,"time-in-heart-rate-zone","timeInHeartRateZone",None,result))
+            self.assertEqual(result, {"status":status})

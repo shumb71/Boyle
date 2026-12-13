@@ -1,0 +1,13 @@
+// Exclusivamente para el emulador. No reemplazar las reglas de producción.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /usuarios_v2/{uid} {
+   allow read, write: if request.auth != null && request.auth.uid == uid;
+   match /sensores/{provider} {
+    allow get: if request.auth != null && request.auth.uid == uid && provider in ['fitbit','garmin'];
+    allow list, write: if false;
+   }
+  }
+ }
+}

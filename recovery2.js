@@ -18,10 +18,12 @@ const Recovery2=(()=>{
   const row=file?.dias?.[date], raw=row?.[key], [lo,hi]=ranges[key]
   const stamp=row?._sync?.[key],time=Date.parse(stamp||file?.actualizado)
   const age=Math.floor((now-time)/60000),current=date===today
+  const attempt=Date.parse(file?.attempt||row?._attempt)
+  const unconfirmed=file?.schema===2&&(!stamp||!ok(time)||!ok(attempt)||time<attempt||time>Date.parse(file.actualizado)+5000)
   let status=raw==null?'ausente':!ok(raw)||raw<lo||raw>hi||date>today?'inválido':
    current&&(!ok(time)||age< -5||age>1440||date>new Date(time+14*3600000).toISOString().slice(0,10))?'antiguo':
-   current&&file?.error?'sin verificar':current&&file?.schema===2&&(!stamp||time<Date.parse(row?._attempt))?'sin verificar':
-   !stamp?'parcial':'válido'
+   current&&file?.error?'sin verificar':current&&unconfirmed?'sin verificar':
+   !stamp||!ok(time)?'parcial':'válido'
   if(key==='sueno_total_min'&&row?.sleepIncomplete)status='incompleto'
   return {value:['parcial','válido'].includes(status)?raw:null,status,date,stamp,source:file?.takeout_hasta>=date?'Fitbit · archivo histórico':'Fitbit · Google Health'}
  }
@@ -65,10 +67,13 @@ const Recovery2=(()=>{
    zones:zones.every(ok)&&sum(zones)<=1440?sum(zones):null,uncertain:acts.some(a=>a.possible||!a.min),duplicates:acts.filter(a=>a.used).length}
  }
  function rollingSleep(fit,date,now){
+  if(fit?.error||fit?.schema===2&&(!ok(Date.parse(fit.attempt))||now-Date.parse(fit.attempt)>86400000))return [null,null]
   // Únicamente si existen tramos observados. Unir solapamientos, incluso entre fechas.
   const spans=[]
   for(let i=0;i<5;i++){
-   const list=fit?.dias?.[shift(date,-i)]?.sleepSpans
+   const row=fit?.dias?.[shift(date,-i)]
+   if(row?.sleepIncomplete||fit?.schema===2&&!(Date.parse(row?._sync?.sueno_total_min)>=Date.parse(fit.attempt)))continue
+   const list=row?.sleepSpans
    if(!Array.isArray(list))continue
    for(const pair of list){
     if(!Array.isArray(pair))continue
@@ -95,10 +100,11 @@ const Recovery2=(()=>{
    const vals=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))
    const recent=date===today
    const old=(file,stamp)=>file?.error||!ok(Date.parse(stamp))||now-Date.parse(stamp)>86400000
-   const garOld=recent&&(old(gar,g?._sync?.actividades||gar?.actualizado)||(!g&&gar?.schema===2)||g?._sync&&!g._sync.actividades&&g.actividades?.length)
-   const fitOld=recent&&(old(fit,f?._sync?.actividadesFitbit||fit?.actualizado)||fit?.schema===2&&!f?._sync?.actividadesFitbit||Date.parse(f?._sync?.actividadesFitbit)<Date.parse(f?._attempt))
+   const garOld=recent&&(old(gar,g?._sync?.actividades||gar?.actualizado)||gar?.schema===2&&!(Date.parse(g?._sync?.actividades)>=Date.parse(gar.attempt))||g?._sync&&!g._sync.actividades&&g.actividades?.length)
+   const fitOld=recent&&(old(fit,f?._sync?.actividadesFitbit||fit?.actualizado)||fit?.schema===2&&!(Date.parse(f?._sync?.actividadesFitbit)>=Date.parse(fit.attempt))||Date.parse(f?._sync?.actividadesFitbit)<Date.parse(f?._attempt))
    const acts=activities(garOld?null:g,fitOld?null:f,catG,catF,hidden)
-   const row={...vals,date,fields,acts,garOld,check:check(date),turn:turn(date),load:load(session(date),acts,[vals.zona_moderada_min,vals.zona_vigorosa_min,vals.zona_pico_min])}
+   const hiddenData=!!(fitOld&&f?.actividadesFitbit?.length||garOld&&g?.actividades?.length)
+   const row={...vals,date,fields,acts,garOld,hiddenData,check:check(date),turn:turn(date),load:load(session(date),acts,[vals.zona_moderada_min,vals.zona_vigorosa_min,vals.zona_pico_min])}
    cache.set(date,row);return row
   }
   function evaluate(date){
@@ -121,7 +127,7 @@ const Recovery2=(()=>{
     if(d.sueno_total_min<target*.6||loss>=target||c.fatigue>=4||c.stress>=5)ready=Math.min(ready,49)
    }
    const lumbar=!c?'unknown':c.pain>=3?'limited':c.pain>0?'caution':'clear'
-   const confidence=!core?'Datos insuficientes':!c||sleep.filter(ok).length<6||!d.turn||gar?.error||!gar||d.garOld||d.load.uncertain?'Baja':
+   const confidence=!core?'Datos insuficientes':!c||sleep.filter(ok).length<6||!d.turn||gar?.error||!gar||d.garOld||d.hiddenData||d.load.uncertain?'Baja':
      ['hrv','fc_reposo','sueno_total_min'].every(k=>d.fields[k].status==='válido'&&base(k).n>=24)&&date===today?'Alta':'Media'
    const level=lumbar==='limited'?'low':ready==null?'unknown':ready<50?'low':ready<75||lumbar==='caution'||confidence==='Baja'?'mid':'good'
    const plan=lumbar==='limited'?['Aplaza la fuerza y los movimientos que provoquen dolor','Descanso o paseo cómodo si lo toleras']:

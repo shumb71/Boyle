@@ -1,3 +1,16 @@
+async function r21ReadSensor(owner,provider){
+ if(!owner||owner!==boyleOwner||owner!==fbUser?.uid||!['garmin','fitbit'].includes(provider))throw Error('Sesión incorrecta')
+ const ref=fbDb.collection(FB_COL_V2).doc(owner).collection('sensores').doc(provider)
+ let timer
+ try{
+  const snapshot=await Promise.race([ref.get({source:'server'}),new Promise((_,reject)=>{
+   timer=setTimeout(()=>reject(Error('Tiempo agotado')),25000)
+  })])
+  if(owner!==boyleOwner||owner!==fbUser?.uid||snapshot.metadata?.fromCache)throw Error('Lectura sin confirmar')
+  if(!snapshot.exists)throw Error('Historial privado pendiente')
+  return snapshot.get('payload')
+ }finally{clearTimeout(timer)}
+}
 /* Adaptador de Boyle y vista móvil. Los datos del sensor se reconstruyen en memoria. */
 const r2Files={}, r2Errors={}
 let r2Window=14
@@ -83,7 +96,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  .rv .br-actions{display:block;margin:4px 0}.rv .br-action{display:grid;grid-template-columns:30% 1fr;gap:7px;align-items:baseline;margin:4px 0;padding:9px;background:var(--bg3)}
  .rv .br-action dt,.rv .br-action dd{font-size:13px;margin:0}.rv details summary{cursor:pointer}
  </style>
- <div class="rv-top"><small>RECOVERY 2.0　·　${date.split('-').reverse().join('/')}</small>
+ <div class="rv-top"><small>RECOVERY 2.1　·　${date.split('-').reverse().join('/')}</small>
  <h2>${p.label}</h2><p>${conclusion}</p>
  <div class="rv-pair">${ring('Fisiología',p.score)}${ring('Disponibilidad',p.ready)}</div>
  <small>Estimación sobre 100 · Confianza ${p.confidence.toLowerCase()}</small></div>
@@ -97,11 +110,15 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  ${notes.map(n=>'<div class="rv-banner warn">'+n+'</div>').join('')}
  <h3>${date===hoyLocal()?'Plan de hoy':'Plan recalculado'}</h3>${boyleActionTiles(p)}
  <small>Movilidad cómoda. Omite cualquier ejercicio que aumente las molestias.</small>`
+ const audit=[['hrv','VFC'],['fc_reposo','Pulso'],['sueno_total_min','Sueño'],['pasos','Pasos'],['zona_moderada_min','Zona moderada'],['zona_vigorosa_min','Zona vigorosa'],['zona_pico_min','Zona pico']].map(([key,title])=>{
+  const field=d.fields[key],when=Date.parse(field.stamp)
+  return '<p><b>'+title+' · '+field.status+'</b><br><small>'+field.source+' · '+date+'<br>'+(Number.isFinite(when)&&when<=Date.now()?'Última lectura de la API hace '+Math.floor((Date.now()-when)/60000)+' min':'Sin hora individual confirmada')+'</small></p>'
+ }).join('')
  const sync=['fit','gar'].map(k=>{
   const file=r2Files[k],stamp=Date.parse(file?.actualizado)
   return '<p>'+(k==='fit'?'Fitbit':'Garmin')+' · '+(r2Errors[k]||'')+(file?' Archivo de '+new Date(stamp).toLocaleString('es-ES')+' · hace '+Math.max(0,Math.floor((Date.now()-stamp)/60000))+' min':' Sin archivo verificado')+'</p>'
  }).join('')
- html+=Object.keys(r2Errors).length?sync:panel("sync","Sincronización · Fitbit y Garmin",sync)
+ html+=(Object.keys(r2Errors).length?sync:'')+panel("sync","Sincronización y calidad de datos",(Object.keys(r2Errors).length?'':sync)+'<p>La hora del archivo indica cuándo se generó. Cada métrica puede tener una antigüedad distinta.</p>'+audit)
  if(compact)return html+'<button class="br-more" onclick="navTo(\'recup\',\'Recuperación\')">Ver métricas y tendencias</button></section>'
  html+='<div class="br-date-nav"><button aria-label="Anterior" onclick="boyleMoveDate(-1)">‹</button><button onclick="boyleMoveDate(0)">Hoy</button><button aria-label="Siguiente" onclick="boyleMoveDate(1)">›</button></div>'
  if(date===hoyLocal())html+='<label><input type="checkbox" '+(p.label==='Descanso elegido'?'checked':'')+' onchange="r2Change(\'rest\',this.checked)"> Elegir descanso hoy en esta pestaña</label>'
@@ -119,6 +136,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  html+=panel('data','Mediciones y procedencia',cards+'<p>Parcial indica que falta la hora individual. El cambio semanal compara dos bloques de siete días.</p>')
  const [h24,h72]=date===hoyLocal()?Recovery2.rollingSleep(r2Files.fit,date,Date.now()):[]
  const variability=Recovery2.stats(rows.slice(0,7).map(x=>x.sueno_total_min))
+ if(h24!=null||h72!=null)html+='<div class="rv-banner neutral">Sueño observado · 24 h: '+fmt(h24)+' min · 72 h: '+fmt(h72)+' min<br><small>Solo tramos disponibles. No se incluyen en la puntuación.</small></div>'
  html+=panel('sleep','Sueño y turnos','<p>Tramos observados en 24 h · '+fmt(h24)+' min · 72 h · '+fmt(h72)+' min. La cobertura puede ser parcial.</p><p>Variación de duración semanal (DE) · '+fmt(variability.n>=5?variability.sd:null)+' min</p><p>Media de tres fechas '+fmt(p.sleepMean)+' min ('+p.coverage+'/3) · media semanal '+fmt(p.mean7)+' min ('+p.days+'/7) · déficit observado '+fmt(p.debt7)+' min.</p>'+
  '<p>Por fecha de despertar. Sin intervalos completos, tres fechas no equivalen a 72 horas móviles. La duración extra no borra el déficit previo.</p>'+
  '<label>Objetivo diario local <select onchange="r2Change(\'sleep\',this.value)">'+Array.from({length:17},(_,i)=>300+i*15).map(t=>'<option '+(r2Target()===t?'selected':'')+' value="'+t+'">'+t+' min</option>').join('')+'</select></label><p>Turno · '+boyleEscape(d.turn||'Sin asignar')+'</p>'+_botonesTurno(date))

@@ -1,0 +1,17 @@
+# Boyle
+
+
+## vEXT_078-beta.2 · 13 de diciembre de 2026
+
+Beta en la aplicación habitual. Se despliegan la interfaz y el motor con lectura de los archivos actuales. Los cambios de recolectores quedan en desarrollo para evitar ampliar el contenido de los archivos públicos.
+
+## vEXT_078-beta.1 · 13 de diciembre de 2026
+
+Rama de desarrollo sobre vEXT_077. Sin despliegue.
+
+- Recovery calcula por separado fisiología y disponibilidad. La valoración lumbar limita la pauta y la pliometría se aplaza.
+- Vista por fecha, objetivos de sueño locales, descanso manual, tendencias y estado por métrica.
+- Carga de 7, 14 y 28 días, con RPE global opcional al terminar una sesión.
+- Importadores con sellos por campo, agrupación del sueño y petición independiente de tiempo en zonas.
+- Se conserva Google, el esquema de valoraciones, el refresco visible cada cinco minutos y la integración con Body Composition.
+- La vista de Recovery sustituye al antiguo informe de estadísticas por turno. El cambio de turno sigue disponible por fecha. Limitaciones y pruebas en RECOVERY.md.

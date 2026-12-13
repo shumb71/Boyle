@@ -1,4 +1,8 @@
 # Boyle
+## vEXT_078-beta.3 · 13 de diciembre de 2026
+
+Doble indicador, comparación con media personal, déficit acumulado, sensaciones y pauta por actividad. Sin cambios en las fórmulas.
+
 
 
 ## vEXT_078-beta.2 · 13 de diciembre de 2026

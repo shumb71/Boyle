@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     def route(r):
         u=urlparse(r.request.url)
         path=Path(u.path.lstrip('/'))
-        if u.hostname=='localhost' and path.name in ['index.html','recovery-ui.js','recovery2.js','body-composition.js','warmup.js']:
+        if u.hostname=='localhost' and (path.name in ['index.html','recovery-ui.js','recovery2.js','body-composition.js','warmup.js'] or (path.parent==Path('warmup-img') and path.suffix=='.webp')):
             r.fulfill(path=path)
         else:
             r.abort()
@@ -85,6 +85,25 @@ with sync_playwright() as pw:
     def score(when,n):
         wu.locator(f'[data-score="{when}"][data-value="{n}"]').click(timeout=1800)
     score('before',0)
+    pair=wu.locator('#wu-walk')
+    pair.locator('summary').click(timeout=3000)
+    assert pair.locator('img').count()==2
+    pair.locator('button').first.click(timeout=3000)
+    viewer=page.locator('dialog.wu-view')
+    assert 'Inicio' in viewer.inner_text()
+    viewer.get_by_text('Ver final').click()
+    assert 'Final' in viewer.inner_text()
+    viewer.get_by_text('Cerrar').click()
+    viewer.wait_for(state='detached',timeout=2000)
+    assert page.evaluate("""async()=>{
+      const keys=Array.from(new Set(['ankle', 'back', 'band', 'bird', 'breath', 'bridge', 'heel', 'hinge', 'hip', 'push', 'reach', 'rock', 'roll', 'side', 'slide', 'squat', 'thorax', 'walk']))
+      return keys.length===18 && (await Promise.all(keys.flatMap(id=>[0,1].map(async i=>{
+        const img=new Image()
+        img.src='./warmup-img/'+id+'-'+i+'.webp'
+        await img.decode()
+        return img.naturalWidth===512
+      })))).every(Boolean)
+    }""")
     assert '16 min' in wu.inner_text()
     assert wu.locator('[data-time=walk]').count()==1
     wu.locator('[data-time=walk]').click(timeout=2000)

@@ -1,4 +1,8 @@
 # Boyle
+## vEXT_080-beta.2 · 14 de diciembre de 2026
+
+Dos ilustraciones ampliables por ejercicio de calentamiento, con indicaciones de inicio y final.
+
 ## vEXT_080-beta.1 · Calentamiento adaptativo
 
 Una rutina de calentamiento en Entreno, ajustada a la sesión y Recovery. Valoraciones lumbares separadas, temporizador, registro de molestias y aproximaciones opcionales. Se conservan las configuraciones anteriores sin aplicarlas.

@@ -1,4 +1,8 @@
 # Boyle
+## vEXT_081-beta.1 · 14 de diciembre de 2026
+
+Preparación según movimientos de la sesión y variantes activas. Seis pares nuevos de imágenes. Ensayo opcional del Hang Clean con pica, sin prescribir kilos.
+
 ## vEXT_080-beta.2 · 14 de diciembre de 2026
 
 Dos ilustraciones ampliables por ejercicio de calentamiento, con indicaciones de inicio y final.

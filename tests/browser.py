@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     page.route('**/*',route)
     page.goto('http://localhost/index.html')
     print(page.title(),errors[:3])
-    assert '080' in page.title()
+    assert '081' in page.title()
     page.evaluate("""()=>{
       boyleOwner='test'; fbUser={uid:'test'}
       const today=hoyLocal(),dias={}
@@ -79,6 +79,25 @@ with sync_playwright() as pw:
       mockWarm(null,'unknown')
     }""")
     wu=page.locator('#warmup-body')
+    results=page.evaluate("""()=>{
+      const rows=[]
+      for(const week of [1,4,7,10])for(const day of ['D1','D2','D3']){
+       const phase=getFaseActual(week)
+       const names=EJS_FASES[phase][day].map(n=>getVarianteActual(n))
+       const p={lumbar:'clear',level:'good',confidence:'Alta',d:{turn:'Libre'}}
+       const ids=(state)=>Warmup.plan(day,names,state,{before:0}).blocks.flatMap(b=>b[1])
+       const main=ids(p)
+       if(new Set(main).size!==main.length||ids({...p,night:true}).includes('clean')||ids({...p,lumbar:'caution'}).includes('clean'))throw Error('control')
+       rows.push([phase,day,main])
+      }
+      return rows
+    }""")
+    for phase,day,ids in results:
+        print(phase,day,' '.join(ids))
+        assert 'clean' in ids
+        assert set({'D1':['kickstand','split','push'],'D2':['wallslide','hinge','reach'],'D3':['squat','row','push']}[day])<=set(ids)
+        if day=='D2':
+            assert ('split' if phase=='F1' else 'squat') in ids
     assert wu.locator('select, article').count()==0
     assert 'Valorar en Hoy' in wu.inner_text()
     page.evaluate("mockWarm(0)")
@@ -96,15 +115,15 @@ with sync_playwright() as pw:
     viewer.get_by_text('Cerrar').click()
     viewer.wait_for(state='detached',timeout=2000)
     assert page.evaluate("""async()=>{
-      const keys=Array.from(new Set(['ankle', 'back', 'band', 'bird', 'breath', 'bridge', 'heel', 'hinge', 'hip', 'push', 'reach', 'rock', 'roll', 'side', 'slide', 'squat', 'thorax', 'walk']))
-      return keys.length===18 && (await Promise.all(keys.flatMap(id=>[0,1].map(async i=>{
+      const keys=Array.from(new Set(['ankle', 'back', 'band', 'bird', 'breath', 'bridge', 'heel', 'hinge', 'hip', 'push', 'reach', 'rock', 'roll', 'side', 'slide', 'squat', 'thorax', 'walk','clean','row','wallslide','flexor','split','kickstand']))
+      return keys.length===24 && (await Promise.all(keys.flatMap(id=>[0,1].map(async i=>{
         const img=new Image()
         img.src='./warmup-img/'+id+'-'+i+'.webp'
         await img.decode()
         return img.naturalWidth===512
       })))).every(Boolean)
     }""")
-    assert '16 min' in wu.inner_text()
+    assert wu.locator('#wu-clean,#wu-kickstand,#wu-split,#wu-push').count()==4
     assert wu.locator('[data-time=walk]').count()==1
     wu.locator('[data-time=walk]').click(timeout=2000)
     assert 'Parar' in wu.inner_text()

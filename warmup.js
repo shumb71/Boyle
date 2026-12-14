@@ -1,6 +1,12 @@
 // Adaptación personal. Las marcas y el temporizador no alteran las series de fuerza.
 const Warmup = (()=>{
  const catalog={
+ flexor:['Flexor de cadera en media rodilla',60,'Con apoyo acolchado, mantén el tronco alto. Avanza poco la pelvis sin arquear la espalda. 3 respiraciones por lado.'],
+ split:['Split squat con apoyo',60,'Con una mano en un apoyo estable, baja en vertical hasta un rango cómodo y vuelve. 4 por lado, sin peso.'],
+ kickstand:['Bisagra con apoyo',60,'Una mano en una silla estable. Deja la punta del pie trasero en el suelo. Lleva la cadera atrás sin girar el tronco. 4 por lado.'],
+ wallslide:['Deslizamiento en pared',60,'De cara a la pared, desliza las manos hacia arriba sin arquear la espalda. 5 repeticiones cómodas.'],
+ row:['Remo sentado con banda',60,'Banda ligera bien anclada a la altura del pecho. Acerca los codos al cuerpo sin balancearte. 6 repeticiones.'],
+ clean:['Hang Clean · ensayo de posiciones',90,'Solo si estás sin molestias y ya dominas el gesto. Con una pica ligera, repasa por separado el inicio desde mitad del muslo y la recepción. 2 rondas de 3 ensayos tranquilos, sin salto ni carga. Las imágenes muestran las posiciones, no el tirón.'],
  walk:['Marcha cómoda',180,'Camina en llano o pedalea con poca resistencia. Empieza despacio.'],
  roll:['Rodillo · glúteos',60,'Presión suave, 30 s por lado. Evita la zona lumbar.','Foam roll gluteo y TFL','4.6'],
  back:['Rodillo · dorsal alta',60,'Pases suaves por la espalda alta, sin presionar cuello ni zona lumbar.','Foam roll toracica'],
@@ -21,6 +27,12 @@ const Warmup = (()=>{
  heel:['Elevación de talones',60,'Con apoyo estable, sube y baja los talones 6 veces.']
  }
  const poses={
+ flexor:['Tronco erguido','Pelvis un poco hacia delante'],
+ split:['Pies escalonados','Desciende con apoyo'],
+ kickstand:['Punta trasera apoyada','Cadera atrás sin girar'],
+ wallslide:['Codos doblados','Manos hacia arriba'],
+ row:['Brazos extendidos','Codos junto al tronco'],
+ clean:['Pica a mitad del muslo','Recepción sobre los hombros'],
   walk:['De pie, hombros sueltos','Da un paso cómodo'],
   roll:['Apoya los glúteos','Rueda unos centímetros'],
   back:['Apoya la zona dorsal','Extiende suavemente'],
@@ -79,21 +91,40 @@ const Warmup = (()=>{
   if(!Number.isInteger(before)||before<0||p.lumbar==='unknown'||p.level==='unknown')return {reason:'Completa la valoración de hoy en Recovery y registra cómo está tu lumbar antes de empezar.'}
   const amber=p.lumbar==='caution'||before>0||after>0
   const easy=amber||p.night||p.d.turn==='Noche'||p.level!=='good'||p.confidence==='Baja'
-  const specific=[]
-  for(const name of names){
-   if(/lateral squat|lateral lunge|jump|salto/i.test(name))continue
-   const id=/clean|deadlift|rdl|bisagra|peso muerto|swing|hip thrust/i.test(name)?'hinge':
-    /squat|lunge|sentadilla|step.up|zancada/i.test(name)?'squat':
-    /bench|press|flexion|empuje/i.test(name)?'push':
-    /chin|pull|row|remo|dominada/i.test(name)?'band':null
-   if(id&&!specific.includes(id))specific.push(id)
+  // La selección se basa en los movimientos de la sesión, incluidas las variantes.
+  const has=re=>names.some(n=>re.test(n))
+  const clean=has(/hang clean|cargada colgada/i)
+  const unilateral=has(/single.leg rdl|single.leg straight|unipodal|rumano unilateral/i)
+  const split=has(/split squat|rfess|búlgara|zancada atrás/i)
+  const squat=names.some(n=>!/lateral|jump|split|salto/i.test(n)&&/squat|sentadilla/i.test(n))
+  const hinge=has(/trap bar deadlift|peso muerto|deadlift|swing|bisagra|hip thrust/i)
+  const vertical=has(/chin.up|pull.up|dominada|jalón/i)
+  const row=has(/\brow\b|remo/i)
+  const press=has(/bench|press banca|press de|flexiones|empuje/i)
+  const focus=[unilateral&&'bisagra unilateral',split&&'zancada',squat&&'sentadilla',hinge&&'bisagra',vertical&&'tracción vertical',row&&'remo',press&&'empuje'].filter(Boolean)
+  const blocks=[]
+  const used=new Set()
+  function add(title,items){
+   const list=items.filter(id=>id&&!used.has(id)&&used.add(id))
+   if(list.length)blocks.push([title,list])
   }
-  const blocks=amber?[['Activación suave',['walk']],['Movilidad con apoyo',['ankle','reach','heel']],['Control',['breath','slide']]]:
-   [['Activación',['walk']],...(!easy?[['Rodillo opcional',['roll','back']]]:[]),
-   ['Movilidad',easy?['ankle','hip','slide']:['ankle','rock','thorax','hip']],
-   ['Estabilidad',easy?['bird','bridge']:['bird','bridge','side']],
-   ['Preparación específica',[...new Set([...specific,'reach','heel','slide'])].slice(0,3)]]
-  return {blocks,amber,easy,first:names.find(n=>/^(bench press|press banca|trap bar deadlift|goblet squat|front squat|back squat)$/i.test(n))}
+  add('Activación general',['walk'])
+  if(amber){
+   add('Movilidad con apoyo',['ankle','reach','heel'])
+   add('Control suave',['breath','slide'])
+  }else{
+   if(!easy)add('Rodillo selectivo · opcional',[unilateral||hinge?'roll':'back'])
+   add('Movilidad',[!easy&&'flexor','ankle',!easy&&(squat?'rock':'thorax'),vertical?'wallslide':'slide'])
+   add('Estabilidad y activación',[vertical?'side':'bird','bridge',!easy&&press&&'band'])
+   add('Dinámico sin impacto',['hip',!easy&&'heel'])
+   add('Ensayo de la sesión',[
+    unilateral&&!easy?'kickstand':(hinge||unilateral||clean)&&'hinge',
+    split&&!easy&&'split', (squat||(split&&easy))&&'squat',
+    row&&'row',vertical&&'reach',press&&'push'])
+   if(clean&&!easy)add('Técnica con pica · opcional',['clean'])
+  }
+  return {blocks,amber,easy,clean,focus:focus.join(' · '),first:names.find(n=>/^(bench press|press banca|trap bar deadlift|goblet squat|front squat|back squat)$/i.test(n))}
+
  }
  function context(){
   const date=hoyLocal(),day=getDiaBoyle(),uid=boyleOwner
@@ -130,9 +161,9 @@ const Warmup = (()=>{
  .wu-view{box-sizing:border-box;width:min(94vw,540px);max-height:94dvh;text-align:center;border:0;border-radius:18px;background:white;color:#153746;padding:16px}
  .wu-view img{max-height:58dvh;object-fit:contain}
  .wu-view button{background:#126959;color:white;border:0;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}
- .wu-view::backdrop{background:#081a27bb}.wu aside{background:var(--bg3);border-left:4px solid var(--orange);padding:10px;border-radius:8px}.wu summary{padding:6px 0;font-weight:600}.wu h4{margin:16px 0 2px;color:var(--text2)}</style><div class="wu"><strong>Boyle · Calentamiento adaptativo</strong>`
+ .wu-view::backdrop{background:#081a27bb}.wu aside{background:var(--bg3);border-left:4px solid var(--orange);padding:10px;border-radius:8px}.wu summary{padding:6px 0;font-weight:600}.wu h4{margin:16px 0 2px;color:var(--text2)}</style><div class="wu"><strong>Boyle · Preparación de la sesión</strong>`
   if(p){
-   html+=`<p>${esc(c.day||'Descanso')} · ${esc(p.d.turn||'Sin turno')} · ${esc(p.label)}</p>`
+   html+=`<p>${esc(c.day||'Descanso')} · ${esc(getFaseActual(ST.sem))} · ${esc(p.d.turn||'Sin turno')} · ${esc(p.label)}</p>`
    if(p.lumbar==='unknown'||p.level==='unknown'||boyleDraft?.date===hoyLocal())html+='<button data-go>Valorar en Hoy</button>'
    if(c.day&&!boylePending[hoyLocal()]&&boyleDraft?.date!==hoyLocal()&&!halted(hoyLocal())&&p.level!=='low'&&p.level!=='unknown'&&!boyleSyncError&&navigator.onLine&&p.lumbar!=='unknown'&&r.before==null)html+=rating('before','Lumbar antes')+'<small>0 sin dolor · 5 máximo. Se guarda aparte de Recovery.</small>'
   }
@@ -141,6 +172,8 @@ const Warmup = (()=>{
   if(blocks){
    const mins=ids.reduce((sum,id)=>sum+catalog[id][1],0)/60
    html+=`<p><b>${c.amber?'Con apoyo · lumbar ámbar':c.easy?'Suave · turno o recuperación':'Sesión habitual'} · ${mins.toLocaleString('es-ES')} min</b></p>
+   ${!c.amber&&c.focus?'<p>Hoy preparas · '+esc(c.focus)+'</p>':''}
+   ${c.clean?'<aside>'+(c.easy?'Sin Hang Clean ni trabajo explosivo en esta propuesta.':'Hang Clean · ensayo con pica al final. No pases directamente al peso de trabajo. Si hay molestias, omítelo.')+'</aside>':''}
    <aside>Sin saltos ni sentadilla lateral. Si aumenta el dolor, detente. Los tiempos incluyen descansos. Puedes omitir cualquier paso.</aside>`
    for(const [title,list] of blocks){
     html+='<h4>'+title+'</h4>'
@@ -152,9 +185,10 @@ const Warmup = (()=>{
     }
    }
    if(r.after==null)html+='<p>Lumbar antes · '+esc(r.before)+'/5</p>'+rating('after','Lumbar al terminar')
+   if(c.clean&&!c.easy&&r.after===0)html+='<p>Si estás sin síntomas y tienes la técnica revisada, progresa desde carga ligera antes de tus series. La valoración no autoriza automáticamente el Hang Clean.</p>'
    if(r.after==null)html+='<p>Vuelve a valorar la zona lumbar antes de la aproximación.</p>'
-   else if(c.easy||!c.first)html+='<p>Ensaya el gesto sin carga solo si es cómodo. Sin propuesta automática de kilos.</p>'
-   else html+=`<p>Aproximación opcional · ${esc(c.first)}. Usa el peso de trabajo previsto, no tu máximo. Redondea hacia abajo según tu material.</p><input aria-label="Peso previsto en kg" type="number" min="0" max="500" step="any" value="${esc(kg)}"> kg<p id="wu-ramp">${ramp()}</p>`
+   else if(c.easy||!c.first)html+='<p>Sin propuesta automática de kilos. Mantén solo movimientos cómodos.</p>'
+   else html+=`<p>Aproximación opcional solo para ${esc(c.first)}, justo antes de ese ejercicio. Usa el peso de trabajo previsto, no tu máximo. Redondea hacia abajo según tu material.</p><input aria-label="Peso previsto en kg" type="number" min="0" max="500" step="any" value="${esc(kg)}"> kg<p id="wu-ramp">${ramp()}</p>`
   }
   if(r.after!=null||r.stop||r.halt)html+='<p>Lumbar antes · '+esc(r.before??'—')+'/5 · después · '+esc(r.after??'—')+'/5</p>'
   if(r.stop&&Object.hasOwn(catalog,r.stop))html+='<p>Molestia registrada · '+catalog[r.stop][0]+'</p>'

@@ -2,7 +2,7 @@ name: Fitbit Sync
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/fitbit_sync.yml']
+    paths: ['.github/workflows/fitbit_sync.yml', 'sensors/fitbit_sync.py']
   schedule:
     - cron: '32 3 * * *'
   workflow_dispatch: {}

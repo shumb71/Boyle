@@ -1,7 +1,7 @@
 # Boyle
-## vEXT_079-beta.2 · En desarrollo
+## vEXT_079-beta.2 · 14 de diciembre de 2026
 
-Diagnóstico privado de la última consulta de zonas de Google Health. Sin cambios en las puntuaciones.
+Diagnóstico privado de la última consulta de zonas de Google Health. Sin cambios en las puntuaciones. El flujo Fitbit se ejecuta también al actualizar el recolector en main.
 
 ## vEXT_079-beta.1 · Recovery 2.1 en desarrollo
 

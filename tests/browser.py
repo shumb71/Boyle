@@ -24,6 +24,7 @@ with sync_playwright() as pw:
       boyleOwner='test'; fbUser={uid:'test'}
       const today=hoyLocal(),dias={}
       for(let i=0;i<60;i++)dias[Recovery2.shift(today,-i)]={hrv:42,fc_reposo:55,sueno_total_min:450}
+      dias[Recovery2.shift(today,-1)].sueno_total_min=537
       r2Receive('fit',{dias,actualizado:new Date().toISOString()})
       r2Receive('gar',{dias:{[today]:{}},actualizado:new Date().toISOString()})
       ST.garminHist={};mergeDiaGarmin(today,{hrv:72});mergeDiaFitbit(today,{pasos:1})
@@ -38,6 +39,25 @@ with sync_playwright() as pw:
     page.wait_for_function("()=>!!savedTest.recoveryCheckins",timeout=2000)
     assert page.evaluate("boyleRecovery().lumbar")== 'limited'
     assert page.evaluate("boyleRecovery().allowImpact")==False
+    page.evaluate("boyleGate(true);goTo('recup',null)")
+    nav=page.locator('#boyle-rec-details .rv-nav')
+    date=nav.locator('time')
+    today=page.evaluate('hoyLocal()')
+    assert date.get_attribute('datetime')==today
+    assert nav.locator('button').nth(1).is_disabled()
+    panel=page.locator('#boyle-rec-details [data-br-panel=data]')
+    panel.locator('summary').click(timeout=3000)
+    nav.locator('button').first.click(timeout=3000)
+    yesterday=page.evaluate("Recovery2.shift(hoyLocal(),-1)")
+    assert date.inner_text()=='/'.join(reversed(yesterday.split('-')))
+    assert 'Sueño · 8 h 57 min' in panel.inner_text()
+    assert '+1 h 27 min' in panel.inner_text()
+    assert page.evaluate('[null,0,59.9,-20.4].map(v=>r2Duration(v))')==['—','0 h 0 min','1 h 0 min','−0 h 20 min']
+    nav.locator('button').nth(1).click(timeout=3000)
+    assert date.get_attribute('datetime')==today
+    nav.locator('button').first.click(timeout=3000)
+    nav.get_by_text('Hoy',exact=True).click(timeout=3000)
+    assert date.get_attribute('datetime')==today
     page.evaluate("""()=>{boyleMoveDate(-1);r2Change('days',28)}""")
     assert page.evaluate('boyleActiveRecoveryDate()!==hoyLocal()')
     assert page.locator('#boyle-rec-details svg').count()>=3

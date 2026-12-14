@@ -1,4 +1,8 @@
 # Boyle
+## vEXT_079-beta.3 · 14 de diciembre de 2026
+
+Fecha visible al navegar por Recovery. Sueño, medias, cambios y déficit en horas y minutos.
+
 ## vEXT_079-beta.2 · 14 de diciembre de 2026
 
 Diagnóstico privado de la última consulta de zonas de Google Health. Sin cambios en las puntuaciones. El flujo Fitbit se ejecuta también al actualizar el recolector en main.

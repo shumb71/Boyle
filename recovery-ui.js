@@ -27,7 +27,10 @@ function r2Target(){
  return t>=240&&t<=720?t:450
 }
 function r2Model(){
- return Recovery2.model({fit:r2Files.fit,gar:r2Files.gar,today:hoyLocal(),target:r2Target(),check:boyleReadCheckin,
+ return Recovery2.model({fit:r2Files.fit,gar:r2Files.gar,today:hoyLocal(),target:r2Target(),check:date=>{
+   const c=boyleReadCheckin(date)
+   return c?{...c,response:Warmup.response(date)}:null
+ },
    session:d=>ST.historialFechas?.[d],turn:turnoEfectivo,catG:catGarmin,catF:catFitbit,hidden:ST.actividadesFitbitOcultas,signal:recRpeSenal})
 }
 function boyleRecovery(date=hoyLocal()){
@@ -35,7 +38,7 @@ function boyleRecovery(date=hoyLocal()){
  if(date===hoyLocal()&&sessionStorage.getItem('r2Rest:'+boyleOwner)===date){
    p.level='low';p.label='Descanso elegido';p.plan=['Descanso de fuerza','Descanso']
  }
- if(date===hoyLocal()&&Warmup.halted(date)){
+ if(Warmup.halted(date)){
    p.level='low';p.label='Pausa por molestias';p.plan=['Aplaza la fuerza','Detente y reevalúa las molestias'];p.allowImpact=false
  }
  return {...p,model}
@@ -69,7 +72,7 @@ function r2Graph(values,label,show=String){
 function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  const {d,rows,date}=p,fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):'—'
  const panel=(id,title,body)=>'<details class="br-factors" data-br-panel="'+id+'" '+(open.includes(id)?'open':'')+'><summary>'+title+'</summary>'+body+'</details>'
- const lumbar={unknown:'Sin valorar',limited:'Rojo · aplaza la fuerza',caution:'Ámbar · adapta los movimientos',clear:'Verde · sin dolor declarado'}[p.lumbar]
+ const lumbar={unknown:'Sin valorar',limited:'Rojo · aplaza la fuerza',caution:'Ámbar · adapta los movimientos',clear:'Verde · sin síntomas actuales'}[p.lumbar]
  const c=d.check, num=(x,n=0)=>x==null?'—':x.toLocaleString('es-ES',{maximumFractionDigits:n})
  const clock=r2Duration
  const displayDate=date.split('-').reverse().join('/')
@@ -92,7 +95,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  }
  const scale=(name,v,tone)=>`<div class="${tone}">${name} <b>${v}/5</b><div class="rv-scale">${Array.from({length:5},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')}</div></div>`
  const notes=[p.cost?'Esfuerzo reciente elevado · −'+p.cost+' puntos':'',p.consecutive?'Tras noches consecutivas':p.night?'Tras turno nocturno':p.transition?'Cambio de turno':'',p.work?'Ajuste por noche · −'+p.work+' puntos':''].filter(Boolean)
- const conclusion=p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El dolor lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para calcular tu disponibilidad.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'La disponibilidad es baja. Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
+ const conclusion=p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para calcular tu disponibilidad.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'La disponibilidad es baja. Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
  let html=`<section class="card br-panel br-${p.level} rv">
  <style>
  .rv{font-size:14px;line-height:1.4;overflow-wrap:anywhere;--ink:var(--text);--muted:var(--text2);--line:var(--border2)}
@@ -111,7 +114,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  .rv-feel{margin:14px 0;font-size:12px}.rv-feel>div{flex:1}.rv-scale{gap:3px;margin-top:5px}.rv-scale i{flex:1;height:6px;border-radius:3px;background:var(--line)}.rv-scale .on{background:var(--tone)}
  .rv .br-actions{display:block;margin:4px 0}.rv .br-action{display:grid;grid-template-columns:30% 1fr;gap:7px;align-items:baseline;margin:4px 0;padding:9px;background:var(--bg3)}
  .rv .br-action dt,.rv .br-action dd{font-size:13px;margin:0}.rv details summary{cursor:pointer}
- .rv .rv-nav{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:5;justify-content:center;flex-wrap:wrap;background:var(--bg2);padding:6px 0;margin-bottom:8px;border-bottom:1px solid var(--border2)}
+ .rv .rv-nav{position:static;justify-content:center;flex-wrap:wrap;background:var(--bg2);padding:6px 0;margin-bottom:8px;border-bottom:1px solid var(--border2)}
  .rv-nav time{font-weight:700;font-variant-numeric:tabular-nums}
  .rv .rv-nav button:last-child{font-size:14px;padding:0 6px}
  </style>${nav}
@@ -119,7 +122,8 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  <h2>${p.label}</h2><p>${conclusion}</p>
  <div class="rv-pair">${ring('Fisiología',p.score)}${ring('Disponibilidad',p.ready)}</div>
  <small>Estimación sobre 100 · Confianza ${p.confidence.toLowerCase()}</small></div>
- <div class="rv-banner ${lumbarTone}">Lumbar ${c?c.pain+'/5':''} · ${lumbar}</div>
+ <div class="rv-banner ${lumbarTone}">${!c?'Lumbar':c.stiffness==null?'Lumbar anterior '+c.pain+'/5':'Rigidez '+c.stiffness+'/5 · Dolor '+c.pain10+'/10'} · ${lumbar}</div>
+ ${c?.response?.text?'<p>'+boyleEscape(c.response.text)+'</p>':''}
  <h3>Mediciones y media de 28 días</h3>
  ${metric('VFC','hrv',p.hz,p.hz<-.5)}
  ${metric('Pulso en reposo','fc_reposo',p.rz,p.rz>.5)}
@@ -173,6 +177,6 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  html+=panel('load','Carga registrada',p.periods.map(a=>'<div class="br-metric"><b>'+a.n+' días</b><br>Fuerza '+fmt(a.strength)+' días · '+fmt(a.duration)+' min de sesiones Boyle · series '+fmt(a.sets)+' · efectivas '+fmt(a.effective)+'<br>RPE medio '+fmt(a.rpe,1)+' · RIR '+fmt(a.rir,1)+' · carga interna '+fmt(a.internal)+' UA<br>Actividad '+fmt(a.activity)+' min · cardio '+fmt(a.cardio)+' min · zonas '+fmt(a.zones,1)+' min ('+a.zoneDays+'/'+a.n+' días)<br>Duplicados agrupados '+a.duplicates+' · días dudosos '+a.uncertain+'</div>').join('')+'<p>Solo registros observados. Las actividades dudosas de Fitbit se excluyen del total. Sin zonas completas no se calcula un objetivo pendiente.</p>')
  const hist=Array.from({length:r2Window},(_,i)=>p.model.evaluate(Recovery2.shift(date,i+1-r2Window)))
  html+=panel('charts','Evolución','<select aria-label="Periodo" onchange="r2Change(\'days\',this.value)">'+[7,14,28].map(n=>'<option value="'+n+'" '+(n===r2Window?'selected':'')+'>'+n+' días</option>').join('')+'</select><p>'+hist[0].date+' → '+date+'</p>'+
- [['VFC (ms)',x=>x.d.hrv],['Pulso (lpm)',x=>x.d.fc_reposo],['Sueño',x=>x.d.sueno_total_min,clock],['Déficit 7 días',x=>x.days===7?x.debt7:null,clock],['Fisiología',x=>x.score],['Disponibilidad',x=>x.ready],['Carga interna (UA)',x=>x.d.load.internal],['Actividad (min)',x=>x.d.load.activity],['Lumbar (0–5)',x=>x.d.check?.pain]].map(([l,get,show])=>r2Graph(hist.map(get),l,show)).join(''))
- return html+panel('how','Cómo se calcula','<p>40 % VFC, 20 % pulso y 40 % sueño. Se requieren 14 registros anteriores de VFC y pulso y tres fechas de sueño. Disponibilidad combina 75 % de fisiología y 25 % de sensaciones, con ajustes por esfuerzo y turno. La zona lumbar limita la pauta de forma independiente. No es una medición clínica.</p>')+'</section>'
+ [['VFC (ms)',x=>x.d.hrv],['Pulso (lpm)',x=>x.d.fc_reposo],['Sueño',x=>x.d.sueno_total_min,clock],['Déficit 7 días',x=>x.days===7?x.debt7:null,clock],['Fisiología',x=>x.score],['Disponibilidad',x=>x.ready],['Carga interna (UA)',x=>x.d.load.internal],['Actividad (min)',x=>x.d.load.activity],['Rigidez (0–5)',x=>x.d.check?.stiffness??null],['Dolor (0–10)',x=>x.d.check?.pain10??null],['Lumbar anterior (0–5)',x=>x.d.check?.stiffness==null?x.d.check?.pain??null:null]].map(([l,get,show])=>r2Graph(hist.map(get),l,show)).join(''))
+ return html+panel('how','Cómo se calcula','<p>40 % VFC, 20 % pulso y 40 % sueño. Se requieren 14 registros anteriores de VFC y pulso y tres fechas de sueño. Disponibilidad combina 75 % de fisiología y 25 % de sensaciones, con ajustes por esfuerzo y turno. La zona lumbar limita la pauta por separado. Regla orientativa de pausa si aumenta la rigidez o el dolor durante el calentamiento, si la rigidez alcanza 4 de 5 o el dolor alcanza 5 de 10. Solo la rigidez inicial de 1–2 sin dolor puede dejar de limitar la fuerza tras terminar sin síntomas. Esto no habilita movimientos explosivos. No es una medición clínica.</p>')+'</section>'
 }

@@ -20,6 +20,16 @@ assert.equal(run({fit:null}).score,null)
 assert.equal(run().periods[0].zones,null)
 assert.equal(R.shift(today,1),'2025-03-31')
 assert.equal(R.validDate('2025-02-29'),false)
+const lumbarTest=(stiffness,pain10,response={})=>run({check:()=>({...good,stiffness,pain10,response})})
+assert.equal(lumbarTest(2,0).level,'mid')
+assert.equal(lumbarTest(2,0,{resolved:true}).level,'good')
+assert.equal(lumbarTest(2,1,{resolved:true}).level,'mid')
+assert.equal(lumbarTest(0,0,{active:true}).level,'mid')
+assert.equal(lumbarTest(0,0,{stop:true}).level,'low')
+assert.equal(lumbarTest(4,0).level,'low')
+assert.equal(lumbarTest(0,5).level,'low')
+assert.equal(lumbarTest(2,0,{resolved:true}).score,base.score)
+
 const d=days[today]
 for(const x of [null,1000,0,-1,'42',Infinity]){d.hrv=x;assert.equal(run().score,null)}
 d.hrv=23;assert(run().score<base.score)

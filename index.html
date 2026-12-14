@@ -10,15 +10,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_081-beta.1</title>
+<title>Entreno Boyle vEXT_082-beta.1</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./recovery2.js?v=81b1"></script>
-<script src="./warmup.js?v=81b1"></script>
-<script src="./recovery-ui.js?v=81b1"></script>
+<script src="./recovery2.js?v=82b1"></script>
+<script src="./warmup.js?v=82b1"></script>
+<script src="./recovery-ui.js?v=82b1"></script>
 <script src="./body-composition.js?v=1" defer></script>
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -694,7 +694,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_081b1', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_082b1', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -719,7 +719,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_081-beta.1</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_082-beta.1</div>
       </div>
     </div>
     <div id="boyle-hoy"></div>
@@ -5101,16 +5101,16 @@ function toggleEnf(bodyId,btnId){
 function boyleWeekly(h=hoyLocal()){return r2Model().evaluate(h).periods}
 function boyleCheckin(){
  var date=hoyLocal(), d=(boyleDraft?.date===date?boyleDraft.values:boyleReadCheckin(date))||{};
- return '<div class="card" id="br-checkin" data-date="'+date+'"><div class="card-lbl">Valoración de hoy</div><div style="font-size:12px;color:var(--text3)">Dolor, fatiga y estrés de 0 (ninguno) a 5 (máximo). Energía de 1 (baja) a 5 (alta).</div>'+[['pain','Dolor lumbar',0,5],['fatigue','Fatiga',0,5],['stress','Estrés',0,5],['energy','Energía',1,5]].map(x=>'<div style="margin:12px 0"><div style="font-size:13px;font-weight:600;margin-bottom:6px">'+x[1]+'</div><div style="display:flex;gap:6px" role="group" aria-label="'+x[1]+'"><input type="hidden" id="br-'+x[0]+'" value="'+(d[x[0]]??'')+'">'+Array.from({length:x[3]-x[2]+1},(_,i)=>i+x[2]).map(v=>'<button type="button" aria-pressed="'+(d[x[0]]===v)+'" onclick="boylePick(this,'+v+')" style="flex:1;min-height:38px;border:1px solid var(--border2);border-radius:8px;color:'+(d[x[0]]===v?'white':'var(--text)')+';background:'+(d[x[0]]===v?'var(--blue)':'var(--bg3)')+'">'+v+'</button>').join('')+'</div></div>').join('')+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:white;font-weight:600" onclick="boyleSaveCheckin()">Guardar valoración de hoy</button><div id="br-saved" role="status" style="font-size:12px;margin-top:8px;color:var(--green-text)">'+boyleCheckinStatus(date)+'</div></div>';
+ return '<div class="card" id="br-checkin" data-date="'+date+'"><div class="card-lbl">Valoración de hoy</div><div style="font-size:12px;color:var(--text3)">Rigidez · 0 ninguna, 1 ligera, 2 zona cargada, 3 evidente, 4 importante, 5 limitación funcional. Dolor · 0 ninguno, 10 máximo. Fatiga y estrés de 0 a 5. Energía de 1 (baja) a 5 (alta).</div>'+[['stiffness','Rigidez lumbar',0,5],['pain10','Dolor lumbar',0,10],['fatigue','Fatiga',0,5],['stress','Estrés',0,5],['energy','Energía',1,5]].map(x=>'<div style="margin:12px 0"><div style="font-size:13px;font-weight:600;margin-bottom:6px">'+x[1]+'</div><div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="'+x[1]+'"><input type="hidden" id="br-'+x[0]+'" value="'+(d[x[0]]??'')+'">'+Array.from({length:x[3]-x[2]+1},(_,i)=>i+x[2]).map(v=>'<button type="button" aria-pressed="'+(d[x[0]]===v)+'" onclick="boylePick(this,'+v+')" style="flex:1 0 36px;min-height:42px;border:1px solid var(--border2);border-radius:8px;color:'+(d[x[0]]===v?'white':'var(--text)')+';background:'+(d[x[0]]===v?'var(--blue)':'var(--bg3)')+'">'+v+'</button>').join('')+'</div></div>').join('')+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:white;font-weight:600" onclick="boyleSaveCheckin()">Guardar valoración de hoy</button><div id="br-saved" role="status" style="font-size:12px;margin-top:8px;color:var(--green-text)">'+boyleCheckinStatus(date)+'</div></div>';
 }
 
-const boyleFields = ['pain','fatigue','stress','energy'];
+const boyleFields = ['stiffness','pain10','fatigue','stress','energy'];
 let boyleOwner = null, boyleStop = null, boyleSyncing = false;
 let boyleRemote = {}, boylePending = {}, boyleDraft = null, boyleSyncError = false;
 
 function boyleValidCheckin(entry){
-  return entry && Number.isFinite(entry.timestamp) && boyleFields.every(key =>
-    Number.isInteger(entry[key]) && entry[key] >= (key==='energy'?1:0) && entry[key] <= 5);
+  return entry && Number.isFinite(entry.timestamp) && (entry.stiffness==null && entry.pain10==null ? ['pain','fatigue','stress','energy'] : boyleFields).every(key =>
+    Number.isInteger(entry[key]) && entry[key] >= (key==='energy'?1:0) && entry[key] <= (key==="pain10"?10:5));
 }
 
 function boyleReadCheckin(date){
@@ -5150,10 +5150,10 @@ function boyleDateLabel(date){
 
 function boyleHistoricalCheckin(date){
  const d = boyleReadCheckin(date);
- const items = d ? [['Dolor lumbar',d.pain],['Fatiga',d.fatigue],['Estrés',d.stress],['Energía',d.energy]] : [];
+ const items = d ? [...(d.stiffness==null?[['Lumbar anterior',d.pain]]:[['Rigidez',d.stiffness],['Dolor',d.pain10]]),['Fatiga',d.fatigue],['Estrés',d.stress],['Energía',d.energy]] : [];
  return '<section class="card br-panel"><div class="card-lbl">Valoración del día</div>'
    +(d?'<dl class="br-metrics">'+items.map(([title,value])=>'<div class="br-metric"><dt>'+title
-      +'</dt><dd>'+value+'/5</dd></div>').join('')+'</dl>':'<p class="br-caption">Sin valoración registrada</p>')
+      +'</dt><dd>'+value+(title==='Dolor'?'/10':'/5')+'</dd></div>').join('')+'</dl>':'<p class="br-caption">Sin valoración registrada</p>')
    +'</section>';
 }
 
@@ -5286,8 +5286,10 @@ function boyleSaveCheckin(){
     const value = document.getElementById('br-'+key).value;
     return [key,value===''?NaN:Number(value)];
   }));
+  // Compatibilidad con clientes anteriores. Las vistas nuevas leen las dos escalas originales.
+  entry.pain=Math.max(entry.stiffness,Math.ceil(entry.pain10/2));
   entry.timestamp = Math.max(Date.now(), (boyleReadCheckin(date)?.timestamp || 0)+1);
-  if(!boyleValidCheckin(entry)){ status.textContent = 'Completa las cuatro valoraciones.'; return; }
+  if(!boyleValidCheckin(entry)){ status.textContent = 'Completa las cinco valoraciones.'; return; }
   const next = {...boylePending,[date]:entry};
   try {
     localStorage.setItem(boylePendingKey(boyleOwner),JSON.stringify(next));
@@ -11283,7 +11285,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_081-beta.1';
+const APP_VERSION='vEXT_082-beta.1';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

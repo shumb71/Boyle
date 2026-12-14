@@ -83,13 +83,26 @@ const Warmup = (()=>{
  function halted(date){
   return Object.entries(remote).some(([k,r])=>k.startsWith(date+'_')&&(r?.halt||r?.stop))
  }
+ function describe(r){
+  const pair=k=>r[k]+'/5 de rigidez · '+r[k+'Pain']+'/10 de dolor'
+  if(r.beforePain==null)return 'Escala anterior · '+(r.before??'—')+'/5 → '+(r.after??'—')+'/5'
+  const state=r.worse?'Ha empeorado':r.after==null?'Sin reevaluar':r.after===r.before&&r.afterPain===r.beforePain?'Sigue igual':r.after||r.afterPain?'Ha mejorado':'Ha desaparecido'
+  return 'Antes · '+pair('before')+(r.after!=null?' → Después · '+pair('after'):'')+' · '+state
+ }
+ function response(date){
+  const rows=Object.entries(remote).filter(([k,r])=>k.startsWith(date+'_')&&r?.before!=null).map(([,r])=>r)
+  const active=rows.some(r=>(r.after??r.before)>0||(r.afterPain??r.beforePain)>0||r.beforePain>0||r.before>=3)
+  return {stop:halted(date),active,resolved:!active&&rows.length>0&&rows.every(r=>r.after===0&&r.afterPain===0),text:rows.map(describe).join(' · ')}
+ }
  function plan(day,names,p,record){
   const before=record.before, after=record.after
-  const stop=record.halt||record.stop||after>before||after>=3||before>=3||p.lumbar==='limited'||p.level==='low'
+  const stop=record.halt||record.stop||after>before||after>=(record.beforePain==null?3:4)||before>=(record.beforePain==null?3:4)||record.beforePain>=5||record.afterPain>=5||p.lumbar==='limited'||p.level==='low'
   if(stop)return {reason:'Pausa el calentamiento de fuerza. '+(record.worse||record.stop||after>before?'Se han registrado molestias.':'Recovery indica descanso o el semáforo lumbar está en rojo.')}
   if(!day||!names.length)return {reason:'Sin sesión de fuerza programada. Puedes elegir un paseo cómodo si lo toleras.'}
   if(!Number.isInteger(before)||before<0||p.lumbar==='unknown'||p.level==='unknown')return {reason:'Completa la valoración de hoy en Recovery y registra cómo está tu lumbar antes de empezar.'}
-  const amber=p.lumbar==='caution'||before>0||after>0
+  const check=p.d.check
+  const amber=p.lumbar==='caution'||before>0||after>0||record.beforePain>0||record.afterPain>0||check?.stiffness>0
+  const reasons=[amber&&('Zona lumbar · '+(check?.stiffness!=null?'valoración inicial de rigidez '+check.stiffness+'/5 y dolor '+check.pain10+'/10':'precaución')+' · '+describe(record)),(p.night||p.d.turn==='Noche')&&'Turno nocturno reciente o actual',p.ready<75&&p.ready!=null&&('Disponibilidad '+p.ready+'/100'),p.confidence==='Baja'&&'Confianza baja'].filter(Boolean).join(' · ')
   const easy=amber||p.night||p.d.turn==='Noche'||p.level!=='good'||p.confidence==='Baja'
   // La selección se basa en los movimientos de la sesión, incluidas las variantes.
   const has=re=>names.some(n=>re.test(n))
@@ -123,7 +136,7 @@ const Warmup = (()=>{
     row&&'row',vertical&&'reach',press&&'push'])
    if(clean&&!easy)add('Técnica con pica · opcional',['clean'])
   }
-  return {blocks,amber,easy,clean,focus:focus.join(' · '),first:names.find(n=>/^(bench press|press banca|trap bar deadlift|goblet squat|front squat|back squat)$/i.test(n))}
+  return {blocks,amber,easy,reasons,clean,focus:focus.join(' · '),first:names.find(n=>/^(bench press|press banca|trap bar deadlift|goblet squat|front squat|back squat)$/i.test(n))}
 
  }
  function context(){
@@ -154,7 +167,12 @@ const Warmup = (()=>{
   const c=context(),{p,record:r={},blocks}=c
   const ids=blocks?.flatMap(b=>b[1])||[]
   if(!ids.includes(timer?.id))timer=null
-  const rating=(field,title)=>`<fieldset><legend>${title} · 0–5</legend>${[0,1,2,3,4,5].map(i=>`<button aria-pressed="${r[field]===i}" data-score="${field}" data-value="${i}">${i}</button>`).join('')}</fieldset>`
+  const rating=(field,title)=>{
+   const legacy=field==='after'&&r.beforePain==null
+   return '<fieldset><legend>'+title+'</legend>'+
+    (legacy?'Escala anterior · 0–5':'<label>Dolor <select data-lumbar><option value="">Elige 0–10</option>'+Array.from({length:11},(_,n)=>'<option>'+n+'</option>').join('')+'</select></label><span style="width:100%">Rigidez · pulsa para guardar ambas medidas</span>')+
+    [0,1,2,3,4,5].map(i=>'<button data-score="'+field+'" data-value="'+i+'">'+i+'</button>').join('')+'</fieldset>'
+  }
   let html=`<style>#warmup-body .wu{font-size:14px;line-height:1.45;overflow-wrap:anywhere}.wu fieldset{margin:10px 0;padding:5px;border:0;display:flex;gap:4px;flex-wrap:wrap}.wu button,.wu input{background:var(--bg3);color:var(--text);border:1px solid var(--border2);padding:7px;border-radius:10px;min-height:42px;font:inherit}.wu fieldset button{flex:1}.wu button[aria-pressed=true]{background:#11695c;color:white}.wu article{padding:10px 0;border-bottom:1px solid var(--border)}.wu-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
  .wu .wu-pose{display:flex;flex-direction:column;align-items:center;padding:5px;background:white;color:#163442;cursor:zoom-in;font-size:12px;line-height:1.3}
  .wu-pose b{color:#006958}.wu-pose img,.wu-view img{width:100%;height:auto;display:block}
@@ -165,14 +183,15 @@ const Warmup = (()=>{
   if(p){
    html+=`<p>${esc(c.day||'Descanso')} · ${esc(getFaseActual(ST.sem))} · ${esc(p.d.turn||'Sin turno')} · ${esc(p.label)}</p>`
    if(p.lumbar==='unknown'||p.level==='unknown'||boyleDraft?.date===hoyLocal())html+='<button data-go>Valorar en Hoy</button>'
-   if(c.day&&!boylePending[hoyLocal()]&&boyleDraft?.date!==hoyLocal()&&!halted(hoyLocal())&&p.level!=='low'&&p.level!=='unknown'&&!boyleSyncError&&navigator.onLine&&p.lumbar!=='unknown'&&r.before==null)html+=rating('before','Lumbar antes')+'<small>0 sin dolor · 5 máximo. Se guarda aparte de Recovery.</small>'
+   if(c.day&&!boylePending[hoyLocal()]&&boyleDraft?.date!==hoyLocal()&&!halted(hoyLocal())&&p.level!=='low'&&p.level!=='unknown'&&!boyleSyncError&&navigator.onLine&&p.lumbar!=='unknown'&&r.before==null)html+=rating('before','Lumbar antes')+'<small>Rigidez · 0 ninguna, 2 zona cargada, 5 limitación funcional. Dolor · 0 ninguno, 10 máximo.</small>'
   }
-  if(!blocks&&r.before!=null&&r.after==null&&!r.halt&&!r.stop)html+='<p>Lumbar antes · '+esc(r.before)+'/5</p>'
+  if(!blocks&&r.before!=null&&r.after==null&&!r.halt&&!r.stop)html+='<p>'+esc(describe(r))+'</p>'
   if(c.reason)html+='<aside>'+esc(c.reason)+'</aside>'
   if(blocks){
    const mins=ids.reduce((sum,id)=>sum+catalog[id][1],0)/60
-   html+=`<p><b>${c.amber?'Con apoyo · lumbar ámbar':c.easy?'Suave · turno o recuperación':'Sesión habitual'} · ${mins.toLocaleString('es-ES')} min</b></p>
+   html+=`<p><b>${c.amber?'Con apoyo · precaución lumbar':c.easy?'Suave · turno o recuperación':'Sesión habitual'} · ${mins.toLocaleString('es-ES')} min</b></p>
    ${!c.amber&&c.focus?'<p>Hoy preparas · '+esc(c.focus)+'</p>':''}
+   ${c.easy?'<aside>Motivo · '+esc(c.reasons||p.label)+'</aside>':''}
    ${c.clean?'<aside>'+(c.easy?'Sin Hang Clean ni trabajo explosivo en esta propuesta.':'Hang Clean · ensayo con pica al final. No pases directamente al peso de trabajo. Si hay molestias, omítelo.')+'</aside>':''}
    <aside>Sin saltos ni sentadilla lateral. Si aumenta el dolor, detente. Los tiempos incluyen descansos. Puedes omitir cualquier paso.</aside>`
    for(const [title,list] of blocks){
@@ -184,13 +203,13 @@ const Warmup = (()=>{
      <button data-time="${id}">Iniciar</button> <button data-pain="${id}">Molesta</button></article>`
     }
    }
-   if(r.after==null)html+='<p>Lumbar antes · '+esc(r.before)+'/5</p>'+rating('after','Lumbar al terminar')
+   if(r.after==null)html+='<p>'+esc(describe(r))+'</p>'+rating('after','Lumbar al terminar')
    if(c.clean&&!c.easy&&r.after===0)html+='<p>Si estás sin síntomas y tienes la técnica revisada, progresa desde carga ligera antes de tus series. La valoración no autoriza automáticamente el Hang Clean.</p>'
    if(r.after==null)html+='<p>Vuelve a valorar la zona lumbar antes de la aproximación.</p>'
    else if(c.easy||!c.first)html+='<p>Sin propuesta automática de kilos. Mantén solo movimientos cómodos.</p>'
    else html+=`<p>Aproximación opcional solo para ${esc(c.first)}, justo antes de ese ejercicio. Usa el peso de trabajo previsto, no tu máximo. Redondea hacia abajo según tu material.</p><input aria-label="Peso previsto en kg" type="number" min="0" max="500" step="any" value="${esc(kg)}"> kg<p id="wu-ramp">${ramp()}</p>`
   }
-  if(r.after!=null||r.stop||r.halt)html+='<p>Lumbar antes · '+esc(r.before??'—')+'/5 · después · '+esc(r.after??'—')+'/5</p>'
+  if(r.after!=null||r.stop||r.halt)html+='<p>'+esc(describe(r))+'</p><p>'+esc(p?.plan?.[0]||'')+'</p>'
   if(r.stop&&Object.hasOwn(catalog,r.stop))html+='<p>Molestia registrada · '+catalog[r.stop][0]+'</p>'
   html+='<p role="status">'+esc(notice)+'</p></div>'
   el.innerHTML=html
@@ -210,9 +229,15 @@ const Warmup = (()=>{
     if(score&&latest.record?.[score]!=null)return render()
     timer=null
     const patch=pain?{stop:pain}:{[score]:Number(value)}
+    const select=b.closest('fieldset')?.querySelector('[data-lumbar]')
+    if(score&&select){
+     if(!select.value){el.querySelector('[role=status]').textContent='Selecciona primero el dolor de 0 a 10.';select.focus();return}
+     patch[score+'Pain']=Number(select.value)
+     if(score==='after'&&patch.afterPain>r.beforePain)patch.worse=true
+    }
     if(score==='before'){progress={};kg=''}
     if(score==='after'&&Number(value)>r.before)patch.worse=true
-    if(patch.worse||patch.before>=3||patch.after>=3)patch.halt=true
+    if(patch.worse||patch.before>=4||patch.after>=(select?4:3)||patch.beforePain>=5||patch.afterPain>=5)patch.halt=true
     notice='Guardando…'
     el.querySelectorAll('button').forEach(x=>x.disabled=true)
     el.querySelector('[role=status]').textContent=notice
@@ -241,5 +266,5 @@ const Warmup = (()=>{
  function refresh(){
   if(document.getElementById('warmup-body')?.style.display==='block')render()
  }
- return {connect,render,count,refresh,plan,halted}
+ return {connect,render,count,refresh,plan,halted,response}
 })()

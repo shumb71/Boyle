@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     page.route('**/*',route)
     page.goto('http://localhost/index.html')
     print(page.title(),errors[:3])
-    assert '081' in page.title()
+    assert '082' in page.title()
     page.evaluate("""()=>{
       boyleOwner='test'; fbUser={uid:'test'}
       const today=hoyLocal(),dias={}
@@ -42,6 +42,9 @@ with sync_playwright() as pw:
     page.evaluate("boyleGate(true);goTo('recup',null)")
     nav=page.locator('#boyle-rec-details .rv-nav')
     date=nav.locator('time')
+    assert nav.evaluate('(n)=>getComputedStyle(n).position')=='static'
+    assert page.evaluate('boyleReadCheckin(hoyLocal()).stiffness===4 && boyleReadCheckin(hoyLocal()).pain10===0')
+    assert page.evaluate('boyleValidCheckin({timestamp:1,pain:2,stress:0,energy:3,fatigue:0})')
     today=page.evaluate('hoyLocal()')
     assert date.get_attribute('datetime')==today
     assert nav.locator('button').nth(1).is_disabled()
@@ -70,7 +73,7 @@ with sync_playwright() as pw:
       window.writes=[]
       fbDb={collection:()=>({doc:()=>({set:async (data,options)=>writes.push({data,options})})})}
       window.originalRecovery=boyleRecovery;window.mockWarm=(pain,level='good',night=false)=>{
-        boyleRecovery=()=>({...originalRecovery(),level,night,confidence:'Alta',lumbar:pain==null?'unknown':pain>=3?'limited':pain?'caution':'clear',d:{...originalRecovery().d,turn:'Libre'},label:'Prueba'})
+        boyleRecovery=()=>({...originalRecovery(),level,night,confidence:'Alta',lumbar:pain==null?'unknown':pain>=3?'limited':pain?'caution':'clear',d:{...originalRecovery().d,check:{stiffness:pain,pain10:0},turn:'Libre'},label:'Prueba'})
         renderWarmupBody()
       }
       document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'))
@@ -102,6 +105,7 @@ with sync_playwright() as pw:
     assert 'Valorar en Hoy' in wu.inner_text()
     page.evaluate("mockWarm(0)")
     def score(when,n):
+        wu.locator("[data-lumbar]").select_option("0",timeout=1800)
         wu.locator(f'[data-score="{when}"][data-value="{n}"]').click(timeout=1800)
     score('before',0)
     pair=wu.locator('#wu-walk')
@@ -141,6 +145,18 @@ with sync_playwright() as pw:
     page.evaluate("ST.planDia[hoyLocal()]='D3';mockWarm(0)")
     assert not wu.locator('article').count()
     assert page.evaluate('originalRecovery().level')=='low'
+    page.evaluate("Warmup.connect('test',{});mockWarm(2,'mid')")
+    score('before',2)
+    assert 'Motivo' in wu.inner_text()
+    score('after',0)
+    assert 'Ha desaparecido' in wu.inner_text()
+    assert page.evaluate('Warmup.response(hoyLocal()).resolved')
+    assert not wu.locator('#wu-clean').count()
+    page.evaluate("Warmup.connect('test',{});mockWarm(0)")
+    score('before',0)
+    wu.locator('[data-lumbar]').select_option('1',timeout=1700)
+    wu.locator('[data-score=after][data-value="0"]').click(timeout=1700)
+    assert 'Ha empeorado' in wu.inner_text() and not wu.locator('article').count()
     page.evaluate("Warmup.connect('test',{});mockWarm(3)")
     assert not wu.locator('article').count()
     page.evaluate("mockWarm(0,'good',true)")

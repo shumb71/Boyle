@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     a,b=device(uid),device(uid)
     a.evaluate("async()=>{await fetchGarminAuto(false);await fetchFitbitAuto(false)}")
     assert a.evaluate("boyleRecovery().score!==null && !Object.keys(r2Errors).length")
-    a.evaluate("""()=>{document.querySelectorAll('#br-checkin [role=group]').forEach((row,i)=>row.querySelectorAll('button')[i===0?3:0].click());boyleSaveCheckin()}""")
+    a.evaluate("""()=>{document.querySelectorAll('#br-checkin [role=group]').forEach((row,i)=>row.querySelectorAll('button')[i===1?6:0].click());boyleSaveCheckin()}""")
     b.wait_for_function("()=>boyleReadCheckin(hoyLocal())?.pain===3")
     a.wait_for_function("()=>Object.keys(boylePending).length===0")
     assert b.evaluate("boyleRecovery().lumbar==='limited'")

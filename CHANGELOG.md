@@ -1,3 +1,9 @@
+## vEXT_082-beta.1 · 14/12/2026
+
+- Rigidez 0–5 y dolor 0–10 en Hoy, histórico y calentamiento. Se conserva la escala antigua por separado. Para clientes anteriores, pain almacena el máximo entre rigidez y la mitad del dolor redondeada hacia arriba.
+- Comparación antes y después por sesión. Un empeoramiento pausa la fuerza. La resolución de rigidez leve aislada permite reconsiderar la fuerza según Recovery, sin activar explosivos. Criterios orientativos en Cómo se calcula.
+- Motivos de adaptación y selector de fecha sin superposición.
+
 # Boyle
 ## vEXT_081-beta.1 · 14 de diciembre de 2026
 

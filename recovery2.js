@@ -126,7 +126,11 @@ const Recovery2=(()=>{
     if(loss>=target*.5||debt7>=target||night||cost||c.energy<=2||c.stress>=3||c.fatigue>=3)ready=Math.min(ready,74)
     if(d.sueno_total_min<target*.6||loss>=target||c.fatigue>=4||c.stress>=5)ready=Math.min(ready,49)
    }
-   const lumbar=!c?'unknown':c.pain>=3?'limited':c.pain>0?'caution':'clear'
+   const w=c?.response
+   const severe=c?.stiffness==null?c?.pain>=3:c.stiffness>=4||c.pain10>=5
+   const symptoms=c?.stiffness==null?c?.pain>0:c.stiffness>0||c.pain10>0
+   const eased=w?.resolved && c?.pain10===0 && c.stiffness>0 && c.stiffness<=2
+   const lumbar=w?.stop||severe?'limited':!c?'unknown':w?.active||symptoms&&!eased?'caution':'clear'
    const confidence=!core?'Datos insuficientes':!c||sleep.filter(ok).length<6||!d.turn||gar?.error||!gar||d.garOld||d.hiddenData||d.load.uncertain?'Baja':
      ['hrv','fc_reposo','sueno_total_min'].every(k=>d.fields[k].status==='válido'&&base(k).n>=24)&&date===today?'Alta':'Media'
    const level=lumbar==='limited'?'low':ready==null?'unknown':ready<50?'low':ready<75||lumbar==='caution'||confidence==='Baja'?'mid':'good'
@@ -134,7 +138,7 @@ const Recovery2=(()=>{
     level==='unknown'?['Sin pauta automática. Revisa los datos y la valoración','Solo actividad cómoda si la toleras']:
     level==='low'?['Descanso de fuerza','Paseo suave opcional']:
     level==='mid'?['Hasta ⅔ de las series previstas · carga ligera · RIR 4','10–15 min suaves si se toleran']:
-    ['Series previstas · RIR 2–3 · sin forzar','20 min cómodos']
+    [eased&&symptoms?'Retoma gradualmente · solo fuerza cómoda · sin explosivos':'Series previstas · RIR 2–3 · sin forzar','20 min cómodos']
    const periods=[7,14,28].map(n=>{
     const a=rows.slice(0,n).map(x=>x.load),values=k=>a.map(x=>x[k]).filter(ok)
     return {n,duration:sum(values('duration')),strength:a.filter(x=>x.strength).length||null,sets:sum(values('sets')),effective:sum(values('effective')),activity:sum(values('activity')),cardio:sum(values('cardio')),zones:sum(values('zones')),zoneDays:values('zones').length,internal:sum(values('internal')),rpe:avg(values('rpe')),rir:avg(values('rir')),uncertain:a.filter(x=>x.uncertain).length,duplicates:sum(values('duplicates'))}

@@ -1,4 +1,8 @@
 # Boyle
+## vEXT_080-beta.1 · Calentamiento adaptativo
+
+Una rutina de calentamiento en Entreno, ajustada a la sesión y Recovery. Valoraciones lumbares separadas, temporizador, registro de molestias y aproximaciones opcionales. Se conservan las configuraciones anteriores sin aplicarlas.
+
 ## vEXT_079-beta.3 · 14 de diciembre de 2026
 
 Fecha visible al navegar por Recovery. Sueño, medias, cambios y déficit en horas y minutos.

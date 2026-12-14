@@ -1,0 +1,165 @@
+// Adaptación personal. Las marcas y el temporizador no alteran las series de fuerza.
+const Warmup = (()=>{
+ const catalog={
+ walk:['Marcha cómoda',180,'Camina en llano o pedalea con poca resistencia. Empieza despacio.'],
+ roll:['Rodillo · glúteos',60,'Presión suave, 30 s por lado. Evita la zona lumbar.','Foam roll gluteo y TFL','4.6'],
+ back:['Rodillo · dorsal alta',60,'Pases suaves por la espalda alta, sin presionar cuello ni zona lumbar.','Foam roll toracica'],
+ ankle:['Tobillo en pared',60,'5 balanceos por lado con el talón apoyado.','Movilidad tobillo en pared','4.15'],
+ rock:['Adductor rock back',60,'A cuatro apoyos, abre ligeramente una pierna y lleva la cadera atrás. 4 por lado sin buscar el límite.'],
+ thorax:['Rotación torácica',60,'Tumbado de lado con rodillas juntas. Abre el brazo en un arco corto, 4 por lado.','Rotaciones toracicas en suelo'],
+ hip:['Movilidad de cadera con apoyo',60,'De pie, sujeto a un apoyo, eleva una rodilla sin inclinarte. 5 por lado.'],
+ bird:['Bird dog',90,'A cuatro apoyos, alarga brazo y pierna contrarios sin girar la pelvis. 4 por lado.'],
+ bridge:['Puente de glúteos',60,'Boca arriba, rodillas dobladas. Eleva la pelvis sin arquear la espalda. 6 repeticiones.'],
+ side:['Plancha lateral sobre rodillas',90,'Antebrazo y rodillas apoyados. 2 rondas de 10 s por lado con pausas.'],
+ breath:['Respiración tranquila',60,'Boca arriba con rodillas flexionadas, respira sin forzar.'],
+ slide:['Deslizamiento de brazos',60,'Boca arriba, desliza los brazos sin arquear la espalda. 6 repeticiones.',null,'4.20'],
+ hinge:['Bisagra sin peso',60,'Lleva la cadera atrás hacia una pared cercana. 5 repeticiones cómodas.','Hip hinge sin peso'],
+ squat:['Sentarse y levantarse',60,'Usa una silla estable y alta. 5 repeticiones con apoyo, sin forzar profundidad.'],
+ band:['Aperturas con banda',60,'Separa las manos con una goma ligera a la altura del pecho. 8 repeticiones.',null,'8.18'],
+ push:['Empuje en pared',60,'5 flexiones cortas contra la pared, con el cuerpo alineado.'],
+ reach:['Movilidad escapular',60,'Sentado con apoyo, acerca y separa los omóplatos, 6 veces sin encoger los hombros.'],
+ heel:['Elevación de talones',60,'Con apoyo estable, sube y baja los talones 6 veces.']
+ }
+ const esc=x=>boyleEscape(String(x))
+ let remote={},owner=null,timer=null,notice='',kg='',scope='',progress={}
+ function connect(uid,records={}){
+  if(uid!==owner){owner=uid;timer=null;scope='';progress={};notice='';kg=''}
+  const changed=JSON.stringify(remote)!==JSON.stringify(records||{})
+  remote=records||{}
+  return changed
+ }
+ function halted(date){
+  return Object.entries(remote).some(([k,r])=>k.startsWith(date+'_')&&(r?.halt||r?.stop))
+ }
+ function plan(day,names,p,record){
+  const before=record.before, after=record.after
+  const stop=record.halt||record.stop||after>before||after>=3||before>=3||p.lumbar==='limited'||p.level==='low'
+  if(stop)return {reason:'Pausa el calentamiento de fuerza. '+(record.worse||record.stop||after>before?'Se han registrado molestias.':'Recovery indica descanso o el semáforo lumbar está en rojo.')}
+  if(!day||!names.length)return {reason:'Sin sesión de fuerza programada. Puedes elegir un paseo cómodo si lo toleras.'}
+  if(!Number.isInteger(before)||before<0||p.lumbar==='unknown'||p.level==='unknown')return {reason:'Completa la valoración de hoy en Recovery y registra cómo está tu lumbar antes de empezar.'}
+  const amber=p.lumbar==='caution'||before>0||after>0
+  const easy=amber||p.night||p.d.turn==='Noche'||p.level!=='good'||p.confidence==='Baja'
+  const specific=[]
+  for(const name of names){
+   if(/lateral squat|lateral lunge|jump|salto/i.test(name))continue
+   const id=/clean|deadlift|rdl|bisagra|peso muerto|swing|hip thrust/i.test(name)?'hinge':
+    /squat|lunge|sentadilla|step.up|zancada/i.test(name)?'squat':
+    /bench|press|flexion|empuje/i.test(name)?'push':
+    /chin|pull|row|remo|dominada/i.test(name)?'band':null
+   if(id&&!specific.includes(id))specific.push(id)
+  }
+  const blocks=amber?[['Activación suave',['walk']],['Movilidad con apoyo',['ankle','reach','heel']],['Control',['breath','slide']]]:
+   [['Activación',['walk']],...(!easy?[['Rodillo opcional',['roll','back']]]:[]),
+   ['Movilidad',easy?['ankle','hip','slide']:['ankle','rock','thorax','hip']],
+   ['Estabilidad',easy?['bird','bridge']:['bird','bridge','side']],
+   ['Preparación específica',[...new Set([...specific,'reach','heel','slide'])].slice(0,3)]]
+  return {blocks,amber,easy,first:names.find(n=>/^(bench press|press banca|trap bar deadlift|goblet squat|front squat|back squat)$/i.test(n))}
+ }
+ function context(){
+  const date=hoyLocal(),day=getDiaBoyle(),uid=boyleOwner
+  if(!uid||uid!==fbUser?.uid||!esHoyActual())return {reason:'Abre el día actual con tu cuenta para preparar la sesión.'}
+  const names=day?(getEjs(day)||[]).map(n=>getVarianteActual(n.replace(/&#39;/g,"'"))):[]
+  const key=date+'_'+(day||'rest'),id=JSON.stringify([uid,key,names])
+  if(scope!==id){scope=id;progress={};timer=null;notice='';kg=''}
+  const p=boyleRecovery(date),record=remote[key]||{}
+  const result=plan(day,names,p,halted(date)?{...record,halt:true}:record)
+  if(boyleSyncError||boyleDraft?.date===date||boylePending[date]||!navigator.onLine){
+   result.reason='Guarda la valoración y comprueba la conexión antes de continuar.'
+   delete result.blocks
+  }
+  return {...result,key,day,p,record,uid}
+ }
+ function count(c=context()){
+  const items=c.blocks?.flatMap(b=>b[1])||[]
+  return {total:items.length,done:items.filter(i=>progress[i]).length}
+ }
+ function ramp(){
+  const n=Number(kg)
+  return n>0&&n<=500?[.4,.6,.8].map((v,i)=>[5,3,2][i]+' × '+(n*v).toLocaleString('es-ES',{maximumFractionDigits:1})+' kg').join(' · '):'Indica un peso válido si usas carga externa.'
+ }
+ function render(){
+  const el=document.getElementById('warmup-body')
+  if(!el)return
+  const c=context(),{p,record:r={},blocks}=c
+  const ids=blocks?.flatMap(b=>b[1])||[]
+  if(!ids.includes(timer?.id))timer=null
+  const rating=(field,title)=>`<fieldset><legend>${title} · 0–5</legend>${[0,1,2,3,4,5].map(i=>`<button aria-pressed="${r[field]===i}" data-score="${field}" data-value="${i}">${i}</button>`).join('')}</fieldset>`
+  let html=`<style>#warmup-body .wu{font-size:14px;line-height:1.45;overflow-wrap:anywhere}.wu fieldset{margin:10px 0;padding:5px;border:0;display:flex;gap:4px;flex-wrap:wrap}.wu button,.wu input{background:var(--bg3);color:var(--text);border:1px solid var(--border2);padding:7px;border-radius:10px;min-height:42px;font:inherit}.wu fieldset button{flex:1}.wu button[aria-pressed=true]{background:#11695c;color:white}.wu article{padding:10px 0;border-bottom:1px solid var(--border)}.wu img{max-width:46%;border-radius:8px}.wu aside{background:var(--bg3);border-left:4px solid var(--orange);padding:10px;border-radius:8px}.wu summary{padding:6px 0;font-weight:600}.wu h4{margin:16px 0 2px;color:var(--text2)}</style><div class="wu"><strong>Boyle · Calentamiento adaptativo</strong>`
+  if(p){
+   html+=`<p>${esc(c.day||'Descanso')} · ${esc(p.d.turn||'Sin turno')} · ${esc(p.label)}</p>`
+   if(p.lumbar==='unknown'||p.level==='unknown'||boyleDraft?.date===hoyLocal())html+='<button data-go>Valorar en Hoy</button>'
+   if(c.day&&!boylePending[hoyLocal()]&&boyleDraft?.date!==hoyLocal()&&!halted(hoyLocal())&&p.level!=='low'&&p.level!=='unknown'&&!boyleSyncError&&navigator.onLine&&p.lumbar!=='unknown'&&r.before==null)html+=rating('before','Lumbar antes')+'<small>0 sin dolor · 5 máximo. Se guarda aparte de Recovery.</small>'
+  }
+  if(!blocks&&r.before!=null&&r.after==null&&!r.halt&&!r.stop)html+='<p>Lumbar antes · '+esc(r.before)+'/5</p>'
+  if(c.reason)html+='<aside>'+esc(c.reason)+'</aside>'
+  if(blocks){
+   const mins=ids.reduce((sum,id)=>sum+catalog[id][1],0)/60
+   html+=`<p><b>${c.amber?'Con apoyo · lumbar ámbar':c.easy?'Suave · turno o recuperación':'Sesión habitual'} · ${mins.toLocaleString('es-ES')} min</b></p>
+   <aside>Sin saltos ni sentadilla lateral. Si aumenta el dolor, detente. Los tiempos incluyen descansos. Puedes omitir cualquier paso.</aside>`
+   for(const [title,list] of blocks){
+    html+='<h4>'+title+'</h4>'
+    for(const id of list){
+     const [name,seconds,help,img,fig]=catalog[id]
+     const images=img?getEjImgs(img).slice(0,2):[]
+     html+=`<article><details ${el.querySelector('#wu-'+id)?.open?'open':''} id="wu-${id}"><summary>${name} · ${seconds} s</summary>${help}${fig?' · Fig. '+fig:''}<br>${images.map(src=>`<img loading="lazy" alt="${name}" src="${esc(src)}">`).join('')}</details>
+     <button data-done="${id}" aria-pressed="${!!progress[id]}">${progress[id]?'✓ Hecho':'Marcar'}</button>
+     <button data-time="${id}">Iniciar</button> <button data-pain="${id}">Molesta</button></article>`
+    }
+   }
+   if(r.after==null)html+='<p>Lumbar antes · '+esc(r.before)+'/5</p>'+rating('after','Lumbar al terminar')
+   if(r.after==null)html+='<p>Vuelve a valorar la zona lumbar antes de la aproximación.</p>'
+   else if(c.easy||!c.first)html+='<p>Ensaya el gesto sin carga solo si es cómodo. Sin propuesta automática de kilos.</p>'
+   else html+=`<p>Aproximación opcional · ${esc(c.first)}. Usa el peso de trabajo previsto, no tu máximo. Redondea hacia abajo según tu material.</p><input aria-label="Peso previsto en kg" type="number" min="0" max="500" step="any" value="${esc(kg)}"> kg<p id="wu-ramp">${ramp()}</p>`
+  }
+  if(r.after!=null||r.stop||r.halt)html+='<p>Lumbar antes · '+esc(r.before??'—')+'/5 · después · '+esc(r.after??'—')+'/5</p>'
+  if(r.stop&&Object.hasOwn(catalog,r.stop))html+='<p>Molestia registrada · '+catalog[r.stop][0]+'</p>'
+  html+='<p role="status">'+esc(notice)+'</p></div>'
+  el.innerHTML=html
+  el.oninput=e=>{if(e.target.type==='number'){kg=e.target.value;document.getElementById('wu-ramp').textContent=ramp()}}
+  el.onclick=async e=>{
+   const b=e.target.closest('button')
+   if(!b)return
+   if(b.hasAttribute('data-go')){boyleMoveDate(0);navTo('hoy','Hoy');return}
+   const previousScope=scope,latest=context()
+   if(previousScope!==scope||!c.uid||latest.record?.halt||latest.record?.stop||c.key!==latest.key||c.uid!==latest.uid||!!blocks!==!!latest.blocks||latest.amber!==c.amber)return render()
+   const {done,time,pain,score,value}=b.dataset
+   if((score||pain)&&!navigator.onLine){render();return}
+   if(done)progress[done]=!progress[done]
+   if(time)timer=timer?.id===time?null:{date:hoyLocal(),id:time,end:Date.now()+catalog[time][1]*1000}
+   if(score||pain){
+    if(score&&latest.record?.[score]!=null)return render()
+    timer=null
+    const patch=pain?{stop:pain}:{[score]:Number(value)}
+    if(score==='before'){progress={};kg=''}
+    if(score==='after'&&Number(value)>r.before)patch.worse=true
+    if(patch.worse||patch.before>=3||patch.after>=3)patch.halt=true
+    notice='Guardando…'
+    el.querySelectorAll('button').forEach(x=>x.disabled=true)
+    el.querySelector('[role=status]').textContent=notice
+    try{
+     await fbDb.collection(FB_COL_V2).doc(c.uid).set({warmupV3:{[c.key]:patch}},{merge:true})
+     if(c.uid!==boyleOwner)return
+     remote[c.key]={...remote[c.key],...patch}
+     notice='Guardado en tu cuenta'
+    }catch{if(c.uid!==boyleOwner)return;notice='No se pudo guardar. Detente y revisa la conexión.';remote[c.key]={...r,halt:true}}
+   }
+   if(score||pain)boyleRecoveryUI()
+   render();actualizarWarmupBadge()
+  }
+  tick()
+ }
+ function tick(){
+  if(!timer)return
+  if(timer.date!==hoyLocal()){timer=null;refresh();return}
+  const button=document.querySelector('#warmup-body [data-time="'+timer.id+'"]')
+  if(!button)return
+  const left=Math.ceil((timer.end-Date.now())/1000)
+  button.textContent=left>0?'Parar · '+left+' s':'Tiempo cumplido'
+  if(left<=0)timer=null
+ }
+ setInterval(tick,500)
+ function refresh(){
+  if(document.getElementById('warmup-body')?.style.display==='block')render()
+ }
+ return {connect,render,count,refresh,plan,halted}
+})()

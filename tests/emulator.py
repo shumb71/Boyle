@@ -36,7 +36,7 @@ def route(r):
     u=urlparse(r.request.url)
     if u.hostname=="127.0.0.1" and u.port==8787 and u.path.startswith(("/google.firestore","/v1/")):
         r.continue_()
-    elif u.hostname=="127.0.0.1" and u.path in ["/index.html","/recovery2.js","/recovery-ui.js","/body-composition.js"]:
+    elif u.hostname=="127.0.0.1" and u.path in ["/index.html","/recovery2.js","/recovery-ui.js","/body-composition.js","/warmup.js"]:
         r.fulfill(path=Path(u.path[1:]))
     else:
         r.abort()

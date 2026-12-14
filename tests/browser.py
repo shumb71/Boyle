@@ -12,14 +12,14 @@ with sync_playwright() as pw:
     def route(r):
         u=urlparse(r.request.url)
         path=Path(u.path.lstrip('/'))
-        if u.hostname=='localhost' and path.name in ['index.html','recovery-ui.js','recovery2.js','body-composition.js']:
+        if u.hostname=='localhost' and path.name in ['index.html','recovery-ui.js','recovery2.js','body-composition.js','warmup.js']:
             r.fulfill(path=path)
         else:
             r.abort()
     page.route('**/*',route)
     page.goto('http://localhost/index.html')
     print(page.title(),errors[:3])
-    assert '079' in page.title()
+    assert '080' in page.title()
     page.evaluate("""()=>{
       boyleOwner='test'; fbUser={uid:'test'}
       const today=hoyLocal(),dias={}
@@ -61,7 +61,57 @@ with sync_playwright() as pw:
     page.evaluate("""()=>{boyleMoveDate(-1);r2Change('days',28)}""")
     assert page.evaluate('boyleActiveRecoveryDate()!==hoyLocal()')
     assert page.locator('#boyle-rec-details svg').count()>=3
-    page.evaluate("""()=>{boyleMoveDate(0);boyleConnectRecovery(null)}""")
+    page.evaluate("""()=>{
+      ST.programaActivo='2026';ST.diasProg2026='3';ST.sem=1;ST.cicloAnclaje=null
+      ST.planDia={[hoyLocal()]:'D1'}; ST.programaCustom={}
+      aplicarProgramaActivo()
+      boylePending={};boyleSyncError=false;boyleDraft=null
+      Warmup.connect('test')
+      window.writes=[]
+      fbDb={collection:()=>({doc:()=>({set:async (data,options)=>writes.push({data,options})})})}
+      window.originalRecovery=boyleRecovery;window.mockWarm=(pain,level='good',night=false)=>{
+        boyleRecovery=()=>({...originalRecovery(),level,night,confidence:'Alta',lumbar:pain==null?'unknown':pain>=3?'limited':pain?'caution':'clear',d:{...originalRecovery().d,turn:'Libre'},label:'Prueba'})
+        renderWarmupBody()
+      }
+      document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'))
+      document.getElementById('s-entreno').classList.add('active')
+      document.getElementById('warmup-body').style.display='block'
+      mockWarm(null,'unknown')
+    }""")
+    wu=page.locator('#warmup-body')
+    assert wu.locator('select, article').count()==0
+    assert 'Valorar en Hoy' in wu.inner_text()
+    page.evaluate("mockWarm(0)")
+    def score(when,n):
+        wu.locator(f'[data-score="{when}"][data-value="{n}"]').click(timeout=1800)
+    score('before',0)
+    assert '16 min' in wu.inner_text()
+    assert wu.locator('[data-time=walk]').count()==1
+    wu.locator('[data-time=walk]').click(timeout=2000)
+    assert 'Parar' in wu.inner_text()
+    wu.locator('[data-done=walk]').click(timeout=2000)
+    assert 'Hecho' in wu.inner_text()
+    score('after',0)
+    wu.locator('input').fill('50',timeout=2000)
+    assert '5 × 20 kg' in wu.inner_text()
+    assert page.evaluate('writes.every(x=>x.options.merge && Object.keys(x.data).join()==="warmupV3")')
+    page.evaluate("ST.planDia[hoyLocal()]='D2';mockWarm(1)")
+    score('before',1)
+    assert 'Con apoyo' in wu.inner_text() and not wu.locator('[data-time=hinge]').count()
+    score('after',2)
+    assert 'Pausa' in wu.inner_text() and not wu.locator('article').count()
+    page.evaluate("ST.planDia[hoyLocal()]='D3';mockWarm(0)")
+    assert not wu.locator('article').count()
+    assert page.evaluate('originalRecovery().level')=='low'
+    page.evaluate("Warmup.connect('test',{});mockWarm(3)")
+    assert not wu.locator('article').count()
+    page.evaluate("mockWarm(0,'good',true)")
+    score('before',0)
+    assert 'Suave' in wu.inner_text()
+    wu.locator('[data-pain=walk]').click(timeout=2000)
+    assert 'Molestia registrada' in wu.inner_text() and not wu.locator('article').count()
+    assert page.evaluate('document.querySelector("#warmup-body").scrollWidth <= document.querySelector("#warmup-body").clientWidth + 1')
+    page.evaluate("""()=>{boyleRecovery=originalRecovery;boyleMoveDate(0);boyleConnectRecovery(null)}""")
     assert page.locator('#boyle-rec-details').inner_text()==''
     print('Integración',errors[:3])
     assert not errors

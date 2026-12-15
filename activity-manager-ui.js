@@ -1,5 +1,5 @@
 const ActivityUI=(()=>{
- const {sports,choices,reconcile}=ActivityManager
+ const {sports,choices,forward}=ActivityManager
  let uid,state={},ready=false,cache,filters={},limit=20,error=''
  const saving=new Set()
  const el=id=>document.getElementById(id)
@@ -9,7 +9,7 @@ const ActivityUI=(()=>{
   const hidden=ST.actividadesFitbitOcultas||[]
   const inputs=[r2Files.gar,r2Files.fit,state,JSON.stringify(hidden)]
   if(!cache||inputs.some((v,i)=>cache.inputs[i]!==v)){
-   cache={inputs,value:reconcile(r2Files.gar?.dias,r2Files.fit?.dias,state,hidden)}
+   cache={inputs,value:forward(r2Files.gar?.dias,r2Files.fit?.dias,state,hidden)}
   }
   return cache.value
  }
@@ -39,7 +39,7 @@ const ActivityUI=(()=>{
   if(saving.has(token))return
   if(!auto){
    const effect={G:'Solo Garmin contará para la carga y los minutos.',F:'Solo Fitbit contará para la carga y los minutos.',both:'Se contarán como actividades independientes. Podrías duplicar minutos, carga y calorías de entrenamiento.',none:'Ninguna contará en las métricas de entrenamiento.',later:'La coincidencia seguirá pendiente. Solo contará una fuente provisionalmente.'}
-   const message=group.items.length===1?(choice==='none'?'El registro dejará de contar en las métricas.':'El registro volverá a contar en las métricas.'):effect[choice]
+   const message=effect[choice]
    if(!confirm(message+' Los originales se conservan siempre. El gasto diario y el objetivo nutricional no cambian. ¿Confirmar?'))return
   }
   saving.add(token);error=''
@@ -85,9 +85,9 @@ const ActivityUI=(()=>{
    <select id="am-mode">${options({ask:'Preguntar siempre',auto:'Aplicar preferencias automáticamente',manual:'Gestión manual'},settings.mode)}</select>
    <label>Solapamiento mínimo (%) <input id="am-threshold" type="number" min="1" max="100" value="${Number(settings.threshold)}"></label>
    ${Object.entries(sports).map(([k,label])=>`<label>${label}<select data-pref="${k}">${options({'':'Preguntar',G:'Garmin',F:'Fitbit'},settings.prefs[k]||'')}</select></label>`).join('')}
-   <p>Fitbit · actividad diaria, sueño, VFC y pulso en reposo. El modo automático revisa también el histórico. Los casos inciertos o fragmentados requieren revisión. En gestión manual se abre la lista completa.</p>
+   <p>Fitbit · actividad diaria, sueño, VFC y pulso en reposo. Solo se revisan coincidencias nuevas desde el 15 de diciembre de 2026. Los casos inciertos o fragmentados requieren revisión. En gestión manual se abre la lista completa.</p>
    <button id="am-save">Guardar preferencias</button></details>
-   <div class="am-grid">${select('status',{'':'Todas',pending:'Pendientes',accepted:'Aceptadas',excluded:'Excluidas',resolved:'Duplicidades resueltas',log:'Historial de decisiones'})}
+   <div class="am-grid">${select('status',{'':'Coincidencias',pending:'Pendientes',accepted:'Aceptadas',excluded:'Excluidas',resolved:'Duplicidades resueltas',log:'Historial de decisiones'})}
    <input aria-label="Fecha" type="date" data-filter="date" value="${esc(filters.date)}">
    ${select('sport',{'':'Deportes',...sports})}${select('src',{'':'Dispositivos',G:'Garmin',F:'Fitbit'})}</div>
    <p>Hora local · los originales se conservan. Puedes cambiar cada decisión.</p>`
@@ -99,13 +99,6 @@ const ActivityUI=(()=>{
    const section=document.createElement('section')
    if(log)section.innerHTML=`<p>${new Date(entry.time).toLocaleString('es-ES')} · ${entry.keys.length===1?(entry.choice==='none'?'Registro excluido':'Registro recuperado'):choices[entry.choice]} ${entry.auto?'· automática':''}</p>`
    if(g){
-    if(g.items.length===1&&ready){
-     const x=g.items[0],button=document.createElement('button')
-     button.textContent=x.counted?'Excluir registro':'Volver a contabilizar'
-     button.onclick=()=>decide(g,x.counted?'none':x.src)
-     section.insertAdjacentHTML('beforeend',card(x))
-     section.append(button);body.append(section);continue
-    }
     section.innerHTML+=`<b>${g.unresolved?'Pendiente':g.choice?choices[g.choice]:'Registro individual'}</b><div class="am-grid">${g.items.map(card).join('')}</div>`
     if(g.items.some(x=>x.links.some(l=>l.match.ratio==null)))
      section.insertAdjacentHTML('beforeend','<p>Horario incompleto. La duración u otras métricas son similares. Revisa antes de decidir.</p>')

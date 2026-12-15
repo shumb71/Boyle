@@ -1,3 +1,7 @@
+## vEXT_083 · 15/12/2026
+
+- Solo se presentan coincidencias nuevas de Garmin y Fitbit desde las 18:48:12 UTC. Las actividades individuales cuentan sin intervención y las anteriores mantienen el criterio previo de Recovery, incluso al volver a sincronizar.
+
 ## vEXT_083-beta.1 · Boyle Activity Manager 1.0
 
 - HOY muestra las coincidencias pendientes. Gestión de actividades permite filtrar el historial, revisar las dos fuentes y cambiar decisiones sin borrar los registros.

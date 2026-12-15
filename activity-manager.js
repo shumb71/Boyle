@@ -99,6 +99,28 @@ const ActivityManager=(()=>{
   }
   return {rows,groups,days,pending,settings,history}
  }
- return {reconcile,compare,sports,choices}
+ // Corte compartido por todos los dispositivos, independiente de la primera sincronización.
+ const since=Date.parse('2026-12-15T18:48:12Z')
+ function forward(gar,fit,state,hidden){
+  const legacy={},current={G:{},F:{}}
+  for(const [src,file,field] of [['G',gar,'actividades'],['F',fit,'actividadesFitbit']]){
+   for(const [date,day] of Object.entries(file||{})){
+    if(!Array.isArray(day?.[field]))continue
+    for(const a of day[field]){
+     if(!a)continue
+     const start=instant(a.inicio),end=instant(a.fin)
+     const recent=Number.isFinite(start)?start>=since:Number.isFinite(end)?end>=since:date>'2026-12-15'
+     const target=recent?current[src]:legacy
+     const row=target[date]??={}
+     ;(row[field]??=[]).push(a)
+    }
+   }
+  }
+  const model=reconcile(current.G,current.F,state,hidden)
+  model.legacy=legacy
+  model.groups=model.groups.filter(g=>g.items.length>1)
+  return model
+ }
+ return {forward,reconcile,compare,sports,choices,since}
 })()
 if(typeof module!=='undefined')module.exports=ActivityManager

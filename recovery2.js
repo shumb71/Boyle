@@ -104,6 +104,8 @@ const Recovery2=(()=>{
    const fitOld=recent&&(old(fit,f?._sync?.actividadesFitbit||fit?.actualizado)||fit?.schema===2&&!(Date.parse(f?._sync?.actividadesFitbit)>=Date.parse(fit.attempt))||Date.parse(f?._sync?.actividadesFitbit)<Date.parse(f?._attempt))
    const acts=manager?(manager.days[date]||[]).filter(a=>a.src==='G'?!garOld:!fitOld)
     :activities(garOld?null:g,fitOld?null:f,catG,catF,hidden)
+   const legacy=manager?.legacy?.[date]
+   if(legacy)acts.push(...activities(garOld?null:legacy,fitOld?null:legacy,catG,catF,hidden))
    const hiddenData=!!(fitOld&&f?.actividadesFitbit?.length||garOld&&g?.actividades?.length)
    const row={...vals,date,fields,acts,garOld,hiddenData,check:check(date),turn:turn(date),load:load(session(date),acts,[vals.zona_moderada_min,vals.zona_vigorosa_min,vals.zona_pico_min])}
    if(manager?.pending.has(date))row.load.uncertain=true

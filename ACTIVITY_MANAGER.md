@@ -8,7 +8,11 @@ Los flujos programados ejecutan sensors.ingest y los importadores de sensors/. L
 
 Recovery2 comparaba por día, categoría, duración y proximidad del inicio, con prioridad silenciosa para Garmin. El emparejamiento uno a uno perdía fragmentos y cruces de fecha. Otras vistas consultaban directamente el registro Garmin. Los registros ocultos previamente en Fitbit se siguen respetando.
 
-## Criterios de la beta
+## Alcance de producción
+
+La revisión solo incluye coincidencias a partir del 15 de diciembre de 2026 a las 18:48:12 UTC. Se toma el inicio de la actividad, en su defecto el fin y, si faltan ambos, solo fechas posteriores al día de activación. La fecha de descarga no modifica este criterio. Recovery sigue aplicando su función anterior a las sesiones históricas.
+
+## Criterios
 
 - El reloj de las tarjetas usa la zona local del navegador. La fecha es la del historial del proveedor. Garmin calcula el fin a partir del tiempo transcurrido o, en su defecto, de la duración. Fitbit conserva el día de finalización si está disponible.
 - El solapamiento divide la intersección por el intervalo más corto. Sin hora fiable se exige el mismo día y al menos una métrica similar si coincide el deporte conocido, o dos en los demás casos. Tolerancias relativas iniciales de 22 % en distancia y duración, 12 % en FC y 35 % en calorías. Requieren validación personal.

@@ -1,3 +1,9 @@
+## vEXT_085-beta.1 · Boyle Energy Balance 1.0
+
+- Nutrición y Calendario muestran el gasto diario por fuente, la ingesta guardada y las sesiones reconciliadas. Garmin aporta el total y las activas. La parte no activa se estima por diferencia dentro del mismo dispositivo.
+- El saldo diario compara el gasto adaptativo de Boyle con la ingesta completa. El día abierto queda fuera del acumulado de 7 o 30 días. El panel indica cuántos días tienen datos suficientes.
+- Los entrenamientos se muestran por separado. Se mantienen los objetivos nutricionales, las sincronizaciones y los originales.
+
 ## vEXT_084 · 15/12/2026
 
 - Calendario abre la fecha local de hoy y actualiza la selección al llegar datos de Garmin o Fitbit.

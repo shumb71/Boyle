@@ -12,14 +12,14 @@ with sync_playwright() as pw:
     def route(r):
         u=urlparse(r.request.url)
         path=Path(u.path.lstrip('/'))
-        if u.hostname=='localhost' and (path.name in ['index.html','activity-manager.js','activity-manager-ui.js','recovery-ui.js','recovery2.js','body-composition.js','warmup.js'] or (path.parent==Path('warmup-img') and path.suffix=='.webp')):
+        if u.hostname=='localhost' and (path.name in ['index.html','activity-manager.js','activity-manager-ui.js','recovery-ui.js','recovery2.js','body-composition.js','energy-balance.js','warmup.js'] or (path.parent==Path('warmup-img') and path.suffix=='.webp')):
             r.fulfill(path=path)
         else:
             r.abort()
     page.route('**/*',route)
     page.goto('http://localhost/index.html')
     print(page.title(),errors[:3])
-    assert '084' in page.title()
+    assert '085' in page.title()
     page.evaluate("""()=>{
       boyleOwner='test'; fbUser={uid:'test'}
       const today=hoyLocal(),dias={}

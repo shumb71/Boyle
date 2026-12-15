@@ -32,3 +32,12 @@ Las escrituras usan la ruta autenticada existente `usuarios_v2/{uid}` y se limit
 - [MacroFactor: registros parciales y estimación de gasto](https://help.macrofactorapp.com/en/articles/241-what-is-partial-logging). Referencia conceptual para vincular registros completos y tendencia de peso.
 - [Hall y colaboradores, Lancet, 2011](https://pubmed.ncbi.nlm.nih.gov/21872751/). Los modelos dinámicos explican las limitaciones de los coeficientes energéticos constantes.
 - [Firebase: operaciones atómicas y transacciones](https://firebase.google.com/docs/firestore/manage-data/transactions).
+
+
+## Energy Balance 1.0
+
+Los importadores privados consultan total-calories de Fitbit y totalKilocalories y activeKilocalories de Garmin. El panel lee cada fuente por separado. No combina el total de una con la actividad de la otra. La diferencia entre total y activas de Garmin solo se dibuja si ambos valores son válidos y compatibles. No equivale a una medición de metabolismo basal. La información disponible no identifica por separado el gasto cotidiano ni el efecto térmico de la comida.
+
+El balance usa el gasto adaptativo medio que ya estima Boyle para cada fecha y la ingesta confirmada en Body Composition. Cada fecha histórica usa las observaciones disponibles hasta ese día. Los saldos positivos representan déficit. Los acumulados suman solo días cerrados con ambas cifras y señalan la cobertura. Los huecos no cuentan como ceros. El día en curso muestra un balance provisional si se ha confirmado la ingesta.
+
+Para validar la aritmética se ejecuta `node tests/energy.cjs`. Las pruebas del emulador cubren sesiones duplicadas, el objetivo nutricional, el calendario y la selección de periodos.

@@ -362,7 +362,29 @@ function drawChart(weights,date){
     plugins:{legend:{labels:{color:fit.getPropertyValue('--text2').trim()}}}}});
 }
 
+function energyDay(date,today,weights){
+  const entry=entries[date]
+  return EnergyBalance.daily({date,today,fit:r2Files.fit?.dias?.[date],gar:r2Files.gar?.dias?.[date],
+    entry,complete:completeIntake(entry),estimate:estimateEnergy(entries,weights,date,today).expenditure})
+}
+function energyPanel(row){
+  const d=r2Model().day(row.date)
+  const stale=[r2Files.fit,r2Files.gar].some(file=>{
+    const stamp=file?.dias?.[row.date]?._sync?.calorias_dia
+    return file?.error||(!row.closed&&file?.schema===2&&!(Date.parse(stamp)>=Date.parse(file.attempt)))
+  })
+  return EnergyBalance.panel(row,d.acts.filter(a=>!a.possible),d.load.uncertain,
+    stale||d.hiddenData||!loaded)
+}
+function calendarEnergy(date){
+  const container=document.getElementById('cal-energy')
+  if(!container)return
+  container.innerHTML=owner&&owner===boyleOwner&&validDate(date)&&date<=hoyLocal()
+    ?energyPanel(energyDay(date,hoyLocal(),weightSeries(entries,pesoEntradas()))):''
+}
 function refresh(){
+  if(document.getElementById('s-cal')?.classList.contains('active'))calendarEnergy(calDiaSeleccionado)
+
   if(!dashboardActive()) return;
   try{render();}catch(error){console.warn('Boyle Body Composition: error de vista',error);status('No se pudo actualizar el panel.');}
 }
@@ -381,7 +403,7 @@ function render(){
   const todayTarget=calorieTarget(targets,today);
   const device=ST.garminHist||{}, sensor=device[date]||{};
   const activity=recupActividades(sensor,ST.historialFechas?.[date],date);
-  const minutes=activity.map(item=>item.min).filter(value=>isNumber(value)&&value>0);
+  const minutes=activity.filter(a=>!a.possible).map(item=>item.min).filter(value=>isNumber(value)&&value>0);
   const recovery=owner&&boyleOwner===owner?boyleRecovery(date):null;
   const adherence=nutritionAdherence(entries,targets,end);
   const energy=estimateEnergy(entries,weights,date,today);
@@ -402,19 +424,9 @@ function render(){
     .filter((kg,i,all)=>kg>profile.goalKg && kg<profile.startKg && all.indexOf(kg)===i)
     .concat(profile.goalKg).map(kg=>'<span>'
     +fmt(kg,1)+' kg'+(w7.value!=null&&w7.value<=kg?' ✓':'')+'</span>').join('');
-  const fitDay=r2Files.fit?.dias?.[date],garDay=r2Files.gar?.dias?.[date]
-  const incomplete=date===today||!fitDay||!garDay||r2Files.fit?.error||r2Files.gar?.error
-  const kcal=n=>isNumber(n)?Math.round(n)+' kcal':'Sin datos'
-  const intake=completeIntake(day)?day.kcal:null
-  const deficit=isNumber(energy.expenditure)&&intake!=null?energy.expenditure-intake:null
-  const series=[['Fitbit · gasto diario estimado',fitDay?.calorias_dia],['Boyle · gasto adaptativo estimado',energy.expenditure],['Ingesta'+(intake==null?' incompleta':''),day.kcal]]
-  const max=Math.max(1,...series.map(([,n])=>n).filter(isNumber))
-  byId('balance').innerHTML='<h3>Balance energético</h3>'+(incomplete?'<p>Datos parciales · día abierto o fuente incompleta.</p>':'')+series.map(([label,n])=>
-    '<p>'+label+' · '+kcal(n)+'</p>'+(isNumber(n)?'<progress style="width:100%" value="'+n+'" max="'+max+'"></progress>':'')).join('')+
-    '<p>Déficit estimado · '+kcal(deficit)+'<br>Activas del día ('+(fitDay?.calorias_activas!=null?'Fitbit':'Garmin')+') · '+kcal(fitDay?.calorias_activas??garDay?.calorias_activas)+'</p>'+
-    '<b>Entrenamientos'+(ActivityUI.data().pending.has(date)?' · provisional':'')+'</b>'+
-    (activity.map(a=>'<p>'+escapeHtml(a.fuente)+' · '+escapeHtml(ActivityManager.sports[a.cat]||a.cat)+' · '+kcal(a.cal)+'</p>').join('')||'<p>Sin registros</p>')+
-    '<p>Las sesiones no se suman al gasto diario ni al objetivo de ingesta.</p>'
+  byId('balance').innerHTML=energyPanel(energyDay(date,today,weights))
+  const span=byId('span').value==='30'?30:7
+  byId('trend').innerHTML=EnergyBalance.trend(dayRange(end,span).map(d=>energyDay(d,today,weights)))
   byId('energy').textContent=energy.expenditure==null?'En calibración':fmt(Math.round(energy.expenditure/50)*50)+' kcal/día estimadas';
   byId('calibration').textContent=energy.expenditure==null
     ?energy.reason+' En los últimos 21 días cerrados: '+energy.coverage.food+' ingestas completas y '+energy.coverage.weight+' pesadas.'
@@ -452,6 +464,7 @@ function render(){
 document.addEventListener('DOMContentLoaded',()=>{
   byId('profile-form').addEventListener('submit',saveProfile);
   byId('date').addEventListener('change',event=>selectDate(event.target.value));
+  byId('span').addEventListener('change',refresh);
   byId('today').addEventListener('click',()=>selectDate(hoyLocal()));
   byId('entry').addEventListener('input',()=>{dirty=true;});
   byId('entry').addEventListener('submit',saveDay);
@@ -462,6 +475,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   refresh();
 });
 
-window.BoyleBody={connect,refresh,target:date=>profile?calorieTarget(targets,date):null};
+window.BoyleBody={connect,refresh,calendarEnergy,target:date=>profile?calorieTarget(targets,date):null};
 
 })();

@@ -10,18 +10,35 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_084</title>
+<title>Entreno Boyle vEXT_085-beta.1</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./activity-manager.js?v=84r1"></script>
-<script src="./activity-manager-ui.js?v=84r1"></script>
-<script src="./recovery2.js?v=84r1"></script>
-<script src="./warmup.js?v=84r1"></script>
-<script src="./recovery-ui.js?v=84r1"></script>
-<script src="./body-composition.js?v=84r1" defer></script>
+<script src="./activity-manager.js?v=85b1"></script>
+<script src="./activity-manager-ui.js?v=85b1"></script>
+<script src="./recovery2.js?v=85b1"></script>
+<script src="./warmup.js?v=85b1"></script>
+<script src="./recovery-ui.js?v=85b1"></script>
+<script src="./energy-balance.js?v=85b1"></script>
+<style>
+.eb{font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--text);margin:14px 0}
+.eb h3,.eb h4{margin:14px 0 7px}.eb p,.eb small{color:var(--text2);font-size:12px}
+.eb summary{cursor:pointer;padding:9px 0;font-weight:600}
+.eb-split,.eb-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.eb-line b{flex-shrink:0}.eb-split{justify-content:flex-start;background:var(--bg3);padding:10px;border-radius:12px;margin:6px 0;flex-wrap:wrap}
+.eb-ring,.eb-ring b{display:grid;place-items:center;border-radius:50%;width:78px;height:78px}
+.eb-ring b{width:58px;height:58px;background:var(--bg3);font-size:16px}
+.eb-track,.eb-track div{border-radius:8px;background:var(--bg3);height:6px;margin:3px 0 10px}
+.eb-chart{display:flex;height:110px;gap:2px;background:linear-gradient(transparent 49%,var(--text3) 50%,transparent 51%);margin-top:8px}
+.eb-chart span{flex:1;position:relative;text-align:center;min-width:0;font-size:18px}
+.eb-chart i{display:block;width:100%;position:absolute;border-radius:3px}
+.eb-table{overflow:auto}.eb-table table{font-size:12px;white-space:nowrap;width:100%;text-align:right}
+.eb-table td,.eb-table th{padding:4px}
+.eb select{background:var(--bg3);color:var(--text);border:0;border-radius:8px;padding:10px;font:inherit}
+</style>
+<script src="./body-composition.js?v=85b1" defer></script>
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -696,7 +713,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_084r1', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_085b1', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -721,7 +738,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_084</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_085-beta.1</div>
       </div>
     </div>
     <div id="am-today"></div>
@@ -1137,7 +1154,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <section class="card">
         <h3>Objetivo nutricional y gasto energético</h3>
         <dl id="bc-targets" class="bc-grid"></dl>
-        <div id="bc-balance"></div><strong id="bc-energy"></strong>
+        <div class="eb" id="bc-balance"></div>
+        <div class="eb">
+          <label class="eb-line"><b>Saldo acumulado</b><select id="bc-span"><option value="7">7 días</option><option value="30">30 días</option></select></label>
+          <div id="bc-trend" aria-live="polite"></div>
+        </div>
+        <strong id="bc-energy"></strong>
         <p id="bc-calibration"></p>
         <p id="bc-calorie-advice"></p>
         <button id="bc-confirm" type="button" class="bc-button bc-primary" hidden>Confirmar nuevo objetivo</button>
@@ -1345,6 +1367,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <div id="cal-det-entreno"></div>
       <div id="cal-det-circuito"></div>
       <div id="cal-det-nutricion"></div>
+      <details class="eb"><summary>Desglose de kcal del día</summary><div id="cal-energy"></div></details>
       <div id="cal-det-boxeo"></div>
       <div style="margin-top:.75rem">
         <div class="card-lbl" style="margin-bottom:.4rem">📝 Nota</div>
@@ -11316,7 +11339,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_084';
+const APP_VERSION='vEXT_085-beta.1';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -12536,14 +12559,14 @@ function calSelDia(fecha,scroll=true){
     const bloqueGarminCal=ActivityUI.rows(g,fecha,'G');
     htmlG=`<div style="margin-bottom:.5rem">
       ${bloqueGarminCal}
-      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;margin-bottom:6px">🩹 FITBIT AIR</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;margin-bottom:6px">${g._fuenteFitbit?'🩹 FITBIT AIR':'⌚ GARMIN'}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
         <div style="background:var(--bg3);border-radius:var(--rs);padding:.5rem;text-align:center">
           <div style="font-size:18px;font-weight:700;color:var(--blue)">${(g.pasos||0).toLocaleString()}</div>
           <div style="font-size:10px;color:var(--text2)">pasos</div>
         </div>
         <div style="background:var(--bg3);border-radius:var(--rs);padding:.5rem;text-align:center">
-          <div style="font-size:18px;font-weight:700;color:var(--orange)">${g.calorias_dia||0}</div>
+          <div style="font-size:18px;font-weight:700;color:var(--orange)">${g.calorias_dia??'—'}</div>
           <div style="font-size:10px;color:var(--text2)">kcal</div>
         </div>
         <div style="background:var(--bg3);border-radius:var(--rs);padding:.5rem;text-align:center">
@@ -12789,6 +12812,7 @@ function calSelDia(fecha,scroll=true){
       boxeoEl.innerHTML='';
     }
   }
+  window.BoyleBody?.calendarEnergy(fecha);
   det.style.display='block';
   vacio.style.display='none';
   if(scroll)det.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -13060,14 +13084,14 @@ function renderGarminHoy(){
     ? Math.floor(sleepMinutes/60)+' h '+Math.round(sleepMinutes%60)+' min'
     : '—';
   // Bloque Fitbit: pasos, kcal, sueño, FC reposo, HRV, SpO2 — todo lo que no es entreno
-  var bloqueFitbit=`<div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;margin:0 0 6px">🩹 FITBIT AIR</div>
+  var bloqueFitbit=`<div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;margin:0 0 6px">${g._fuenteFitbit?'🩹 FITBIT AIR':'⌚ GARMIN'}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div style="background:var(--bg3);border-radius:var(--rs);padding:.6rem;text-align:center">
         <div style="font-size:20px;font-weight:700;color:var(--blue)">${(g.pasos||0).toLocaleString()}</div>
         <div style="font-size:10px;color:var(--text2);margin-top:1px">pasos</div>
       </div>
       <div style="background:var(--bg3);border-radius:var(--rs);padding:.6rem;text-align:center">
-        <div style="font-size:20px;font-weight:700;color:var(--orange)">${g.calorias_dia||0}</div>
+        <div style="font-size:20px;font-weight:700;color:var(--orange)">${g.calorias_dia??'—'}</div>
         <div style="font-size:10px;color:var(--text2);margin-top:1px">kcal totales</div>
       </div>
       <div style="background:var(--bg3);border-radius:var(--rs);padding:.6rem;text-align:center">
@@ -13120,10 +13144,11 @@ renders.garmin=function(){
   if(fechaEl) fechaEl.textContent=(g.fecha||garminFechaActual||'');
   // Resumen
   const suenoh=g.sueno_total_min?Math.floor(g.sueno_total_min/60)+'h '+(g.sueno_total_min%60)+'min':'—';
+  const garEnergy=r2Files.gar?.dias?.[garminFechaActual]??(g._fuenteFitbit?{}:g);
   document.getElementById('g-resumen').innerHTML=`
     <div class="prow"><span class="plbl">👣 Pasos</span><span class="pval">${(g.pasos||0).toLocaleString()}</span></div>
-    <div class="prow"><span class="plbl">🔥 Calorias totales</span><span class="pval">${g.calorias_dia||0} kcal</span></div>
-    <div class="prow"><span class="plbl">⚡ Calorias activas</span><span class="pval">${g.calorias_activas||0} kcal</span></div>
+    <div class="prow"><span class="plbl">🔥 Total Garmin</span><span class="pval">${garEnergy.calorias_dia??'—'} kcal</span></div>
+    <div class="prow"><span class="plbl">⚡ Activas Garmin</span><span class="pval">${garEnergy.calorias_activas??'—'} kcal</span></div>
     <div class="prow"><span class="plbl">🏃 Distancia</span><span class="pval">${g.distancia_km||0} km</span></div>
     <div class="prow"><span class="plbl">⏱️ Min activos</span><span class="pval">${g.minutos_activos||0} min</span></div>
     ${g.estres_medio?`<div class="prow"><span class="plbl">😤 Estres medio</span><span class="pval">${g.estres_medio}/100</span></div>`:''}

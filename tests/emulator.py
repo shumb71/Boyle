@@ -18,7 +18,7 @@ from uuid import uuid4
 uid=uuid4().hex
 base=db.collection("usuarios_v2").document(uid)
 base.set({"bodyCompositionV1":{"profile":dict(age=40,height=170,startKg=80,goalKg=70,kcal=2100,p=120,fat=70,carbs=200,steps=8000,strength=3),
-    "days":{today.isoformat():dict(kcal=1900,complete=True)}}})
+    "days":{(today-timedelta(days=i)).isoformat():dict(kcal=1900 if i==0 else 2100,kg=80,complete=True) for i in range(52)}}})
 with TemporaryDirectory() as tmp:
     path=Path(tmp)/"seed.json"
     for source in ["fitbit","garmin"]:
@@ -27,7 +27,7 @@ with TemporaryDirectory() as tmp:
         if source=="fitbit":
             rows[today.isoformat()].update(actividadesFitbit=[dict(activity,calorias=300)],calorias_dia=2345)
         else:
-            rows[today.isoformat()].update(actividades=[activity])
+            rows[today.isoformat()].update(actividades=[activity],calorias_dia=2450,calorias_activas=650)
         path.write_text(json.dumps({"dias":rows,"actualizado":now.isoformat()}))
         ref=base.collection("sensores").document(source)
         run(ref,None,path)
@@ -43,7 +43,7 @@ def route(r):
     u=urlparse(r.request.url)
     if u.hostname=="127.0.0.1" and u.port==8787 and u.path.startswith(("/google.firestore","/v1/")):
         r.continue_()
-    elif u.hostname=="127.0.0.1" and u.path in ["/index.html","/activity-manager.js","/activity-manager-ui.js","/recovery2.js","/recovery-ui.js","/body-composition.js","/warmup.js"]:
+    elif u.hostname=="127.0.0.1" and u.path in ["/index.html","/activity-manager.js","/activity-manager-ui.js","/recovery2.js","/recovery-ui.js","/body-composition.js","/energy-balance.js","/warmup.js"]:
         r.fulfill(path=Path(u.path[1:]))
     else:
         r.abort()
@@ -89,6 +89,13 @@ with sync_playwright() as pw:
     b.evaluate("async()=>{await fetchGarminAuto(false);document.getElementById('s-nut').classList.add('active');BoyleBody.refresh()}")
     balance=b.locator('#bc-balance').text_content()
     assert '2345 kcal' in balance and '300 kcal' in balance and '320 kcal' not in balance and '1900 kcal' in balance,balance
+    assert '2450 kcal' in balance and '650 kcal' in balance and '1800 kcal' in balance,balance
+    assert 'Déficit estimado · 200 kcal · provisional' in balance,balance
+    assert '7 de 7' in b.locator('#bc-trend').text_content()
+    b.locator('#bc-span').select_option('30')
+    assert b.locator('#bc-trend tbody tr').count()==30
+    assert '30 de 30' in b.locator('#bc-trend').text_content()
+    assert b.locator('#bc-balance').evaluate('el=>el.scrollWidth<=el.clientWidth')
     assert b.evaluate("BoyleBody.target(hoyLocal()).kcal===2100")
     a.locator('[data-filter=status]').select_option('resolved')
     a.get_by_role('button',name='Excluir ambas').click()
@@ -108,6 +115,7 @@ with sync_playwright() as pw:
     a.evaluate("goTo('cal')")
     assert a.evaluate("calDiaSeleccionado===hoyLocal() && document.querySelector('.cal-sel').dataset.fecha===hoyLocal()")
     assert a.locator('#cal-detalle').is_visible()
+    assert '1800 kcal' in a.locator('#cal-energy').text_content()
     assert a.locator('#cal-detalle .am-remove').count()==2
     a.locator('#cal-detalle [data-source=G] .am-remove').click()
     b.wait_for_function("()=>boyleRecovery().d.acts.length===1 && boyleRecovery().d.acts[0].src==='F'")

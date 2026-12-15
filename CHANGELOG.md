@@ -1,4 +1,4 @@
-## vEXT_084-beta.1 · 15/12/2026
+## vEXT_084 · 15/12/2026
 
 - Calendario abre la fecha local de hoy y actualiza la selección al llegar datos de Garmin o Fitbit.
 - La × de cada registro permite quitarlo de Boyle y de los cálculos. Se puede restaurar en Gestión de actividades → Actividades quitadas. El original y los totales diarios del dispositivo se conservan.

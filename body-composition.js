@@ -380,7 +380,7 @@ function render(){
   const target=calorieTarget(targets,date);
   const todayTarget=calorieTarget(targets,today);
   const device=ST.garminHist||{}, sensor=device[date]||{};
-  const activity=recupActividades(sensor,ST.historialFechas?.[date]);
+  const activity=recupActividades(sensor,ST.historialFechas?.[date],date);
   const minutes=activity.map(item=>item.min).filter(value=>isNumber(value)&&value>0);
   const recovery=owner&&boyleOwner===owner?boyleRecovery(date):null;
   const adherence=nutritionAdherence(entries,targets,end);
@@ -402,6 +402,19 @@ function render(){
     .filter((kg,i,all)=>kg>profile.goalKg && kg<profile.startKg && all.indexOf(kg)===i)
     .concat(profile.goalKg).map(kg=>'<span>'
     +fmt(kg,1)+' kg'+(w7.value!=null&&w7.value<=kg?' ✓':'')+'</span>').join('');
+  const fitDay=r2Files.fit?.dias?.[date],garDay=r2Files.gar?.dias?.[date]
+  const incomplete=date===today||!fitDay||!garDay||r2Files.fit?.error||r2Files.gar?.error
+  const kcal=n=>isNumber(n)?Math.round(n)+' kcal':'Sin datos'
+  const intake=completeIntake(day)?day.kcal:null
+  const deficit=isNumber(energy.expenditure)&&intake!=null?energy.expenditure-intake:null
+  const series=[['Fitbit · gasto diario estimado',fitDay?.calorias_dia],['Boyle · gasto adaptativo estimado',energy.expenditure],['Ingesta'+(intake==null?' incompleta':''),day.kcal]]
+  const max=Math.max(1,...series.map(([,n])=>n).filter(isNumber))
+  byId('balance').innerHTML='<h3>Balance energético</h3>'+(incomplete?'<p>Datos parciales · día abierto o fuente incompleta.</p>':'')+series.map(([label,n])=>
+    '<p>'+label+' · '+kcal(n)+'</p>'+(isNumber(n)?'<progress style="width:100%" value="'+n+'" max="'+max+'"></progress>':'')).join('')+
+    '<p>Déficit estimado · '+kcal(deficit)+'<br>Activas del día ('+(fitDay?.calorias_activas!=null?'Fitbit':'Garmin')+') · '+kcal(fitDay?.calorias_activas??garDay?.calorias_activas)+'</p>'+
+    '<b>Entrenamientos'+(ActivityUI.data().pending.has(date)?' · provisional':'')+'</b>'+
+    (activity.map(a=>'<p>'+escapeHtml(a.fuente)+' · '+escapeHtml(ActivityManager.sports[a.cat]||a.cat)+' · '+kcal(a.cal)+'</p>').join('')||'<p>Sin registros</p>')+
+    '<p>Las sesiones no se suman al gasto diario ni al objetivo de ingesta.</p>'
   byId('energy').textContent=energy.expenditure==null?'En calibración':fmt(Math.round(energy.expenditure/50)*50)+' kcal/día estimadas';
   byId('calibration').textContent=energy.expenditure==null
     ?energy.reason+' En los últimos 21 días cerrados: '+energy.coverage.food+' ingestas completas y '+energy.coverage.weight+' pesadas.'

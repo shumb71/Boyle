@@ -79,6 +79,8 @@ def fetch_dia(client, fecha_str, reintentos=2):
             d["actividades"] = []
             for a in acts:
                 act = {
+                    "id": str(a["activityId"]) if a.get("activityId") is not None else None,
+                    "distancia_km": a["distance"] / 1000 if isinstance(a.get("distance"), (int, float)) else None,
                     "nombre":       a.get("activityName", ""),
                     "tipo":         a.get("activityType", {}).get("typeKey", ""),
                     "duracion_min": round(a["duration"] / 60) if a.get("duration") is not None else None,
@@ -87,7 +89,15 @@ def fetch_dia(client, fecha_str, reintentos=2):
                     "fc_max":       a.get("maxHR"),
                 }
                 if a.get("startTimeGMT"):
-                    act["inicio"] = datetime.fromisoformat(a["startTimeGMT"]).replace(tzinfo=timezone.utc).isoformat()
+                    try:
+                        start = datetime.fromisoformat(a["startTimeGMT"].replace("Z", "+00:00"))
+                        start = start.astimezone(timezone.utc) if start.tzinfo else start.replace(tzinfo=timezone.utc)
+                        act["inicio"] = start.isoformat()
+                        elapsed = a.get("elapsedDuration") or a.get("duration")
+                        if isinstance(elapsed, (int, float)) and 0 < elapsed <= 86400:
+                            act["fin"] = (start + timedelta(seconds=elapsed)).isoformat()
+                    except (TypeError, ValueError, AttributeError):
+                        pass
                 d["actividades"].append(act)
                 tipo = act["tipo"].lower()
                 if "strength" in tipo or "fuerza" in tipo or "weight" in tipo:

@@ -10,16 +10,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_082-beta.1</title>
+<title>Entreno Boyle vEXT_083-beta.1</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./recovery2.js?v=82b1"></script>
-<script src="./warmup.js?v=82b1"></script>
-<script src="./recovery-ui.js?v=82b1"></script>
-<script src="./body-composition.js?v=1" defer></script>
+<script src="./activity-manager.js?v=83b1"></script>
+<script src="./activity-manager-ui.js?v=83b1"></script>
+<script src="./recovery2.js?v=83b1"></script>
+<script src="./warmup.js?v=83b1"></script>
+<script src="./recovery-ui.js?v=83b1"></script>
+<script src="./body-composition.js?v=83b1" defer></script>
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -694,7 +696,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_082b1', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_083b1', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -719,9 +721,25 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_082-beta.1</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_083-beta.1</div>
       </div>
     </div>
+    <div id="am-today"></div>
+    <style>
+    #am-dialog{width:min(94vw,640px);max-height:88dvh;box-sizing:border-box;padding:14px;border:none;border-radius:18px;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+    #am-dialog::backdrop{background:#07152699}
+    #am-dialog header,#am-dialog label{display:flex;justify-content:space-between;align-items:center;gap:6px}
+    #am-dialog header{position:sticky;top:-14px;background:var(--bg);padding:8px 0;z-index:1}
+    #am-dialog :is(button,input,select){max-width:100%;min-width:0;box-sizing:border-box;font:inherit;color:inherit;background:var(--bg3);padding:8px;border:1px solid #8885;border-radius:10px;min-height:44px;margin:2px 0}
+    #am-dialog button{cursor:pointer;margin-right:4px}
+    #am-dialog button:hover,#am-dialog button:focus{background:var(--blue-bg);color:var(--blue-text)}
+    #am-dialog section{border-top:1px solid #8885;padding:12px 0}
+    .am-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+    .am-grid article{overflow-wrap:anywhere;border-radius:12px;background:var(--bg3);padding:9px;font-size:13px;border-top:3px solid #3786df}
+    .am-grid article:nth-child(even){border-color:#13aa96}
+    #am-threshold{width:75px}
+    </style>
+    <dialog id="am-dialog" aria-label="Gestión de actividades"><header><b>Gestión de actividades</b><button onclick="this.closest('dialog').close()">Cerrar</button></header><div id="am-body"></div></dialog>
     <div id="boyle-hoy"></div>
     <div id="backup-ok" style="display:none;background:var(--green-bg);border:.5px solid rgba(99,153,34,.25);border-radius:var(--rs);padding:6px 12px;margin-bottom:.75rem;font-size:12px;color:var(--green-text);font-weight:600;text-align:center">Backup guardado correctamente</div>
     <!-- BANNER CONFLICTOS SYNC -->
@@ -1115,7 +1133,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <section class="card">
         <h3>Objetivo nutricional y gasto energético</h3>
         <dl id="bc-targets" class="bc-grid"></dl>
-        <strong id="bc-energy"></strong>
+        <div id="bc-balance"></div><strong id="bc-energy"></strong>
         <p id="bc-calibration"></p>
         <p id="bc-calorie-advice"></p>
         <button id="bc-confirm" type="button" class="bc-button bc-primary" hidden>Confirmar nuevo objetivo</button>
@@ -5158,6 +5176,7 @@ function boyleHistoricalCheckin(date){
 }
 
 function boyleRecoveryUI(){
+  ActivityUI.render();
   Warmup.refresh();
   const card = document.getElementById('boyle-hoy');
   const {today,first} = boyleRecoveryDateBounds();
@@ -5186,6 +5205,7 @@ function boyleConnectRecovery(user){
   boyleStop = null;
   if(boyleOwner!==user?.uid){delete r2Files.fit; delete r2Files.gar;delete r2Errors.fit;delete r2Errors.gar}
   boyleOwner = user?.uid || null;
+  ActivityUI.connect(boyleOwner);
   Warmup.connect(boyleOwner);
   boyleViewedDate = null;
   boyleRemote = {};
@@ -5206,7 +5226,8 @@ function boyleConnectRecovery(user){
     const entries = snapshot.data()?.recoveryCheckins || {};
     const warmChanged=Warmup.connect(uid,snapshot.data()?.warmupV3);
     const remote = Object.fromEntries(Object.entries(entries).filter(([, entry]) => boyleValidCheckin(entry)));
-    if(!warmChanged && JSON.stringify(remote)===JSON.stringify(boyleRemote)) return;
+    const activityChanged=ActivityUI.receive(snapshot.data()?.activityManager);
+    if(!activityChanged && !warmChanged && JSON.stringify(remote)===JSON.stringify(boyleRemote)) return;
     boyleRemote = remote;
     boyleRecoveryUI();
   }, () => {
@@ -9179,15 +9200,15 @@ function catFitbit(a){
   if(/WALK/.test(t)) return 'caminata';
   return 'otro';
 }
-// Actividades de un día. Garmin manda en entrenos: si Fitbit grabó lo mismo, se quita el duplicado.
-function recupActividades(g,s){
- const out=Recovery2.activities(g,g,catGarmin,catFitbit,ST.actividadesFitbitOcultas)
+// Proyección reconciliada sin modificar los originales.
+function recupActividades(g,s,date){
+ const out=date&&boyleOwner?[...r2Model().day(date).acts]:Recovery2.activities(g,g,catGarmin,catFitbit,ST.actividadesFitbitOcultas)
  if(s?.completado&&!out.some(x=>x.cat==='pesas'))out.unshift({cat:'pesas',min:null,fuente:'App'})
  return out
 }
 function recupDia(f,H,HS){
   var g=H[f]||{}, s=HS[f];
-  var acts=recupActividades(g,s);
+  var acts=recupActividades(g,s,f);
   return {f:f, t:turnoEfectivo(f), tp:turnoEfectivo(fechaMasDias(f,-1)), cu:turnoCuadranteFecha(f),
     hrv:g.hrv!=null?g.hrv:null, rhr:g.fc_reposo!=null?g.fc_reposo:null,
     sue:(g.sueno_total_min!=null&&g.sueno_total_min>0&&g.sueno_total_min<=1440)?g.sueno_total_min:null,
@@ -9196,7 +9217,7 @@ function recupDia(f,H,HS){
     acwr:g.acwr!=null?g.acwr:null, acwrE:g.acwr_etiqueta||null, temp:g.temp_noche!=null?g.temp_noche:null,
     zm:g.zona_moderada_min!=null?g.zona_moderada_min:null, zv:g.zona_vigorosa_min!=null?g.zona_vigorosa_min:null, zp:g.zona_pico_min!=null?g.zona_pico_min:null,
     gra:g.grasa_pct!=null?g.grasa_pct:null,
-    pesas:!!(s&&s.completado)||!!g.fuerza, acts:acts, s:s};
+    pesas:!!(s&&s.completado)||acts.some(a=>a.cat==="pesas"), acts:acts, s:s};
 }
 function recupDatos(){
   var H=ST.garminHist||{}, HS=ST.historialFechas||{};
@@ -10606,7 +10627,7 @@ function renderCalStats(year, month){
     totalKcal+=parseInt(g.calorias_dia||0);
     totalSueno+=parseInt(g.sueno_total_min||0);
     totalActivos+=parseInt(g.minutos_activos||0);
-    if(g.fuerza||( g.actividades&&g.actividades.length)) entrenos++;
+    if(recupActividades(g,null,f).length) entrenos++;
     if(g.body_battery_max&&g.body_battery_max>bbMax) bbMax=g.body_battery_max;
     if(g.body_battery_min&&g.body_battery_min<bbMin) bbMin=g.body_battery_min;
   });
@@ -11285,7 +11306,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_082-beta.1';
+const APP_VERSION='vEXT_083-beta.1';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -12482,7 +12503,11 @@ function calGetEntrenosDia(fecha){
   return entrenos;
 }
 
-function calStatsDiaHtml(g,diaNum,histSes){
+function calStrengthEnergy(g,fecha){
+  const values=recupActividades(g,null,fecha).filter(x=>x.cat==='pesas'&&Number.isFinite(x.cal)).map(x=>x.cal);
+  return values.length?values.reduce((sum,x)=>sum+x,0):null;
+}
+function calStatsDiaHtml(g,diaNum,histSes,fecha){
   // Lista de series del día: primero historial de la sesión; si no, ST.sets del día de ciclo
   var listas=[];
   if(histSes&&histSes.ejerciciosRealizados&&histSes.ejerciciosRealizados.length){
@@ -12500,19 +12525,12 @@ function calStatsDiaHtml(g,diaNum,histSes){
     if((s.tipo==='reps'||!s.tipo)&&p>0&&r>0){ ton+=p*r; ser++; reps+=r; }
   }); });
   if(!hay) return '';
-  var kcal=null;
-  if(g&&g.actividades&&g.actividades.length){
-    g.actividades.forEach(function(act){
-      var t=(act.tipo||'').toLowerCase();
-      if(t.includes('strength')||t.includes('weight')||t.includes('fuerza')) kcal=(kcal||0)+(Number(act.calorias)||0);
-    });
-  }
-  if(kcal===null&&g&&g.fuerza&&g.fuerza.calorias!=null) kcal=Number(g.fuerza.calorias)||0;
+  var kcal=calStrengthEnergy(g,fecha);
   var box='flex:1;background:var(--bg3);border-radius:var(--rs);padding:.4rem;text-align:center';
   return '<div style="display:flex;gap:6px;margin-bottom:.6rem">'
     +'<div style="'+box+'"><div style="font-size:16px;font-weight:700;color:var(--orange)">'+Math.round(ton).toLocaleString('es-ES')+'</div><div style="font-size:10px;color:var(--text2)">kg tonelaje</div></div>'
     +'<div style="'+box+'"><div style="font-size:16px;font-weight:700;color:var(--blue)">'+ser+' × '+reps+'</div><div style="font-size:10px;color:var(--text2)">series · reps con peso</div></div>'
-    +'<div style="'+box+'"><div style="font-size:16px;font-weight:700;color:var(--green)">'+(kcal!==null?kcal:'—')+'</div><div style="font-size:10px;color:var(--text2)">🔥 kcal Garmin</div></div>'
+    +'<div style="'+box+'"><div style="font-size:16px;font-weight:700;color:var(--green)">'+(kcal!==null?kcal:'—')+'</div><div style="font-size:10px;color:var(--text2)">🔥 kcal fuerza</div></div>'
     +'</div>';
 }
 function calSelDia(fecha){
@@ -12598,20 +12616,12 @@ function calSelDia(fecha){
           if((s.tipo==='reps'||!s.tipo)&&p>0&&r>0){ tonDia+=p*r; serPeso++; repsPeso+=r; }
         });
       });
-      // kcal de la actividad de fuerza de Garmin (no las totales del día)
-      var kcalFuerza=null;
-      if(g&&g.actividades&&g.actividades.length){
-        g.actividades.forEach(function(act){
-          var t=(act.tipo||'').toLowerCase();
-          if(t.includes('strength')||t.includes('weight')||t.includes('fuerza')){ kcalFuerza=(kcalFuerza||0)+(Number(act.calorias)||0); }
-        });
-      }
-      if(kcalFuerza===null&&g&&g.fuerza&&g.fuerza.calorias!=null) kcalFuerza=Number(g.fuerza.calorias)||0;
+      var kcalFuerza=calStrengthEnergy(g,fecha);
       var _box='flex:1;background:var(--bg3);border-radius:var(--rs);padding:.4rem;text-align:center';
       var statsHtml='<div style="display:flex;gap:6px;margin-bottom:6px">'
         +'<div style="'+_box+'"><div style="font-size:16px;font-weight:700;color:var(--orange)">'+Math.round(tonDia).toLocaleString('es-ES')+'</div><div style="font-size:10px;color:var(--text2)">kg tonelaje</div></div>'
         +'<div style="'+_box+'"><div style="font-size:16px;font-weight:700;color:var(--blue)">'+serPeso+' · '+repsPeso+'</div><div style="font-size:10px;color:var(--text2)">series · reps con peso</div></div>'
-        +'<div style="'+_box+'"><div style="font-size:16px;font-weight:700;color:var(--green)">'+(kcalFuerza!==null?kcalFuerza:'—')+'</div><div style="font-size:10px;color:var(--text2)">🔥 kcal Garmin</div></div>'
+        +'<div style="'+_box+'"><div style="font-size:16px;font-weight:700;color:var(--green)">'+(kcalFuerza!==null?kcalFuerza:'—')+'</div><div style="font-size:10px;color:var(--text2)">🔥 kcal fuerza</div></div>'
         +'</div>';
 
       function renderEjRow(k, isFinisher){
@@ -12772,7 +12782,7 @@ function calSelDia(fecha){
   garminEl.innerHTML = htmlG;
   entrenoEl.innerHTML = htmlE;
   var statsEl=document.getElementById('cal-det-stats');
-  if(statsEl){ try{ statsEl.innerHTML=calStatsDiaHtml(g,diaNum,histSes); }catch(e){ statsEl.innerHTML=''; console.warn('calStats',e); } }
+  if(statsEl){ try{ statsEl.innerHTML=calStatsDiaHtml(g,diaNum,histSes,fecha); }catch(e){ statsEl.innerHTML=''; console.warn('calStats',e); } }
   var resumenNutDia=getResumenNutricionFecha(fecha);
   if(nutricionEl){
     nutricionEl.innerHTML=resumenNutDia.tieneDatos

@@ -61,7 +61,7 @@ const Recovery2=(()=>{
   const duration=s?.duracion_min, sr=s?.sessionRPE
   const confirmed=acts.filter(a=>!a.possible&&ok(a.min))
   const strength=!!s||acts.some(a=>a.cat==='pesas')
-  return {strength,duration:ok(duration)&&duration>0&&duration<=1440?duration:null,sets:sets.length||null,effective:sets.some(x=>typeof x.efectiva==='boolean')?sets.filter(x=>x.efectiva===true).length:null,
+  return {sessions:acts.length,strength,duration:ok(duration)&&duration>0&&duration<=1440?duration:null,sets:sets.length||null,effective:sets.some(x=>typeof x.efectiva==='boolean')?sets.filter(x=>x.efectiva===true).length:null,
    rpe:avg(rpe),rir:avg(rir),internal:ok(duration)&&duration>0&&duration<=1440&&ok(sr)&&sr>=1&&sr<=10?duration*sr:null,
    activity:sum(confirmed.map(a=>a.min)),cardio:sum(confirmed.filter(a=>['carrera','bici','natacion','caminata','senderismo'].includes(a.cat)).map(a=>a.min)),
    zones:zones.every(ok)&&sum(zones)<=1440?sum(zones):null,uncertain:acts.some(a=>a.possible||!a.min),duplicates:acts.filter(a=>a.used).length}
@@ -91,7 +91,7 @@ const Recovery2=(()=>{
   }
   return [minutes(24),minutes(72)]
  }
- function model({fit,gar,today,now=Date.now(),target=450,check,session,turn,catG,catF,hidden,signal}){
+ function model({manager,fit,gar,today,now=Date.now(),target=450,check,session,turn,catG,catF,hidden,signal}){
   const cache=new Map()
   function day(date){
    if(cache.has(date))return cache.get(date)
@@ -102,9 +102,11 @@ const Recovery2=(()=>{
    const old=(file,stamp)=>file?.error||!ok(Date.parse(stamp))||now-Date.parse(stamp)>86400000
    const garOld=recent&&(old(gar,g?._sync?.actividades||gar?.actualizado)||gar?.schema===2&&!(Date.parse(g?._sync?.actividades)>=Date.parse(gar.attempt))||g?._sync&&!g._sync.actividades&&g.actividades?.length)
    const fitOld=recent&&(old(fit,f?._sync?.actividadesFitbit||fit?.actualizado)||fit?.schema===2&&!(Date.parse(f?._sync?.actividadesFitbit)>=Date.parse(fit.attempt))||Date.parse(f?._sync?.actividadesFitbit)<Date.parse(f?._attempt))
-   const acts=activities(garOld?null:g,fitOld?null:f,catG,catF,hidden)
+   const acts=manager?(manager.days[date]||[]).filter(a=>a.src==='G'?!garOld:!fitOld)
+    :activities(garOld?null:g,fitOld?null:f,catG,catF,hidden)
    const hiddenData=!!(fitOld&&f?.actividadesFitbit?.length||garOld&&g?.actividades?.length)
    const row={...vals,date,fields,acts,garOld,hiddenData,check:check(date),turn:turn(date),load:load(session(date),acts,[vals.zona_moderada_min,vals.zona_vigorosa_min,vals.zona_pico_min])}
+   if(manager?.pending.has(date))row.load.uncertain=true
    cache.set(date,row);return row
   }
   function evaluate(date){
@@ -120,6 +122,9 @@ const Recovery2=(()=>{
    const transition=d.turn!==rows[1].turn&&!!d.turn&&!!rows[1].turn
    const work=night&&loss===0?(consecutive?6:3):0
    const effort=signal(shift(date,-1)),cost=effort?.f===2?8:effort?.f===1?4:0
+   // Indicador orientativo de fatiga externa. La actividad reciente pesa más.
+   const recent=rows.slice(0,3).map(x=>x.load.activity)
+   const fatigueMinutes=recent.every(ok)?Math.round(recent[0]+recent[1]*.5+recent[2]*.25):null
    const sensations=c?100*(1-(c.fatigue+c.stress+5-c.energy)/14):null
    let ready=core&&c?Math.round(clamp(.75*score+.25*sensations-work-cost)):null
    if(ok(ready)){
@@ -141,9 +146,13 @@ const Recovery2=(()=>{
     [eased&&symptoms?'Retoma gradualmente · solo fuerza cómoda · sin explosivos':'Series previstas · RIR 2–3 · sin forzar','20 min cómodos']
    const periods=[7,14,28].map(n=>{
     const a=rows.slice(0,n).map(x=>x.load),values=k=>a.map(x=>x[k]).filter(ok)
-    return {n,duration:sum(values('duration')),strength:a.filter(x=>x.strength).length||null,sets:sum(values('sets')),effective:sum(values('effective')),activity:sum(values('activity')),cardio:sum(values('cardio')),zones:sum(values('zones')),zoneDays:values('zones').length,internal:sum(values('internal')),rpe:avg(values('rpe')),rir:avg(values('rir')),uncertain:a.filter(x=>x.uncertain).length,duplicates:sum(values('duplicates'))}
+    return {n,sessions:sum(values('sessions')),duration:sum(values('duration')),strength:a.filter(x=>x.strength).length||null,sets:sum(values('sets')),effective:sum(values('effective')),activity:sum(values('activity')),cardio:sum(values('cardio')),zones:sum(values('zones')),zoneDays:values('zones').length,internal:sum(values('internal')),rpe:avg(values('rpe')),rir:avg(values('rir')),uncertain:a.filter(x=>x.uncertain).length,duplicates:sum(values('duplicates'))}
    })
-   return {date,d,rows,base,score,ready,level,lumbar,confidence,plan,periods,night,consecutive,transition,work,cost,hz,rz,
+   // Volumen reciente observado, sin sumar las zonas diarias a los entrenamientos.
+   const recentCardio=sum(rows.slice(0,3).map(x=>x.load.cardio).filter(ok))
+   if(level==='good'&&(recentCardio>=150||d.load.cardio>=45||fatigueMinutes>=120))
+    plan[1]='Carga reciente alta · prioriza recuperación suave'
+   return {fatigueMinutes,recentCardio,date,d,rows,base,score,ready,level,lumbar,confidence,plan,periods,night,consecutive,transition,work,cost,hz,rz,
     sleepScore,loss,debt7,sleepMean:avg(three),mean7:avg(sleep.filter(ok)),coverage:three.length,days:sleep.filter(ok).length,
     allowImpact:false,label:lumbar==='limited'?'Prioriza la zona lumbar':{unknown:'Evaluación incompleta',low:'Recuperación ligera',mid:'Reduce la carga',good:'Sesión habitual'}[level]}
   }

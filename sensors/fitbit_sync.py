@@ -579,6 +579,8 @@ def procesar_ejercicios(session, dias):
         sub = p.get("exercise") or {}
         interval = sub.get("interval") or {}
         fecha = fecha_civil_desde_utc(interval.get("endTime"), interval.get("endUtcOffset"))
+        if fecha is None:
+            fecha = fecha_civil_desde_utc(interval.get("startTime"), interval.get("startUtcOffset"))
         if fecha is None or fecha < desde or fecha >= hasta:
             sin_reconocer += 1
             continue
@@ -586,7 +588,7 @@ def procesar_ejercicios(session, dias):
         inicio_dt = parse_iso(interval.get("startTime"))
         fin_dt = parse_iso(interval.get("endTime"))
         duracion_min = None
-        if inicio_dt and fin_dt:
+        if inicio_dt and fin_dt and inicio_dt.tzinfo and fin_dt.tzinfo and fin_dt > inicio_dt:
             duracion_min = round((fin_dt - inicio_dt).total_seconds() / 60)
 
         tipo = sub.get("exerciseType") or sub.get("activityType") or sub.get("type") or "DESCONOCIDO"
@@ -604,7 +606,10 @@ def procesar_ejercicios(session, dias):
 
         punto_id = (p.get("name") or "").rstrip("/").split("/")[-1] or None
 
+        distance = a_numero(metrics.get("distanceMillimeters"))
+        meters = a_numero(metrics.get("distanceMeters"))
         sesion = {
+            "distancia_km": distance / 1_000_000 if distance is not None else meters / 1000 if meters is not None else None,
             "id": punto_id,
             "tipo": tipo,
             "nombre": nombre,

@@ -17,10 +17,17 @@ today=now.astimezone(ZoneInfo("Europe/Madrid")).date()
 from uuid import uuid4
 uid=uuid4().hex
 base=db.collection("usuarios_v2").document(uid)
+base.set({"bodyCompositionV1":{"profile":dict(age=40,height=170,startKg=80,goalKg=70,kcal=2100,p=120,fat=70,carbs=200,steps=8000,strength=3),
+    "days":{today.isoformat():dict(kcal=1900,complete=True)}}})
 with TemporaryDirectory() as tmp:
     path=Path(tmp)/"seed.json"
     for source in ["fitbit","garmin"]:
         rows={(today-timedelta(days=i)).isoformat():{"hrv":42,"fc_reposo":54,"sueno_total_min":460} if source=="fitbit" else {"actividades":[]} for i in range(32)}
+        activity=dict(id="demo",inicio=now.isoformat(),tipo="strength_training",duracion_min=45,calorias=320)
+        if source=="fitbit":
+            rows[today.isoformat()].update(actividadesFitbit=[dict(activity,calorias=300)],calorias_dia=2345)
+        else:
+            rows[today.isoformat()].update(actividades=[activity])
         path.write_text(json.dumps({"dias":rows,"actualizado":now.isoformat()}))
         ref=base.collection("sensores").document(source)
         run(ref,None,path)
@@ -36,7 +43,7 @@ def route(r):
     u=urlparse(r.request.url)
     if u.hostname=="127.0.0.1" and u.port==8787 and u.path.startswith(("/google.firestore","/v1/")):
         r.continue_()
-    elif u.hostname=="127.0.0.1" and u.path in ["/index.html","/recovery2.js","/recovery-ui.js","/body-composition.js","/warmup.js"]:
+    elif u.hostname=="127.0.0.1" and u.path in ["/index.html","/activity-manager.js","/activity-manager-ui.js","/recovery2.js","/recovery-ui.js","/body-composition.js","/warmup.js"]:
         r.fulfill(path=Path(u.path[1:]))
     else:
         r.abort()
@@ -44,7 +51,7 @@ def route(r):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv("CHROME"),args=["--no-sandbox"])
     def device(identity):
-        p=browser.new_page(service_workers="block",timezone_id="Europe/Madrid")
+        p=browser.new_page(viewport={"width":360,"height":800},service_workers="block",timezone_id="Europe/Madrid")
         p.set_default_timeout(6000)
         p.route("**/*",route)
         p.goto("http://127.0.0.1:8787/index.html")
@@ -54,7 +61,9 @@ with sync_playwright() as pw:
          firebase.initializeApp({projectId:'demo-recovery',apiKey:'demo',appId:'demo'})
          fbDb=firebase.firestore()
          fbDb.useEmulator('127.0.0.1',8787,{mockUserToken:{sub:uid}})
-         fbUser={uid};boyleConnectRecovery(fbUser)
+         fbUser={uid};boyleConnectRecovery(fbUser);BoyleBody.connect(fbUser)
+         document.documentElement.classList.remove('boyle-locked')
+         document.getElementById('boyle-auth-gate').hidden=true
         }""",identity)
         return p
     a,b=device(uid),device(uid)
@@ -65,6 +74,32 @@ with sync_playwright() as pw:
     a.wait_for_function("()=>Object.keys(boylePending).length===0")
     assert b.evaluate("boyleRecovery().lumbar==='limited'")
     print("Valoración recibida en el segundo navegador",flush=True)
+    b.evaluate("async()=>{await fetchFitbitAuto(false);await fetchGarminAuto(false)}")
+    a.wait_for_function("()=>boyleRecovery().d.load.activity===45 && boyleRecovery().d.load.uncertain")
+    a.on('dialog',lambda dialog:dialog.accept())
+    a.locator('#am-today button').click()
+    assert a.locator('#am-dialog article').count()==2
+    assert a.evaluate("()=>{const d=document.querySelector('#am-dialog');return d.scrollWidth<=d.clientWidth}")
+    a.get_by_role('button',name='Conservar Fitbit').click()
+    b.wait_for_function("()=>boyleRecovery().d.acts[0]?.src==='F' && !boyleRecovery().d.load.uncertain")
+    b.evaluate("async()=>{await fetchGarminAuto(false);document.getElementById('s-nut').classList.add('active');BoyleBody.refresh()}")
+    balance=b.locator('#bc-balance').text_content()
+    assert '2345 kcal' in balance and '300 kcal' in balance and '320 kcal' not in balance and '1900 kcal' in balance,balance
+    assert b.evaluate("BoyleBody.target(hoyLocal()).kcal===2100")
+    a.locator('[data-filter=status]').select_option('resolved')
+    a.get_by_role('button',name='Excluir ambas').click()
+    b.wait_for_function("()=>boyleRecovery().d.acts.length===0")
+    a.get_by_role('button',name='Contar ambas').click()
+    b.wait_for_function("()=>boyleRecovery().d.load.activity===90")
+    print("Revisión móvil, persistencia, recuperación y balance verificados")
+    a.locator('[data-filter=status]').select_option('log')
+    assert a.locator('#am-dialog section').count()==3
+    a.locator('#am-dialog summary').click()
+    a.locator('#am-mode').select_option('auto')
+    a.locator('#am-threshold').fill('65')
+    a.locator('#am-save').click()
+    b.wait_for_function("()=>ActivityUI.data().settings.threshold===65")
+    assert b.evaluate("boyleRecovery().d.load.activity===90")
     other=device(uid+"-otro")
     for p,operation in [(other,"get()"),(a,"set({payload:'test'})")]:
         result=p.evaluate("""async uid=>{try{await fbDb.doc('usuarios_v2/'+uid+'/sensores/fitbit')."""+operation+""";return 'ok'}catch(e){return e.code}}""",uid)

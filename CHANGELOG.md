@@ -1,3 +1,12 @@
+## vEXT_083-beta.1 · Boyle Activity Manager 1.0
+
+- HOY muestra las coincidencias pendientes. Gestión de actividades permite filtrar el historial, revisar las dos fuentes y cambiar decisiones sin borrar los registros.
+- Detección por intervalos UTC, con umbral inicial del 60 % del tramo más corto. Los tramos conectados se revisan juntos. Sin horarios fiables se requieren indicios adicionales y revisión manual.
+- Preguntar siempre es el modo inicial. El modo automático solo aplica preferencias en parejas compatibles con inicio y fin conocidos. La gestión manual abre la lista completa.
+- Recovery, el calendario y Body Composition usan la selección. Los minutos provisionales proceden de una sola fuente. La carga interna por RPE, el tonelaje de Boyle y las zonas diarias conservan su propio origen.
+- Balance energético separa Fitbit, gasto adaptativo, ingesta, déficit y entrenamientos. El objetivo nutricional no aumenta por sesión.
+- Preferencias y decisiones en Firebase por usuario. El importador privado de Garmin incorpora ID, fin calculado y distancia. Fitbit recoge la distancia cuando la API la ofrece.
+
 ## vEXT_082-beta.1 · 14/12/2026
 
 - Rigidez 0–5 y dolor 0–10 en Hoy, histórico y calentamiento. Se conserva la escala antigua por separado. Para clientes anteriores, pain almacena el máximo entre rigidez y la mitad del dolor redondeada hacia arriba.

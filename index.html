@@ -10,18 +10,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_083</title>
+<title>Entreno Boyle vEXT_084-beta.1</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./activity-manager.js?v=83r1"></script>
-<script src="./activity-manager-ui.js?v=83r1"></script>
-<script src="./recovery2.js?v=83r1"></script>
-<script src="./warmup.js?v=83r1"></script>
-<script src="./recovery-ui.js?v=83r1"></script>
-<script src="./body-composition.js?v=83r1" defer></script>
+<script src="./activity-manager.js?v=84b1"></script>
+<script src="./activity-manager-ui.js?v=84b1"></script>
+<script src="./recovery2.js?v=84b1"></script>
+<script src="./warmup.js?v=84b1"></script>
+<script src="./recovery-ui.js?v=84b1"></script>
+<script src="./body-composition.js?v=84b1" defer></script>
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -696,7 +696,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_083r1', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_084b1', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -721,11 +721,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_083</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_084-beta.1</div>
       </div>
     </div>
     <div id="am-today"></div>
     <style>
+    .am-record{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:var(--rs);padding:4px 4px 4px 12px;margin:6px 0;background:var(--bg3);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+    .am-record[data-source=G]{background:var(--green-bg);color:var(--green-text)}
+    .am-remove{flex:0 0 44px;height:44px;background:transparent;border:none;color:inherit;font-size:23px;cursor:pointer}
+    #am-dialog article .am-remove{float:right;padding:0;width:36px;margin:0;background:transparent;border:0}
     #am-dialog{width:min(94vw,640px);max-height:88dvh;box-sizing:border-box;padding:14px;border:none;border-radius:18px;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
     #am-dialog::backdrop{background:#07152699}
     #am-dialog header,#am-dialog label{display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -5038,6 +5042,11 @@ function navTo(id,title){
   if(btn) btn.classList.add('active');
 }
 function goTo(id,btn,fromHoy){
+  if(id==='cal'){
+    calDiaSeleccionado=hoyLocal();
+    calYear=Number(calDiaSeleccionado.slice(0,4));
+    calMonth=Number(calDiaSeleccionado.slice(5,7))-1;
+  }
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('s-'+id).classList.add('active');
   renders[id]&&renders[id]();
@@ -5227,6 +5236,7 @@ function boyleConnectRecovery(user){
     const warmChanged=Warmup.connect(uid,snapshot.data()?.warmupV3);
     const remote = Object.fromEntries(Object.entries(entries).filter(([, entry]) => boyleValidCheckin(entry)));
     const activityChanged=ActivityUI.receive(snapshot.data()?.activityManager);
+    if(activityChanged)refreshActivityViews();
     if(!activityChanged && !warmChanged && JSON.stringify(remote)===JSON.stringify(boyleRemote)) return;
     boyleRemote = remote;
     boyleRecoveryUI();
@@ -11306,7 +11316,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_083';
+const APP_VERSION='vEXT_084-beta.1';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -11589,37 +11599,10 @@ function fitbitExLabel(tipo){
 // HTML de las actividades de Fitbit para un día concreto (g = ST.garminHist[fecha]),
 // excluyendo las que el usuario haya ocultado. onclick de "quitar" recibe la fecha para
 // saber qué vista refrescar después.
-function renderActividadesFitbitHtml(g,fecha){
-  var lista=(g&&g.actividadesFitbit)||[];
-  var ocultas=ST.actividadesFitbitOcultas||[];
-  lista=lista.filter(function(a){ return !a.id||ocultas.indexOf(a.id)<0; });
-  if(!lista.length) return '';
-  var h='<div style="margin:8px 0 4px;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em">🏃 ACTIVIDADES (Fitbit)</div>';
-  h+=lista.map(function(a){
-    var lbl=fitbitExLabel(a.tipo);
-    var etiqueta=a.nombre||lbl.n;
-    var meta=[];
-    if(a.duracion_min) meta.push(a.duracion_min+' min');
-    if(a.calorias) meta.push(a.calorias+' kcal');
-    if(a.fc_media) meta.push('FC '+a.fc_media+(a.fc_max?'/'+a.fc_max:''));
-    return '<div style="background:var(--bg3);border-radius:var(--rs);padding:.45rem .7rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px">'
-      +'<span style="font-size:12px;font-weight:700;color:var(--text)">'+lbl.i+' '+etiqueta+'</span>'
-      +'<span style="display:flex;align-items:center;gap:8px">'
-      +'<span style="font-size:11px;color:var(--text2)">'+meta.join(' · ')+'</span>'
-      +(a.id?'<button onclick="ocultarActividadFitbit(\''+a.id+'\',\''+(fecha||'')+'\')" title="Quitar de la app" style="border:none;background:transparent;color:var(--text3);cursor:pointer;padding:2px;font-size:13px;line-height:1"><i class="ti ti-x"></i></button>':'')
-      +'</span></div>';
-  }).join('');
-  return h;
-}
-// Oculta una actividad de Fitbit (por id) solo en esta app — no la borra de Google Health.
-// Se guarda en ST y sincroniza entre dispositivos, así que ocultar en uno la oculta en todos.
-function ocultarActividadFitbit(id,fecha){
-  if(!id) return;
-  if(!ST.actividadesFitbitOcultas) ST.actividadesFitbitOcultas=[];
-  if(ST.actividadesFitbitOcultas.indexOf(id)<0) ST.actividadesFitbitOcultas.push(id);
-  save();
-  if(fecha){ try{calSelDia(fecha);}catch(e){} }
-  try{renderGarminHoy();}catch(e){}
+function refreshActivityViews(){
+  renderGarminHoy();
+  if(document.getElementById('s-cal')?.classList.contains('active'))renders.cal();
+  if(document.getElementById('s-garmin')?.classList.contains('active'))renders.garmin();
 }
 
 function healthFreshness(value,now=Date.now()){
@@ -11678,8 +11661,7 @@ async function fetchGarminAuto(manual) {
     ST.garminActualizado = data.actualizado || 'Fecha de origen no disponible';
     save();
     stage = 'display';
-    if (typeof renderGarminHoy === 'function') renderGarminHoy();
-    if(document.getElementById('s-garmin')?.classList.contains('active')) renders.garmin();
+    refreshActivityViews();
     boyleRecoveryUI();
     window.BoyleBody?.refresh();
 
@@ -12533,7 +12515,7 @@ function calStatsDiaHtml(g,diaNum,histSes,fecha){
     +'<div style="'+box+'"><div style="font-size:16px;font-weight:700;color:var(--green)">'+(kcal!==null?kcal:'—')+'</div><div style="font-size:10px;color:var(--text2)">🔥 kcal fuerza</div></div>'
     +'</div>';
 }
-function calSelDia(fecha){
+function calSelDia(fecha,scroll=true){
   calDiaSeleccionado=fecha;
   // Remarcar celda activa
   document.querySelectorAll('.cal-cell').forEach(c=>c.classList.remove('cal-sel'));
@@ -12551,23 +12533,7 @@ function calSelDia(fecha){
   let htmlG='',htmlE='';
   if(g){
     const suenoh=g.sueno_total_min?Math.floor(g.sueno_total_min/60)+'h '+(g.sueno_total_min%60)+'min':'—';
-    var bloqueGarminCal='';
-    // Solo actividades que NO son de fuerza (la fuerza ya sale en el cuadro de tonelaje)
-    var _esFuerzaAct=function(act){var t=(act.tipo||'').toLowerCase();return t.includes('strength')||t.includes('weight')||t.includes('fuerza');};
-    var _actsNoFuerza=(g.actividades||[]).filter(function(act){return !_esFuerzaAct(act);});
-    if(_actsNoFuerza.length){
-      bloqueGarminCal='<div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;margin-bottom:6px">⌚ GARMIN — ACTIVIDADES</div>';
-      if(_actsNoFuerza.length){
-        bloqueGarminCal+=_actsNoFuerza.map(function(act){
-          var t=(act.tipo||'').toLowerCase();
-          var icono=t.includes('strength')||t.includes('weight')||t.includes('fuerza')?'💪':t.includes('walk')||t.includes('hik')?'🚶':t.includes('cycl')||t.includes('bik')?'🚴':t.includes('swim')?'🏊':t.includes('yoga')?'🧘':'🏃';
-          return '<div style="background:var(--green-bg);border-radius:var(--rs);padding:.4rem .7rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:12px;font-weight:700;color:var(--green-text)">'+icono+' '+(act.nombre||act.tipo)+'</span><span style="font-size:12px;color:var(--green-text)">'+act.duracion_min+' min · '+act.calorias+' kcal</span></div>';
-        }).join('');
-      } else if(g.fuerza){
-        bloqueGarminCal+=`<div style="background:var(--green-bg);border-radius:var(--rs);padding:.5rem .7rem;display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--green-text)">💪 Fuerza</span><span style="font-size:12px;color:var(--green-text)">${g.fuerza.duracion_min} min · ${g.fuerza.calorias} kcal</span></div>`;
-      }
-      bloqueGarminCal+='<div style="margin-top:10px"></div>';
-    }
+    const bloqueGarminCal=ActivityUI.rows(g,fecha,'G');
     htmlG=`<div style="margin-bottom:.5rem">
       ${bloqueGarminCal}
       <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;margin-bottom:6px">🩹 FITBIT AIR</div>
@@ -12593,7 +12559,7 @@ function calSelDia(fecha){
         ${g.hrv?`<div style="background:var(--bg3);border-radius:var(--rs);padding:.4rem;text-align:center"><div style="font-size:14px;font-weight:700;color:var(--blue)">${g.hrv} ms</div><div style="font-size:10px;color:var(--text2)">HRV</div></div>`:''}
         ${g.spo2?`<div style="background:var(--bg3);border-radius:var(--rs);padding:.4rem;text-align:center"><div style="font-size:14px;font-weight:700;color:var(--blue)">${g.spo2}%</div><div style="font-size:10px;color:var(--text2)">SpO2</div></div>`:''}
       </div>`:''}
-      ${renderActividadesFitbitHtml(g,fecha)}
+      ${ActivityUI.rows(g,fecha,'F')}
     </div>`;
   } else {
     htmlG=`<div style="color:var(--text3);font-size:12px;margin-bottom:.75rem">Sin datos Garmin/Fitbit este día</div>`;
@@ -12825,7 +12791,7 @@ function calSelDia(fecha){
   }
   det.style.display='block';
   vacio.style.display='none';
-  det.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(scroll)det.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 function renderCumplimiento(year,month){
@@ -12991,7 +12957,7 @@ renders.cal=function(){
     // Indicadores del día
     let dots='';
     // Senderismo/hiking Garmin → punto verde
-    var tieneHiking=g&&g.actividades&&g.actividades.some(function(a){
+    var tieneHiking=g&&ActivityUI.list(g,fecha,'G').some(function({a}){
       var t=(a.tipo||a.type||'').toLowerCase();
       return t.indexOf('hik')>=0||t.indexOf('trail')>=0||t.indexOf('senderismo')>=0||t.indexOf('walk')>=0||t.indexOf('camina')>=0;
     });
@@ -13062,14 +13028,11 @@ renders.cal=function(){
     if(_hayVarMes) _lh+='<span><span style="display:inline-block;font-size:9px;font-weight:700;color:var(--text2);background:var(--bg3);box-shadow:0 0 0 1.5px var(--orange);border-radius:4px;padding:1px 4px;margin-right:4px">F1S1D1</span>con variación</span>';
     _lg.innerHTML=_lh;
   }catch(e){ console.warn('leyenda cal',e); }
-  // Vacio/detalle
-  if(!tieneHist){
-    document.getElementById('cal-vacio').style.display='block';
+  const visible=calDiaSeleccionado?.startsWith(calFechaKey(calYear,calMonth,1).slice(0,7));
+  if(visible)calSelDia(calDiaSeleccionado,false);
+  else{
     document.getElementById('cal-detalle').style.display='none';
-  } else {
-    document.getElementById('cal-vacio').style.display='none';
-    // Si hay día seleccionado, reseleccionar
-    if(calDiaSeleccionado) calSelDia(calDiaSeleccionado);
+    document.getElementById('cal-vacio').style.display=tieneHist?'none':'block';
   }
   try{ renderTonelaje(); }catch(e){ console.warn('tonelaje',e); }
 };
@@ -13091,20 +13054,7 @@ function renderGarminHoy(){
   var syncInfo = esHoy&&ST.garminActualizado ? '📡 '+(ST.garminActualizado.split(' · ')[1]||ST.garminActualizado) : g.fecha||hoy;
   if(felEl) felEl.textContent=syncInfo;
   // Bloque Garmin: SOLO actividades/entrenos, nada de pasos/sueño/FC/etc
-  var bloqueGarmin='';
-  if(g.fuerza||( g.actividades&&g.actividades.length)){
-    bloqueGarmin='<div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;margin:0 0 6px">⌚ GARMIN — ENTRENO</div>';
-    if(g.actividades&&g.actividades.length){
-      bloqueGarmin+=g.actividades.map(function(act){
-        var t=(act.tipo||'').toLowerCase();
-        var icono=t.includes('strength')||t.includes('weight')||t.includes('fuerza')?'💪':t.includes('walk')||t.includes('hik')?'🚶':t.includes('cycl')||t.includes('bik')?'🚴':t.includes('swim')?'🏊':t.includes('yoga')?'🧘':'🏃';
-        return '<div style="background:var(--green-bg);border-radius:var(--rs);padding:.5rem .7rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:12px;font-weight:700;color:var(--green-text)">'+icono+' '+(act.nombre||act.tipo)+'</span><span style="font-size:12px;color:var(--green-text)">'+act.duracion_min+' min · '+act.calorias+' kcal</span></div>';
-      }).join('');
-    } else if(g.fuerza){
-      bloqueGarmin+=`<div style="background:var(--green-bg);border-radius:var(--rs);padding:.6rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px"><span style="font-size:12px;font-weight:700;color:var(--green-text)">💪 Fuerza</span><span style="font-size:12px;color:var(--green-text)">${g.fuerza.duracion_min} min · ${g.fuerza.calorias} kcal · FC ${g.fuerza.fc_media}/${g.fuerza.fc_max}</span></div>`;
-    }
-    bloqueGarmin+='<div style="margin-top:10px"></div>';
-  }
+  const bloqueGarmin=ActivityUI.rows(g,hoy,'G');
   const sleepMinutes = Number(g.sueno_total_min);
   const suenoh = Number.isFinite(sleepMinutes) && sleepMinutes>0
     ? Math.floor(sleepMinutes/60)+' h '+Math.round(sleepMinutes%60)+' min'
@@ -13133,7 +13083,7 @@ function renderGarminHoy(){
       ${g.hrv?`<div style="background:var(--bg3);border-radius:var(--rs);padding:.5rem;text-align:center"><div style="font-size:16px;font-weight:700;color:var(--blue)">${g.hrv} ms</div><div style="font-size:10px;color:var(--text2)">HRV</div></div>`:''}
       ${g.spo2?`<div style="background:var(--bg3);border-radius:var(--rs);padding:.5rem;text-align:center"><div style="font-size:16px;font-weight:700;color:var(--blue)">${g.spo2}%</div><div style="font-size:10px;color:var(--text2)">SpO2</div></div>`:''}
     </div>`:''}`;
-  el.innerHTML = bloqueGarmin + bloqueFitbit + renderActividadesFitbitHtml(g,null);
+  el.innerHTML = bloqueGarmin + bloqueFitbit + ActivityUI.rows(g,hoy,'F');
 }
 
 // ── GARMIN NAV ────────────────────────────────────────────
@@ -13185,7 +13135,7 @@ renders.garmin=function(){
   document.getElementById('g-fuerza').innerHTML='';
   document.getElementById('g-acts').innerHTML='';
   // Fuerza
-  if(g.fuerza){
+  if(g.fuerza&&ActivityUI.list(g,garminFechaActual||g.fecha,'G').some(({a})=>a===g.fuerza||JSON.stringify(a)===JSON.stringify(g.fuerza))){
     document.getElementById('g-fuerza-card').style.display='block';
     const f=g.fuerza;
     document.getElementById('g-fuerza').innerHTML=`
@@ -13196,15 +13146,10 @@ renders.garmin=function(){
       <div class="prow"><span class="plbl">FC maxima</span><span class="pval">${f.fc_max} ppm</span></div>
     `;
   }
-  // Actividades
-  const acts=g.actividades||[];
-  if(acts.length){
+  const rows=ActivityUI.rows(g,garminFechaActual||g.fecha,'G',false);
+  if(rows){
     document.getElementById('g-acts-card').style.display='block';
-    document.getElementById('g-acts').innerHTML=acts.map(a=>`
-      <div class="prow" style="flex-direction:column;align-items:flex-start;gap:2px">
-        <span style="font-size:13px;font-weight:600;color:var(--text)">${a.nombre||a.tipo}</span>
-        <span style="font-size:12px;color:var(--text2)">${a.duracion_min} min · ${a.calorias} kcal · FC ${a.fc_media}/${a.fc_max}</span>
-      </div>`).join('');
+    document.getElementById('g-acts').innerHTML=rows;
   }
 };
 

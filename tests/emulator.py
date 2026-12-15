@@ -67,7 +67,11 @@ with sync_playwright() as pw:
         }""",identity)
         return p
     a,b=device(uid),device(uid)
+    a.evaluate("goTo('cal')")
+    assert a.evaluate("calDiaSeleccionado===hoyLocal()")
     a.evaluate("async()=>{await fetchGarminAuto(false);await fetchFitbitAuto(false)}")
+    assert a.locator('#cal-detalle .am-remove').count()==2
+    a.evaluate("goTo('hoy')")
     assert a.evaluate("boyleRecovery().score!==null && !Object.keys(r2Errors).length")
     a.evaluate("""()=>{document.querySelectorAll('#br-checkin [role=group]').forEach((row,i)=>row.querySelectorAll('button')[i===1?6:0].click());boyleSaveCheckin()}""")
     b.wait_for_function("()=>boyleReadCheckin(hoyLocal())?.pain===3")
@@ -100,6 +104,31 @@ with sync_playwright() as pw:
     a.locator('#am-save').click()
     b.wait_for_function("()=>ActivityUI.data().settings.threshold===65")
     assert b.evaluate("boyleRecovery().d.load.activity===90")
+    a.locator('#am-dialog header button').click()
+    a.evaluate("goTo('cal')")
+    assert a.evaluate("calDiaSeleccionado===hoyLocal() && document.querySelector('.cal-sel').dataset.fecha===hoyLocal()")
+    assert a.locator('#cal-detalle').is_visible()
+    assert a.locator('#cal-detalle .am-remove').count()==2
+    a.locator('#cal-detalle [data-source=G] .am-remove').click()
+    b.wait_for_function("()=>boyleRecovery().d.acts.length===1 && boyleRecovery().d.acts[0].src==='F'")
+    a.evaluate("goTo('cal')")
+    assert a.evaluate("calDiaSeleccionado===hoyLocal()")
+    a.evaluate("async()=>{await fetchGarminAuto(false);await fetchFitbitAuto(false)}")
+    assert a.locator('#cal-detalle .am-remove').count()==1
+    a.evaluate("calSelDia(Recovery2.shift(hoyLocal(),-1));renders.cal()")
+    assert a.evaluate("calDiaSeleccionado===Recovery2.shift(hoyLocal(),-1)")
+    a.evaluate("goTo('hoy')")
+    a.locator('#am-today button').click()
+    a.locator('.am-removed summary').click()
+    a.locator('[data-restore]').click()
+    b.wait_for_function("()=>boyleRecovery().d.load.activity===90")
+    a.locator('#am-dialog header button').click()
+    a.locator('#f-garmin-data [data-source=F] .am-remove').click()
+    b.wait_for_function("()=>boyleRecovery().d.acts.length===1 && boyleRecovery().d.acts[0].src==='G'")
+    a.evaluate("goTo('cal')")
+    assert a.evaluate("calDiaSeleccionado===hoyLocal()")
+    assert a.locator('#cal-detalle .am-remove').count()==1
+    print("Calendario, exclusión individual y restauración en dos dispositivos verificadas")
     other=device(uid+"-otro")
     for p,operation in [(other,"get()"),(a,"set({payload:'test'})")]:
         result=p.evaluate("""async uid=>{try{await fbDb.doc('usuarios_v2/'+uid+'/sensores/fitbit')."""+operation+""";return 'ok'}catch(e){return e.code}}""",uid)

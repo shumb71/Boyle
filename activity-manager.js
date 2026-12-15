@@ -51,7 +51,7 @@ const ActivityManager=(()=>{
      const key=native&&(!last.has(fallback)||last.has(native))?native:fallback
      if(seen.has(key))continue
      seen.add(key)
-     const row={explicitEnd:finish>start,key,date,src,fuente:src==='G'?'Garmin':'Fitbit',cat:sport(a),type:a.tipo,start,end,min,km:a.distancia_km,hr:a.fc_media,cal:a.calorias,links:[]}
+     const row={removalKey:a.removalKey,explicitEnd:finish>start,key,date,src,fuente:src==='G'?'Garmin':'Fitbit',cat:sport(a),type:a.tipo,start,end,min,km:a.distancia_km,hr:a.fc_media,cal:a.calorias,links:[]}
      rows.push(row)
     }
    }
@@ -101,18 +101,32 @@ const ActivityManager=(()=>{
  }
  // Corte compartido por todos los dispositivos, independiente de la primera sincronización.
  const since=Date.parse('2026-12-15T18:48:12Z')
+ // Clave válida como campo Firestore incluso con identificadores que contienen puntos.
+ function records(day,date,src){
+  let list=day?.[src==='G'?'actividades':'actividadesFitbit']
+  if(!Array.isArray(list))list=[]
+  if(src==='G'&&!list.length&&day?.fuerza)list=[day.fuerza]
+  const seen=new Map()
+  return list.filter(Boolean).map(a=>{
+   const signature=JSON.stringify([date,a.tipo,instant(a.inicio),a.duracion_min])
+   const ordinal=seen.get(signature)||0
+   seen.set(signature,ordinal+1)
+   const fallback=src+'_'+encodeURIComponent(signature).replaceAll('.','%2E')+'_'+ordinal
+   const key=a.id!=null&&a.id!==''?src+'#'+encodeURIComponent(a.id).replaceAll('.','%2E'):fallback
+   return {a,key,fallback}
+  })
+ }
  function forward(gar,fit,state,hidden){
   const legacy={},current={G:{},F:{}}
   for(const [src,file,field] of [['G',gar,'actividades'],['F',fit,'actividadesFitbit']]){
    for(const [date,day] of Object.entries(file||{})){
-    if(!Array.isArray(day?.[field]))continue
-    for(const a of day[field]){
-     if(!a)continue
+    for(const {a,key,fallback} of records(day,date,src)){
+     if(state?.removed?.[key]??state?.removed?.[fallback])continue
      const start=instant(a.inicio),end=instant(a.fin)
      const recent=Number.isFinite(start)?start>=since:Number.isFinite(end)?end>=since:date>'2026-12-15'
      const target=recent?current[src]:legacy
      const row=target[date]??={}
-     ;(row[field]??=[]).push(a)
+     ;(row[field]??=[]).push(recent?{...a,removalKey:key}:a)
     }
    }
   }
@@ -121,6 +135,6 @@ const ActivityManager=(()=>{
   model.groups=model.groups.filter(g=>g.items.length>1)
   return model
  }
- return {forward,reconcile,compare,sports,choices,since}
+ return {records,forward,reconcile,compare,sports,choices,since}
 })()
 if(typeof module!=='undefined')module.exports=ActivityManager

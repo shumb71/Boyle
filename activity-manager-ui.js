@@ -69,7 +69,7 @@ const ActivityUI=(()=>{
  const clock=n=>Number.isFinite(n)?new Date(n).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Sin hora'
  function card(x){
   const ratios=x.links.map(l=>l.match.ratio==null?'Incierta':Math.round(l.match.ratio)+' %'+(!x.explicitEnd||!l.other.explicitEnd?' · fin estimado':''))
-  return `<article><b>${x.fuente}</b><br>${sports[x.cat]} · ${esc(x.type)}<br>${x.date}<br>${clock(x.start)} → ${clock(x.end)}
+  return `<article>${x.removalKey?removeButton(x.removalKey,x.type||sports[x.cat],x.date):''}<b>${x.fuente}</b><br>${sports[x.cat]} · ${esc(x.type)}<br>${x.date}<br>${clock(x.start)} → ${clock(x.end)}
    <hr>${fmt(x.min,'min')} · ${fmt(x.cal,'kcal')}<br>${fmt(x.hr,'lpm')} · ${fmt(x.km,'km')}
    ${ratios.length?'<br>Solapamiento '+ratios.join(' / '):''}<br><strong>${x.counted?'Cuenta':'Fuera del cálculo'}${x.provisional?' · provisional':''}</strong></article>`
  }
@@ -79,7 +79,7 @@ const ActivityUI=(()=>{
   const matches=g=>g.items.some(x=>(!filters.date||x.date===filters.date)&&(!filters.src||x.src===filters.src)&&(!filters.sport||x.cat===filters.sport)&&
    ({pending:g.unresolved,accepted:x.counted&&!g.unresolved,excluded:!x.counted&&!g.unresolved,resolved:!g.unresolved&&g.items.length>1}[filters.status]??true))
   const list=groups.filter(matches).sort((a,b)=>b.items[0].date.localeCompare(a.items[0].date))
-  const body=el('am-body'),open=body.querySelector('details')?.open
+  const body=el('am-body'),open=body.querySelector('details:not(.am-removed)')?.open
   body.innerHTML=`<p>${esc(error)||(!ready?'Esperando decisiones de Firebase…':'')} ${!r2Files.gar||!r2Files.fit?'Falta sincronizar una fuente.':''}</p>
    <details ${open?'open':''}><summary>Preferencias y detección</summary>
    <select id="am-mode">${options({ask:'Preguntar siempre',auto:'Aplicar preferencias automáticamente',manual:'Gestión manual'},settings.mode)}</select>
@@ -93,6 +93,14 @@ const ActivityUI=(()=>{
    <p>Hora local · los originales se conservan. Puedes cambiar cada decisión.</p>`
   const log=filters.status==='log'
   const entries=log?history.slice().reverse().filter(e=>list.some(g=>g.keys.some(k=>e.keys.includes(k)))||!filters.date&&!filters.src&&!filters.sport):list
+  const removed=Object.entries(state.removed||{}).filter(([,v])=>v)
+  if(removed.length){
+   const details=document.createElement('details')
+   details.className='am-removed'
+   details.innerHTML='<summary>Actividades quitadas ('+removed.length+')</summary>'+removed.map(([key,v])=>
+    `<p>${esc(v.date)} · ${key.startsWith('G')?'Garmin':'Fitbit'} · ${esc(v.label)} <button data-restore="${esc(key)}">Restaurar</button></p>`).join('')
+   body.prepend(details)
+  }
   if(!entries.length)body.insertAdjacentHTML('beforeend','<p>Sin resultados.</p>')
   for(const entry of entries.slice(0,limit)){
    const g=log?list.find(g=>g.keys.some(k=>entry.keys.includes(k))):entry
@@ -121,8 +129,36 @@ const ActivityUI=(()=>{
    if(!threshold.reportValidity())return
    const prefs=Object.fromEntries([...body.querySelectorAll('[data-pref]')].map(x=>[x.dataset.pref,x.value]))
    error='';write({settings:{mode:el('am-mode').value,threshold:threshold.valueAsNumber,prefs}})
-   body.querySelector('details').open=false
+   body.querySelector('details:not(.am-removed)').open=false
   }
  }
- return {data,connect,receive,render}
+ function list(day,date,src){
+  return ActivityManager.records(day,date,src).filter(({a,key,fallback})=>
+   !(state.removed?.[key]??state.removed?.[fallback])&&
+   !(src==='F'&&ST.actividadesFitbitOcultas?.includes(a.id)))
+ }
+ function removeButton(key,label,date){
+  return `<button type="button" class="am-remove" aria-label="Quitar ${esc(label)}" title="Quitar de Boyle" data-remove="${esc(key)}" data-day="${esc(date)}" ${ready?'':'disabled'}>×</button>`
+ }
+ function rows(day,date,src,heading=true){
+  const entries=list(day,date,src)
+  if(!entries.length)return ''
+  const title=src==='G'?'⌚ Garmin':'🏃 Fitbit'
+  return (heading?`<div class="card-lbl">${title} · Actividades</div>`:'')+entries.map(({a,key})=>{
+   const label=a.nombre||(src==='F'?fitbitExLabel(a.tipo).n:a.tipo)||'Actividad'
+   const details=[[a.duracion_min,'min'],[a.calorias,'kcal'],[a.fc_media,'lpm'],[a.fc_max,'lpm máx.']].filter(([n])=>Number.isFinite(n)).map(pair=>pair.join(' ')).join(' · ')
+   return `<div class="am-record" data-source="${src}"><div><b>${esc(label)}</b><br>${details}</div>${removeButton(key,label,date)}</div>`
+  }).join('')
+ }
+ document.addEventListener('click',event=>{
+  const button=event.target.closest?.('[data-remove],[data-restore]')
+  if(!button||!ready||!uid)return
+  const key=button.dataset.remove||button.dataset.restore
+  if(!key)return
+  error=''
+  const day=button.dataset.day
+  const value=button.dataset.remove?{date:day||hoyLocal(),label:button.getAttribute('aria-label').slice(7)}:false
+  write({removed:{[key]:value}})
+ })
+ return {data,connect,receive,render,rows,list,removeButton}
 })()

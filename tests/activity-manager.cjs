@@ -57,3 +57,9 @@ const model=R.model({manager:projection,today:'2026-12-16',catG:()=> 'pesas',cat
 assert.equal(model.day(day).load.activity,180)
 assert.equal(A.forward({[day]:{actividades:[previous]}},{[day]:{actividadesFitbit:[previous]}},auto,[]).pending.size,0)
 console.log('Corte temporal, histórico, resincronización y sesiones individuales correctos')
+const oldDay={actividades:[{...previous,id:null}]}
+const removal=A.records(oldDay,day,'G')[0].key
+const removed={removed:{[removal]:{date:day}}}
+assert.equal(A.forward({[day]:oldDay},{},removed,[]).legacy[day],undefined)
+assert.equal(A.forward({[day]:{actividades:[previous]}},{},removed,[]).legacy[day],undefined)
+assert.equal(A.forward({[day]:oldDay},{},{removed:{[removal]:false}},[]).legacy[day].actividades.length,1)

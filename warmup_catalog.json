@@ -1,0 +1,1374 @@
+{
+  "schemaVersion": 1,
+  "status": "partial_bibliographic_review",
+  "sourceFile": "new_sports_2026_ocr_full_2p.pdf",
+  "foamGuideline": {
+    "minutes": [
+      5,
+      10
+    ],
+    "slowRollsApprox": 10
+  },
+  "exercises": [
+    {
+      "id": "suboccipital",
+      "nameEs": "Región suboccipital",
+      "nameEn": "Suboccipital release",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": null,
+        "type": "book",
+        "verification": "text_only",
+        "pdfPages": "39"
+      },
+      "dose": {
+        "seconds": 60
+      },
+      "status": "active",
+      "cue": "Apoya la base del cráneo como en una almohada. Mueve la cabeza suavemente a ambos lados.",
+      "images": {
+        "start": "suboccipital-start.webp",
+        "end": "suboccipital-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "upper_back",
+      "nameEs": "Espalda alta",
+      "nameEn": "Upper back roll",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.1",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "39"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Acerca los codos delante del pecho para separar las escápulas y rueda entre ellas.",
+      "images": {
+        "start": "upper_back-start.webp",
+        "end": "upper_back-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "thoracic_extension",
+      "nameEs": "Extensión torácica",
+      "nameEn": "Thoracic extension",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.2 a-b",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "39–40"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Con el rodillo paralelo a los hombros, extiende suavemente la zona torácica sobre él.",
+      "images": {
+        "start": "thoracic_extension-start.webp",
+        "end": "thoracic_extension-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "pec_stretch",
+      "nameEs": "Estiramiento pectoral",
+      "nameEn": "Roller pec stretch",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.2 c",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "39–40"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Abre los brazos en cruz para estirar los pectorales sobre el rodillo.",
+      "images": {
+        "start": "pec_stretch-start.webp",
+        "end": "pec_stretch-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "posterior_shoulder",
+      "nameEs": "Hombro posterior",
+      "nameEn": "Posterior shoulder roll",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.3",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "40"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Túmbate de lado con un brazo sobre el rodillo. Rota unos 45° hacia cada lado.",
+      "images": {
+        "start": "posterior_shoulder-start.webp",
+        "end": "posterior_shoulder-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "pec_roll",
+      "nameEs": "Pectoral",
+      "nameEn": "Pec roll",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.4",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "40–41"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Boca abajo, coloca el rodillo casi paralelo al tronco con un brazo por encima. Realiza pequeños desplazamientos laterales.",
+      "images": {
+        "start": "pec_roll-start.webp",
+        "end": "pec_roll-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "low_back",
+      "nameEs": "Región lumbar",
+      "nameEn": "Low back roll",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.5",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "41"
+      },
+      "dose": null,
+      "status": "disabled",
+      "cue": "Boyle indica omitir esta zona si hay dudas sobre una lesión de columna. Describe un rodillo con canal central o una ligera inclinación lateral para trabajar la musculatura.",
+      "images": {
+        "start": "low_back-start.webp",
+        "end": "low_back-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "glute",
+      "nameEs": "Glúteo mayor y rotadores",
+      "nameEn": "Glute max and hip rotators",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.6",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "41"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Siéntate sobre el rodillo e inclínate hacia el lado trabajado. Para los rotadores, cruza la pierna de ese mismo lado.",
+      "images": {
+        "start": "glute-start.webp",
+        "end": "glute-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "tfl",
+      "nameEs": "Tensor fascia lata",
+      "nameEn": "TFL roll",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.7 a",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "42"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Boca abajo, sitúa el extremo del rodillo bajo la cresta ilíaca, sobre el tensor de la fascia lata.",
+      "images": {
+        "start": "tfl-start.webp",
+        "end": "tfl-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "glute_med",
+      "nameEs": "Glúteo medio",
+      "nameEn": "Glute med roll",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.7 b",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "42"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Gira 90° sobre el costado y recorre la zona entre la articulación de la cadera y la cresta ilíaca.",
+      "images": {
+        "start": "glute_med-start.webp",
+        "end": "glute_med-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "adductors",
+      "nameEs": "Aductores",
+      "nameEn": "Adductor roll",
+      "block": "foam",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.8",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "42"
+      },
+      "dose": {
+        "rollsPerSegment": 10,
+        "lastSegment": "inferred"
+      },
+      "status": "active",
+      "cue": "Abre la pierna y coloca el rodillo a unos 60° respecto al muslo. Trabaja por tercios desde encima de la rodilla hasta la parte alta del muslo.",
+      "images": {
+        "start": "adductors-start.webp",
+        "end": "adductors-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "ham_box",
+      "nameEs": "Isquiotibiales de pie con apoyo elevado",
+      "nameEn": "Standing hamstring stretch",
+      "block": "stretch",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.9",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "45"
+      },
+      "dose": {
+        "breaths": 3,
+        "inhaleCounts": 3,
+        "exhaleCounts": 6
+      },
+      "status": "active",
+      "cue": "Apoya el pie algo por debajo de la cintura. Orienta ambos pies al frente e inclina la pelvis sin flexionar la columna.",
+      "images": {
+        "start": "ham_box-start.webp",
+        "end": "ham_box-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "ham_wall",
+      "nameEs": "Isquiotibiales contra pared",
+      "nameEn": "Wall hamstring stretch",
+      "block": "stretch",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.10",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "45–46"
+      },
+      "dose": {
+        "breaths": 3,
+        "inhaleCounts": 3,
+        "exhaleCounts": 6
+      },
+      "status": "active",
+      "cue": "Boca arriba, ajusta la distancia a la pared para conservar la curva lumbar natural. Glúteos en el suelo, piernas rectas, tobillos y dedos gordos juntos.",
+      "images": {
+        "start": "ham_wall-start.webp",
+        "end": "ham_wall-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "spiderman",
+      "nameEs": "Spiderman estático",
+      "nameEn": "Stationary Spiderman",
+      "block": "stretch",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.11",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "46"
+      },
+      "dose": {
+        "breaths": 3,
+        "inhaleCounts": 3,
+        "exhaleCounts": 6
+      },
+      "status": "active",
+      "cue": "Desde posición de flexión, adelanta el pie por fuera de la mano del mismo lado. Usa los brazos como apoyo y activa el glúteo contrario para avanzar la cadera sin arquear la espalda.",
+      "images": {
+        "start": "spiderman-start.webp",
+        "end": "spiderman-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "couch",
+      "nameEs": "Cuádriceps y flexor de cadera",
+      "nameEn": "Wall quad hip flexor stretch",
+      "block": "stretch",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.12",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "46–47"
+      },
+      "dose": {
+        "breaths": 3,
+        "inhaleCounts": 3,
+        "exhaleCounts": 6
+      },
+      "status": "active",
+      "cue": "Apoya una rodilla en el suelo y el pie de esa pierna contra la pared. Acerca la tibia a la pared. Al espirar, alinea las costillas sobre la pelvis.",
+      "images": {
+        "start": "couch-start.webp",
+        "end": "couch-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "thoracic_reach",
+      "nameEs": "Rotación torácica en V",
+      "nameEn": "V-stance rotational reach",
+      "block": "mobility",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.14",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "50"
+      },
+      "dose": {
+        "repsPerSide": 3
+      },
+      "status": "active",
+      "cue": "Con los pies separados en V, apoya una mano en el suelo o en el rodillo. Alcanza el pie contrario y después hacia arriba. Espira al alcanzar.",
+      "images": {
+        "start": "thoracic_reach-start.webp",
+        "end": "thoracic_reach-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "ankle1",
+      "nameEs": "Movilidad tobillo 1",
+      "nameEn": "Ankle mobility drill 1",
+      "block": "mobility",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.15",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "51"
+      },
+      "dose": {
+        "repsPerSide": 9,
+        "directions": 3
+      },
+      "status": "active",
+      "cue": "Sin levantar el talón, balancea la rodilla hacia el dedo pequeño, al frente y hacia dentro pasando el dedo gordo. Evita mantener el estiramiento.",
+      "images": {
+        "start": "ankle1-start.webp",
+        "end": "ankle1-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "ankle2",
+      "nameEs": "Movilidad tobillo 2",
+      "nameEn": "Ankle mobility drill 2",
+      "block": "mobility",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.16",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "51–52"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Balancea la pierna libre transversalmente. Mantén el pie de apoyo en contacto con el suelo sin dejarlo girar hacia fuera.",
+      "images": {
+        "start": "ankle2-start.webp",
+        "end": "ankle2-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "hip1",
+      "nameEs": "Split squat en el sitio",
+      "nameEn": "Hip mobility drill 1 · Split squat",
+      "block": "mobility",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.17",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "52–53",
+        "technique": "partial"
+      },
+      "dose": null,
+      "status": "pending",
+      "cue": "Split squat en el sitio, en el plano sagital. El texto describe tres semanas de práctica antes de pasar a las zancadas.",
+      "images": {
+        "start": "hip1-start.webp",
+        "end": "hip1-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "lateral_squat_mob",
+      "nameEs": "Sentadilla lateral",
+      "nameEn": "Lateral squat",
+      "block": "mobility",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.18",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "53"
+      },
+      "dose": null,
+      "status": "disabled",
+      "cue": "Separa los pies unos 1,1–1,2 m y mantenlos orientados al frente. Es el paso previo a la zancada lateral.",
+      "images": {
+        "start": "lateral_squat_mob-start.webp",
+        "end": "lateral_squat_mob-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "sldl",
+      "nameEs": "Bisagra unilateral sin carga",
+      "nameEn": "Reaching single-leg straight-leg deadlift",
+      "block": "mobility",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.19",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "53–54",
+        "technique": "partial"
+      },
+      "dose": null,
+      "status": "conditional",
+      "cue": "Bisagra con alcance sobre una pierna, con el peso corporal. El capítulo remite a la progresión inicial de fuerza.",
+      "images": {
+        "start": "sldl-start.webp",
+        "end": "sldl-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "floor_slide",
+      "nameEs": "Deslizamientos en suelo",
+      "nameEn": "Floor slides",
+      "block": "mobility",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 4,
+        "figure": "4.20",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "54"
+      },
+      "dose": null,
+      "status": "active",
+      "cue": "Acerca y baja las escápulas. Desliza los brazos hacia arriba presionando suavemente los antebrazos contra el suelo. Intenta mantener manos y muñecas apoyadas sin forzar.",
+      "images": {
+        "start": "floor_slide-start.webp",
+        "end": "floor_slide-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "high_knee_walk",
+      "nameEs": "Marcha rodillas altas",
+      "nameEn": "High-knee walk",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.1",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "56–57"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "active",
+      "cue": "Al avanzar, agarra la otra pierna bajo la rodilla y acércala al pecho. Extiende la pierna de apoyo y sube a la punta del pie.",
+      "images": {
+        "start": "high_knee_walk-start.webp",
+        "end": "high_knee_walk-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "leg_cradle",
+      "nameEs": "Abrazo de pierna",
+      "nameEn": "Leg cradle",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.2",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "57"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "active",
+      "cue": "Sujeta la rodilla con la mano del mismo lado y la tibia con la otra. Acerca la pierna al pecho con rotación externa de cadera y elévate sobre la punta del pie de apoyo.",
+      "images": {
+        "start": "leg_cradle-start.webp",
+        "end": "leg_cradle-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "heel_butt_walk",
+      "nameEs": "Marcha talón al glúteo",
+      "nameEn": "Walking heel to butt",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.3",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "57–58"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "active",
+      "cue": "En cada paso, acerca el talón al glúteo con la mano del mismo lado. Activa los aductores para aproximar las rodillas.",
+      "images": {
+        "start": "heel_butt_walk-start.webp",
+        "end": "heel_butt_walk-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": null
+    },
+    {
+      "id": "heel_lean",
+      "nameEs": "Talón al glúteo con inclinación",
+      "nameEn": "Walking heel-up to butt with forward lean",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.4",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "58"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Mantén el talón cerca del glúteo e inclina el tronco recto hacia delante mientras elevas la rodilla de la pierna sujeta.",
+      "images": {
+        "start": "heel_lean-start.webp",
+        "end": "heel_lean-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "reverse_lunge",
+      "nameEs": "Zancada atrás con estiramiento",
+      "nameEn": "Backward lunge walk with hamstring stretch",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.5",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "58–59"
+      },
+      "dose": {
+        "repsPerSide": 3,
+        "preferredOverDistance": true
+      },
+      "status": "conditional",
+      "cue": "Haz una zancada atrás con los brazos arriba. Apoya las manos a ambos lados del pie delantero y extiende esa pierna. Vuelve a la zancada, impulsa y cambia de lado.",
+      "images": {
+        "start": "reverse_lunge-start.webp",
+        "end": "reverse_lunge-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "reverse_sldl",
+      "nameEs": "Bisagra unilateral hacia atrás",
+      "nameEn": "Backward straight-leg deadlift walk",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.6",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "59"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Alarga los brazos al frente mientras elevas la pierna libre hacia atrás hasta la altura de la cintura. Da un paso atrás sobre ese pie. Puede producir agujetas al empezar.",
+      "images": {
+        "start": "reverse_sldl-start.webp",
+        "end": "reverse_sldl-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "high_knee_skip",
+      "nameEs": "Skipping rodillas altas",
+      "nameEn": "High-knee skip",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.7",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "59–60"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Busca ritmo suave, sin priorizar altura o velocidad. Eleva la rodilla a la cintura, el talón hacia el glúteo y la punta hacia la tibia.",
+      "images": {
+        "start": "high_knee_skip-start.webp",
+        "end": "high_knee_skip-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "high_knee_run",
+      "nameEs": "Carrera rodillas altas",
+      "nameEn": "High-knee run",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.8",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "60–61"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Mantén el tronco erguido y avanza poco con contactos frecuentes. Eleva la rodilla, el talón y la punta del pie.",
+      "images": {
+        "start": "high_knee_run-start.webp",
+        "end": "high_knee_run-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "heel_up",
+      "nameEs": "Talón al glúteo activo",
+      "nameEn": "Heel-up",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.9",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "61"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Lleva activamente el talón al glúteo. Puede haber una ligera elevación de la rodilla.",
+      "images": {
+        "start": "heel_up-start.webp",
+        "end": "heel_up-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "straight_walk",
+      "nameEs": "Marcha piernas extendidas",
+      "nameEn": "Straight-leg walk",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.10",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "61–62"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Eleva la pierna extendida y tira activamente del pie hacia el suelo con los isquiotibiales.",
+      "images": {
+        "start": "straight_walk-start.webp",
+        "end": "straight_walk-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "straight_skip",
+      "nameEs": "Skipping piernas extendidas",
+      "nameEn": "Straight-leg skip",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.11",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "62"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Añade un salto rítmico a la marcha con piernas extendidas.",
+      "images": {
+        "start": "straight_skip-start.webp",
+        "end": "straight_skip-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "straight_run",
+      "nameEs": "Carrera piernas extendidas",
+      "nameEn": "Straight-leg run",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.12",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "62–63"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Tras la marcha y el skipping, corre con las piernas extendidas y lleva el pie activamente hacia el suelo.",
+      "images": {
+        "start": "straight_run-start.webp",
+        "end": "straight_run-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "backpedal",
+      "nameEs": "Desplazamiento atrás",
+      "nameEn": "Backpedal",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.13",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "63–64"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Mantén la cadera baja y los pies debajo o por delante del cuerpo. Empuja sin alargar la pierna hacia atrás. Precaución por riesgo de caída.",
+      "images": {
+        "start": "backpedal-start.webp",
+        "end": "backpedal-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "backward_run",
+      "nameEs": "Carrera atrás",
+      "nameEn": "Backward run",
+      "block": "linear",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.14",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "64"
+      },
+      "dose": {
+        "distance": 20,
+        "unitOptions": [
+          "yards",
+          "meters"
+        ]
+      },
+      "status": "conditional",
+      "cue": "Impúlsate con la pierna delantera y alcanza hacia atrás con la otra.",
+      "images": {
+        "start": "backward_run-start.webp",
+        "end": "backward_run-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "lateral_squat",
+      "nameEs": "Sentadilla lateral",
+      "nameEn": "Lateral squat",
+      "block": "lateral",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.15",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "65"
+      },
+      "dose": {
+        "holdSeconds": 1
+      },
+      "status": "disabled",
+      "cue": "Separa los pies unos 1,2 m. Desplaza el peso al talón de un lado con el tronco alto, la pierna contraria recta y su pie plano. Alterna lados.",
+      "images": {
+        "start": "lateral_squat-start.webp",
+        "end": "lateral_squat-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "lateral_skip",
+      "nameEs": "Skipping lateral",
+      "nameEn": "Lateral skip series",
+      "block": "lateral",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.16",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "65–66"
+      },
+      "dose": null,
+      "status": "conditional",
+      "cue": "Empieza en el sitio. Para desplazarte a la derecha, empuja lateralmente con la pierna izquierda.",
+      "images": {
+        "start": "lateral_skip-start.webp",
+        "end": "lateral_skip-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "cross_over",
+      "nameEs": "Skipping cruzado superior",
+      "nameEn": "Cross-over skip",
+      "block": "lateral",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.17",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "66"
+      },
+      "dose": null,
+      "status": "conditional",
+      "cue": "Tras dominar el skipping lateral, cruza por delante y empuja con la pierna que cruza.",
+      "images": {
+        "start": "cross_over-start.webp",
+        "end": "cross_over-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "cross_under",
+      "nameEs": "Skipping cruzado inferior",
+      "nameEn": "Cross-under skip",
+      "block": "lateral",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": null,
+        "type": "book",
+        "verification": "text_only",
+        "pdfPages": "66–67"
+      },
+      "dose": null,
+      "status": "conditional",
+      "cue": "Prioriza el impulso de la pierna que cruza por debajo. Al ir a la derecha, impulsa con la derecha.",
+      "images": {
+        "start": "cross_under-start.webp",
+        "end": "cross_under-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "shuffle",
+      "nameEs": "Desplazamiento lateral",
+      "nameEn": "Lateral shuffle",
+      "block": "lateral",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.18",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "67"
+      },
+      "dose": null,
+      "status": "conditional",
+      "cue": "Adopta una posición atlética con los pies al frente. Empuja con la izquierda para ir a la derecha y viceversa.",
+      "images": {
+        "start": "shuffle-start.webp",
+        "end": "shuffle-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "carioca",
+      "nameEs": "Carioca",
+      "nameEn": "Carioca",
+      "block": "lateral",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.19",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "67–68",
+        "technique": "partial"
+      },
+      "dose": null,
+      "status": "conditional",
+      "cue": "El libro indica la variante rápida de pies. La secuencia detallada de apoyos queda pendiente.",
+      "images": {
+        "start": "carioca-start.webp",
+        "end": "carioca-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    },
+    {
+      "id": "crawl",
+      "nameEs": "Desplazamiento lateral a cuatro apoyos",
+      "nameEn": "Lateral crawl",
+      "block": "lateral",
+      "source": {
+        "author": "Michael Boyle",
+        "edition": 3,
+        "chapter": 5,
+        "figure": "5.20",
+        "type": "book",
+        "verification": "text_and_caption",
+        "pdfPages": "68"
+      },
+      "dose": null,
+      "status": "conditional",
+      "cue": "Gateo lateral para activar el tronco y la cintura escapular. Precaución si hay problemas de manos o muñecas.",
+      "images": {
+        "start": "crawl-start.webp",
+        "end": "crawl-end.webp",
+        "status": "pending",
+        "poses": [
+          "Posición inicial del gesto descrito",
+          "Posición de ejecución del gesto descrito"
+        ],
+        "note": "No son archivos existentes; crear y validar ambas imágenes antes de publicar."
+      },
+      "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
+    }
+  ],
+  "review": "Texto y pies de figura. Paginación del PDF de 264 páginas. Fotografías ausentes en la copia."
+}

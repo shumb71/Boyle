@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno PRO">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno Boyle vEXT_085</title>
+<title>Entreno Boyle vEXT_086</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -19,7 +19,7 @@
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=85r1"></script>
-<script src="./warmup.js?v=85r1"></script>
+<script src="./warmup.js?v=86r1"></script>
 <script src="./recovery-ui.js?v=85r1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
 <style>
@@ -713,7 +713,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=EXT_085r1', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=EXT_086r1', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -738,7 +738,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_085</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">vEXT_086</div>
       </div>
     </div>
     <div id="am-today"></div>
@@ -5256,7 +5256,7 @@ function boyleConnectRecovery(user){
   boyleStop = ref.onSnapshot(snapshot => {
     if(boyleOwner!==uid) return;
     const entries = snapshot.data()?.recoveryCheckins || {};
-    const warmChanged=Warmup.connect(uid,snapshot.data()?.warmupV3);
+    const warmChanged=Warmup.connect(uid,snapshot.data()?.warmupV3,snapshot.data()?.warmupCycleV2);
     const remote = Object.fromEntries(Object.entries(entries).filter(([, entry]) => boyleValidCheckin(entry)));
     const activityChanged=ActivityUI.receive(snapshot.data()?.activityManager);
     if(activityChanged)refreshActivityViews();
@@ -8528,6 +8528,7 @@ function finalizarSesion(){
   ST.fechaSesiones[hoy]=ST.dia;
   save();
   saveSesionV2(hoy);
+  if(esHoyActual()) Warmup.completed(hoy,ST.historialFechas[hoy]);
   renderFinalizarStatus();
   exportarExcelDrive(true);
   backupJSONDrive(); // backup automático JSON a Drive
@@ -10250,7 +10251,8 @@ function actualizarWarmupBadge(){
     var lbl=document.querySelector('#'+c.cardId+' .card-lbl');
     if(!lbl) return;
     var n=protoContar(tipo);
-    lbl.innerHTML=c.titulo+(n.total>0?' <span style="font-size:10px;background:'+(n.done===n.total?'var(--green-bg)':'var(--bg3)')+';color:'+(n.done===n.total?'var(--green-text)':'var(--text2)')+';border-radius:10px;padding:1px 7px;font-weight:700">'+n.done+'/'+n.total+'</span>':'');
+    var title=tipo==='cal'?(getDiaBoyle()?'🔥 Warm-Up 2.0':'Daily Mobility'):c.titulo;
+    lbl.innerHTML=title+(n.total>0?' <span style="font-size:10px;background:'+(n.done===n.total?'var(--green-bg)':'var(--bg3)')+';color:'+(n.done===n.total?'var(--green-text)':'var(--text2)')+';border-radius:10px;padding:1px 7px;font-weight:700">'+n.done+'/'+n.total+'</span>':'');
   });
 }
 function refrescarProtocolosAbiertos(){
@@ -11339,7 +11341,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='vEXT_085';
+const APP_VERSION='vEXT_086';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     page.route('**/*',route)
     page.goto('http://localhost/index.html')
     print(page.title(),errors[:3])
-    assert '086-beta.1' in page.title()
+    assert '086-beta.2' in page.title()
     page.evaluate('Warmup.ready')
     page.evaluate("""()=>{
       boyleOwner='test'; fbUser={uid:'test'}
@@ -106,6 +106,41 @@ with sync_playwright() as pw:
             assert ('split' if phase=='F1' else 'squat') in ids
     assert wu.locator('select, article').count()==0
     assert 'Valorar en Hoy' in wu.inner_text()
+    def book():
+        wu.locator('[data-mode=book]').click(timeout=2500)
+        assert not wu.locator('select,[data-score],[data-done],[data-choice],[data-time],[data-pain]').count()
+    def adapted():
+        wu.locator('.wu-modes [data-mode=adapted]').click(timeout=2500)
+    book()
+    assert 'Lineal → Lateral → Lineal' in wu.inner_text()
+    assert wu.locator('[data-block=linear]').count()==14
+    assert wu.locator('#ref-hip1,#ref-low_back,#ref-lateral_squat_mob').count()==3
+    assert wu.locator('details[data-block]').count()==36
+    wu.locator('.wu-weeks summary').click()
+    assert wu.locator('.wu-weeks td').all_inner_texts()==['Lineal','Lateral']*18
+    wu.locator('[data-jump=dynamic]').click()
+    assert 'lineal' in wu.locator('#wu-block-dynamic').inner_text()
+    wu.locator('#ref-reverse_lunge summary').click()
+    assert '3 repeticiones por lado' in wu.inner_text() and '20 yardas' not in wu.inner_text()
+    assert '5.5' in wu.locator('#ref-reverse_lunge').inner_text()
+    wu.locator('#ref-reverse_lunge .wu-pose').first.click()
+    page.locator('dialog.wu-view').get_by_text('Cerrar').click()
+    wu.locator('[data-preview=A]').click()
+    assert wu.locator('[data-block=lateral]').count()==7 and not wu.locator('[data-block=linear]').count()
+    assert wu.locator('#ref-lateral_squat,#ref-cross_under,#ref-crawl').count()==3
+    assert '5.18' in wu.locator('#ref-shuffle').text_content()
+    for width in [1280,360]:
+        page.set_viewport_size(dict(width=width,height=800))
+        assert wu.evaluate('(el)=>el.scrollWidth<=el.clientWidth+1')
+    page.evaluate("Warmup.connect('test',{},{count:1})")
+    adapted()
+    book()
+    assert 'Lateral → Lineal → Lateral' in wu.inner_text()
+    assert wu.locator('[data-block=lateral]').count()==7
+    assert page.evaluate("writes.length")==0
+    adapted()
+    assert 'Valorar en Hoy' in wu.inner_text()
+    page.evaluate("Warmup.connect('test',{})")
     page.evaluate("mockWarm(0)")
     def score(when,n):
         wu.locator("[data-lumbar]").select_option("0",timeout=1800)
@@ -201,6 +236,10 @@ with sync_playwright() as pw:
     assert 'Pausa' in wu.inner_text() and not wu.locator('article').count()
     page.evaluate("ST.planDia[hoyLocal()]='D3';mockWarm(0)")
     assert not wu.locator('article').count()
+    book()
+    assert wu.locator('#ref-high_knee_run').count()==1
+    adapted()
+    assert 'Pausa' in wu.inner_text() and not wu.locator('article').count()
     assert page.evaluate('originalRecovery().level')=='low'
     page.evaluate("Warmup.connect('test',{});mockWarm(2,'mid')")
     score('before',2)

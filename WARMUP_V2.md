@@ -1,6 +1,12 @@
-# Boyle Warm-Up 2.0 · vEXT_086-beta.1
+# Boyle Warm-Up 2.0 · vEXT_086-beta.2
 
 Rama de validación `warmup-v2-beta`. La actualización de versión afecta al título, Hoy, la referencia de la aplicación y la caché de esta rama. Sin despliegue en Pages.
+
+## Consulta independiente
+
+En Entreno, abre Warm-Up 2.0 o Daily Mobility y pulsa **Según el libro** sin completar la valoración. Se muestran las 22 fichas comunes y el bloque previsto de 14 ejercicios lineales o 7 laterales. Elige la otra dirección para comparar. El botón de acceso directo lleva al bloque dinámico. «Ver las 12 semanas» señala el turno previsto dentro del ciclo de 36 sesiones. La previsión sigue la paridad del contador aunque se haya hecho una sustitución manual.
+
+Consultar no escribe en Firebase ni habilita controles de ejecución. Al volver a «Mi plan adaptado» se aplican los bloqueos y selecciones vigentes. La secuencia de referencia reúne los movimientos en el orden de exposición del libro. No implica que todos sean obligatorios.
 
 ## Validación funcional
 
@@ -21,11 +27,13 @@ La copia Git anterior es `backup/pre-warmup-v2-dae03b0` en `dae03b0c2cff9408d10a
 
 ## Alcance bibliográfico e imágenes
 
-Se conserva el JSON suministrado sin cambios. La fuente declarada es Michael Boyle, *New Functional Training for Sports*, 3.ª edición. Las figuras identificadas proceden del catálogo provisional. No se ha cotejado directamente el PDF ni incorporado material de otras ediciones. El tiempo respiratorio de 27 segundos es una ayuda de interfaz. La duración de Daily Mobility y la alternancia son adaptaciones personales.
+Fuente cotejada con el texto y los pies de figura de *New Functional Training for Sports*, Michael Boyle, 3.ª edición (portadilla del PDF 3). Los números indican páginas del archivo de 264 páginas, no de la edición impresa. Se usó reconocimiento de texto sobre las páginas renderizadas. El PDF no se incluye en el repositorio. La beta anterior y el JSON original están en el commit `d2e7ba1`.
 
-De 43 fichas, 30 pueden aparecer en el plan con los filtros y selecciones adecuados. Hay 60 esquemas WebP originales para ellas. Los ensayos específicos y la alternativa conservadora reutilizan recursos de la aplicación. La decodificación y revisión visual no equivalen a validar la técnica. Se mantiene el estado pendiente de ambas poses.
+- Capítulo 4 (36–54). El rodillo dorsal reaparece en movilidad (50). La respiración se expresa en tiempos (45). Los 27 segundos del reloj son una conversión de interfaz. Para aductores, la descripción cuantifica los dos primeros tercios y ubica el último sin repetir la cifra (42). La beta identifica la extrapolación. La figura 4.17 corresponde al split squat, cuya ficha de movilidad continúa desactivada.
+- Capítulo 5 (55–68). Se cotejaron los listados y las leyendas 5.1–5.20. No se asigna figura al cross-under ni a la región suboccipital. Frente a la referencia general de 20 yardas o metros (56), para la zancada atrás con estiramiento el autor prefiere tres repeticiones por lado (58). La secuencia lateral no hereda la distancia lineal. Se indican los tiempos de los bloques descritos en la página 64 y la pausa de la sentadilla lateral (65).
+- Capítulo 13 (227–247). Secuencia general en la página 228. Las tablas 13.7–13.10 presentan fuerza para tres días y la 13.15 corresponde a acondicionamiento. No justifican asignar una progresión de calentamiento por fase. La alternancia fija y Daily Mobility son adaptaciones personales.
 
-Quedan fuera el rodillo lumbar, ambas sentadillas laterales, hip1, heel_up y ocho fichas de carrera o skipping. No se crearon imágenes para estas 13 fichas. Antes de publicar faltan el cotejo de técnicas y figuras del capítulo 5, dosis laterales y otras dosis incompletas, completar estiramientos y movilidad del 4 y verificar tablas del 13. No se añaden progresiones de calentamiento por fase.
+Las 43 fichas son consultables. Hay 60 esquemas propios para las 30 fichas elegibles en el plan adaptado. El rodillo lumbar, ambas sentadillas laterales, hip1, heel_up y ocho fichas de carrera o skipping solo se presentan como texto. Las fotos no aparecen en los espacios de las figuras de esta copia. Quedan pendientes el contraste visual de las poses y los detalles técnicos y dosis que el texto no concreta.
 
 ## Pruebas reproducibles
 

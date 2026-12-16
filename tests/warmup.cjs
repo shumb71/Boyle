@@ -38,3 +38,30 @@ test('Respeta la escala nueva y una mejoría sin activar una pausa',()=>{
   assert.ok(plan.blocks.length && plan.amber)
   assert.ok(!plan.blocks.flatMap(b=>b[1]).includes('clean'))
 })
+
+test('Recovery sin valoración, descanso indicado o lumbar en rojo bloquean el plan',()=>{
+  const warmup=loadWarmup()
+  for(const state of [{level:'unknown'},{lumbar:'unknown'},{level:'low'},{lumbar:'limited'}]){
+    for(const day of ['D1',null]){
+      assert.equal(warmup.plan(day,['Bench Press'],{...recovery,...state},initial).blocks,undefined)
+    }
+  }
+})
+
+test('Un síntoma inicial prevalece aunque el estado sea verde y haya selección previa',()=>{
+  const warmup=loadWarmup()
+  for(const check of [{pain10:1,stiffness:0},{pain:1},{stiffness:1,pain10:0}]){
+    const plan=warmup.plan('D1',['Hang Clean'],{...recovery,d:{check}},{...initial,enabled:{clean:true,sldl:true}})
+    assert.ok(plan.amber&&plan.easy)
+    assert.equal(plan.options.length,0)
+    assert.ok(!plan.blocks.flatMap(b=>b[1]).some(id=>['clean','sldl'].includes(id)))
+  }
+})
+
+test('Una molestia en Daily Mobility protege el resto del día y se aísla por cuenta',()=>{
+  const warmup=loadWarmup()
+  warmup.connect('A',{[date+'_daily']:{...initial,stop:'ankle1'}})
+  assert.ok(warmup.halted(date))
+  warmup.connect('B')
+  assert.equal(warmup.halted(date),false)
+})

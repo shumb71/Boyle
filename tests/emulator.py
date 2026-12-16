@@ -43,7 +43,7 @@ def route(r):
     u=urlparse(r.request.url)
     if u.hostname=="127.0.0.1" and u.port==8787 and u.path.startswith(("/google.firestore","/v1/")):
         r.continue_()
-    elif u.hostname=="127.0.0.1" and u.path in ["/index.html","/activity-manager.js","/activity-manager-ui.js","/recovery2.js","/recovery-ui.js","/body-composition.js","/energy-balance.js","/warmup.js"]:
+    elif u.hostname=="127.0.0.1" and u.path in ["/index.html","/activity-manager.js","/activity-manager-ui.js","/recovery2.js","/recovery-ui.js","/body-composition.js","/energy-balance.js","/warmup.js","/warmup_catalog.json"]:
         r.fulfill(path=Path(u.path[1:]))
     else:
         r.abort()
@@ -142,4 +142,61 @@ with sync_playwright() as pw:
         result=p.evaluate("""async uid=>{try{await fbDb.doc('usuarios_v2/'+uid+'/sensores/fitbit')."""+operation+""";return 'ok'}catch(e){return e.code}}""",uid)
         assert result=="permission-denied",result
     print("Acceso cruzado y escritura del cliente denegados")
+    # Two independent Firebase clients, same account and session. No real data.
+    from datetime import date
+    dates=[str(date(2026,1,1)+timedelta(days=i*2)) for i in range(36)]
+    base.set({"warmupV3":{dates[0]+"_D1":{"direction":"A","progress":{"suboccipital":True}},
+                         dates[1]+"_daily":{"before":0,"after":0}}},merge=True)
+    for p in (a,b):
+        p.evaluate("""dates=>{
+          window.attempt=i=>Warmup.commitSession(fbDb,fbDb.collection(FB_COL_V2).doc(fbUser.uid),
+            {date:dates[i],day:'D'+(i%3+1)})
+          const session={completado:true,confirmado:true,diaBoyleReal:'D1',ejerciciosRealizados:[]}
+          Warmup.completed('2025-12-29',session)
+          Warmup.completed('2025-12-30',{...session,confirmado:false,ejerciciosRealizados:[{sets:[{r:5}]}]})
+          window.firstAttempt=attempt(0)
+        }""",dates)
+    assert a.evaluate("firstAttempt")==b.evaluate("firstAttempt")
+    assert base.get().get("warmupCycleV2.count")==1
+    a.evaluate("""async()=>{for(let i=1;i<36;i++)await attempt(i)}""")
+    b.evaluate("attempt(3)")
+    state=base.get().to_dict()
+    cycle=state['warmupCycleV2']
+    assert cycle['count']==36 and sorted(cycle['sessions'])==dates
+    for i,d in enumerate(dates):
+        entry=cycle['sessions'][d]
+        assert entry['number']==i+1 and entry['planned']=='LA'[i%2]
+        assert entry['actual']==('A' if not i else entry['planned']) and entry['manual']==(i==0)
+    assert state['warmupV3'][dates[0]+'_D1']['progress']['suboccipital']
+    assert state['warmupV3'][dates[1]+'_daily']['after']==0
+    assert 'bodyCompositionV1' in state and 'recoveryCheckins' in state
+    # Exercise the durable completion hook, including reload and duplicate saves.
+    record="""()=>Warmup.completed('2026-04-01',{completado:true,confirmado:true,diaBoyleReal:'D1',
+              ejerciciosRealizados:[{sets:[{p:20,r:6}]}]})"""
+    for p in (a,b):
+        p.evaluate(record)
+    for p in (a,b):
+        p.wait_for_function("()=>!Object.keys(localStorage).some(k=>k.startsWith('boyle:wu2:'))",timeout=15000)
+    assert base.get().get('warmupCycleV2.count')==37
+    fresh=device(uid)
+    fresh.wait_for_function("""()=>Warmup.plan('D2',['Bench Press'],
+      {lumbar:'clear',level:'good',d:{}},{before:0}).planned==='A'""")
+    print("36 sesiones, omisiones, alternancia, cambio manual, dos clientes, reintentos y recarga verificados")
+    # Finalization UI with exports disabled. Keep all external writes off.
+    fresh.evaluate("""()=>{
+      ST.programaActivo='2026';ST.diasProg2026='3';ST.sem=1;ST.cicloAnclaje=null
+      ST.planDia={[hoyLocal()]:'D1'};ST.programaCustom={};ST.historialFechas={}
+      ST.sets={[diaDayPrefix(ST.dia)+'Bench Press']:[{p:20,r:6}]}
+      exportarExcelDrive=backupJSONDrive=appendSesionToSheets=mostrarResumenSesion=()=>{}
+      fbReady=false
+      window.confirm=()=>true
+      document.getElementById('btn-finalizar-sesion').click()
+    }""")
+    fresh.wait_for_function("()=>!Object.keys(localStorage).some(k=>k.startsWith('boyle:wu2:'))",timeout=15000)
+    assert fresh.evaluate("ST.historialFechas[hoyLocal()].confirmado")
+    assert base.get().get('warmupCycleV2.count')==38
+    fresh.evaluate("document.getElementById('btn-finalizar-sesion').click()")
+    fresh.wait_for_function("()=>!Object.keys(localStorage).some(k=>k.startsWith('boyle:wu2:'))",timeout=15000)
+    assert base.get().get('warmupCycleV2.count')==38
+    print("Finalización desde botón y sobrescritura idempotente verificadas")
     browser.close()

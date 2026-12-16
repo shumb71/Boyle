@@ -1,7 +1,7 @@
 // Adaptación personal. Las marcas y el temporizador no alteran las series de fuerza.
 const Warmup = (()=>{
  const catalog={
- flexor:['Flexor de cadera en media rodilla',60,'Con apoyo acolchado, mantén el tronco alto. Avanza poco la pelvis sin arquear la espalda. 3 respiraciones por lado.'],
+ flexor:['Flexor de cadera en media rodilla',60,'Con apoyo acolchado, mantén el tronco alto. Avanza poco la pelvis sin arquear la espalda. 3 respiraciones por lado: inspira 3 segundos y espira 6, sin forzar. Adaptación del capítulo 4.'],
  split:['Split squat con apoyo',60,'Con una mano en un apoyo estable, baja en vertical hasta un rango cómodo y vuelve. 4 por lado, sin peso.'],
  kickstand:['Bisagra con apoyo',60,'Una mano en una silla estable. Deja la punta del pie trasero en el suelo. Lleva la cadera atrás sin girar el tronco. 4 por lado.'],
  wallslide:['Deslizamiento en pared',60,'De cara a la pared, desliza las manos hacia arriba sin arquear la espalda. 5 repeticiones cómodas.'],
@@ -9,7 +9,7 @@ const Warmup = (()=>{
  clean:['Hang Clean · ensayo de posiciones',90,'Solo si estás sin molestias y ya dominas el gesto. Con una pica ligera, repasa por separado el inicio desde mitad del muslo y la recepción. 2 rondas de 3 ensayos tranquilos, sin salto ni carga. Las imágenes muestran las posiciones, no el tirón.'],
  walk:['Marcha cómoda',180,'Camina en llano o pedalea con poca resistencia. Empieza despacio.'],
  roll:['Rodillo · glúteos',60,'Presión suave, 30 s por lado. Evita la zona lumbar.','Foam roll gluteo y TFL','4.6'],
- back:['Rodillo · dorsal alta',60,'Pases suaves por la espalda alta, sin presionar cuello ni zona lumbar.','Foam roll toracica'],
+ back:['Rodillo · dorsal alta',60,'Pases suaves por la espalda alta, sin presionar cuello ni zona lumbar. Referencia: tercera edición, capítulo 4, figura 4.1; dosis adaptada.','Foam roll toracica'],
  ankle:['Tobillo en pared',60,'5 balanceos por lado con el talón apoyado.','Movilidad tobillo en pared','4.15'],
  rock:['Adductor rock back',60,'A cuatro apoyos, abre ligeramente una pierna y lleva la cadera atrás. 4 por lado sin buscar el límite.'],
  thorax:['Rotación torácica',60,'Tumbado de lado con rodillas juntas. Abre el brazo en un arco corto, 4 por lado.','Rotaciones toracicas en suelo'],
@@ -121,12 +121,17 @@ const Warmup = (()=>{
    const list=items.filter(id=>id&&!used.has(id)&&used.add(id))
    if(list.length)blocks.push([title,list])
   }
+  // Warm-Up 2.0: orden descendente; selección conservadora, adaptación personal.
+  if(!amber){
+   add('1 · Rodillo descendente',['back','roll'])
+   add('2 · Estiramientos',['flexor'])
+  }
   add('Activación general',['walk'])
   if(amber){
    add('Movilidad con apoyo',['ankle','reach','heel'])
    add('Control suave',['breath','slide'])
   }else{
-   if(!easy)add('Rodillo selectivo · opcional',[unilateral||hinge?'roll':'back'])
+   // Rodillo ya realizado al principio.
    add('Movilidad',[!easy&&'flexor','ankle',!easy&&(squat?'rock':'thorax'),vertical?'wallslide':'slide'])
    add('Estabilidad y activación',[vertical?'side':'bird','bridge',!easy&&press&&'band'])
    add('Dinámico sin impacto',['hip',!easy&&'heel'])
@@ -179,7 +184,7 @@ const Warmup = (()=>{
  .wu-view{box-sizing:border-box;width:min(94vw,540px);max-height:94dvh;text-align:center;border:0;border-radius:18px;background:white;color:#153746;padding:16px}
  .wu-view img{max-height:58dvh;object-fit:contain}
  .wu-view button{background:#126959;color:white;border:0;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}
- .wu-view::backdrop{background:#081a27bb}.wu aside{background:var(--bg3);border-left:4px solid var(--orange);padding:10px;border-radius:8px}.wu summary{padding:6px 0;font-weight:600}.wu h4{margin:16px 0 2px;color:var(--text2)}</style><div class="wu"><strong>Boyle · Preparación de la sesión</strong>`
+ .wu-view::backdrop{background:#081a27bb}.wu aside{background:var(--bg3);border-left:4px solid var(--orange);padding:10px;border-radius:8px}.wu summary{padding:6px 0;font-weight:600}.wu h4{margin:16px 0 2px;color:var(--text2)}</style><div class="wu"><strong>Boyle Warm-Up 2.0 · Beta</strong>`
   if(p){
    html+=`<p>${esc(c.day||'Descanso')} · ${esc(getFaseActual(ST.sem))} · ${esc(p.d.turn||'Sin turno')} · ${esc(p.label)}</p>`
    if(p.lumbar==='unknown'||p.level==='unknown'||boyleDraft?.date===hoyLocal())html+='<button data-go>Valorar en Hoy</button>'

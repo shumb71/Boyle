@@ -80,13 +80,21 @@ const Warmup = (()=>{
   remote=records||{}
   return changed
  }
+ function worsened(r){
+  return r.worse||r.after>r.before||(r.beforePain!=null&&r.afterPain>r.beforePain)
+ }
+ // Los registros anteriores o parciales pueden carecer de la marca de pausa.
+ function requiresPause(r){
+  const limit=r.beforePain==null?3:4
+  return r.halt||r.stop||worsened(r)||r.before>=limit||r.after>=limit||r.beforePain>=5||r.afterPain>=5
+ }
  function halted(date){
-  return Object.entries(remote).some(([k,r])=>k.startsWith(date+'_')&&(r?.halt||r?.stop))
+  return Object.entries(remote).some(([k,r])=>k.startsWith(date+'_')&&r&&requiresPause(r))
  }
  function describe(r){
   const pair=k=>r[k]+'/5 de rigidez · '+r[k+'Pain']+'/10 de dolor'
   if(r.beforePain==null)return 'Escala anterior · '+(r.before??'—')+'/5 → '+(r.after??'—')+'/5'
-  const state=r.worse?'Ha empeorado':r.after==null?'Sin reevaluar':r.after===r.before&&r.afterPain===r.beforePain?'Sigue igual':r.after||r.afterPain?'Ha mejorado':'Ha desaparecido'
+  const state=worsened(r)?'Ha empeorado':r.after==null?'Sin reevaluar':r.after===r.before&&r.afterPain===r.beforePain?'Sigue igual':r.after||r.afterPain?'Ha mejorado':'Ha desaparecido'
   return 'Antes · '+pair('before')+(r.after!=null?' → Después · '+pair('after'):'')+' · '+state
  }
  function response(date){
@@ -96,8 +104,8 @@ const Warmup = (()=>{
  }
  function plan(day,names,p,record){
   const before=record.before, after=record.after
-  const stop=record.halt||record.stop||after>before||after>=(record.beforePain==null?3:4)||before>=(record.beforePain==null?3:4)||record.beforePain>=5||record.afterPain>=5||p.lumbar==='limited'||p.level==='low'
-  if(stop)return {reason:'Pausa el calentamiento de fuerza. '+(record.worse||record.stop||after>before?'Se han registrado molestias.':'Recovery indica descanso o el semáforo lumbar está en rojo.')}
+  if(requiresPause(record))return {reason:'Pausa el calentamiento de fuerza. Se han registrado molestias hoy.'}
+  if(p.lumbar==='limited'||p.level==='low')return {reason:'Pausa el calentamiento de fuerza. Recovery indica descanso o el semáforo lumbar está en rojo.'}
   if(!day||!names.length)return {reason:'Sin sesión de fuerza programada. Puedes elegir un paseo cómodo si lo toleras.'}
   if(!Number.isInteger(before)||before<0||p.lumbar==='unknown'||p.level==='unknown')return {reason:'Completa la valoración de hoy en Recovery y registra cómo está tu lumbar antes de empezar.'}
   const check=p.d.check
@@ -238,11 +246,11 @@ const Warmup = (()=>{
     if(score&&select){
      if(!select.value){el.querySelector('[role=status]').textContent='Selecciona primero el dolor de 0 a 10.';select.focus();return}
      patch[score+'Pain']=Number(select.value)
-     if(score==='after'&&patch.afterPain>r.beforePain)patch.worse=true
     }
     if(score==='before'){progress={};kg=''}
-    if(score==='after'&&Number(value)>r.before)patch.worse=true
-    if(patch.worse||patch.before>=4||patch.after>=(select?4:3)||patch.beforePain>=5||patch.afterPain>=5)patch.halt=true
+    const updated={...latest.record,...patch}
+    if(score==='after'&&worsened(updated))patch.worse=true
+    if(score&&requiresPause(updated))patch.halt=true
     notice='Guardando…'
     el.querySelectorAll('button').forEach(x=>x.disabled=true)
     el.querySelector('[role=status]').textContent=notice

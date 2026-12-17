@@ -129,31 +129,70 @@ const Vault = (() => {
       n(data.root.warmupV3)+' calentamientos · '+n(data.root.activityManager?.events)+' decisiones de actividad',
       n(data.sensores)+' sensores · '+n(data.local.historialFechas)+' sesiones locales'].join('\n');
   }
-  async function apply(ctx,now,old){
-    const {root,docs}=plan(now,old);
-    check(docs.length<=400,'Más de 400 documentos pendientes. Se cancela para evitar una restauración parcial.');
-    ctx.guard();
-    if(docs.length||Object.keys(root).length)await fbDb.runTransaction(async tx=>{
+  function batches(docs){
+    const chunks=[];let size=0,chunk=[];
+    for(const d of docs){
+      const bytes=encoder.encode(JSON.stringify(d)).length;
+      if(chunk.length&&(chunk.length>=50||size+bytes>2000000)){
+        chunks.push(chunk);chunk=[];size=0;
+      }
+      chunk.push(d);size+=bytes;
+    }
+    if(chunk.length)chunks.push(chunk);
+    return chunks;
+  }
+  function same(a,b){
+    if(a===b)return true;
+    if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+    return Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>own(b,k)&&same(a[k],b[k]));
+  }
+  // Cada intento vuelve a leer el servidor. Solo se recuperan las claves ausentes.
+  async function apply(ctx,now,old,progress=()=>{}){
+    ctx.guard();validate(old);
+    const {root,docs}=plan(now,old),chunks=batches(docs);
+    let completed=0;
+    try{
+      for(const [index,chunk] of chunks.entries()){
+        ctx.guard();
+        progress('Lote '+(index+1)+' de '+chunks.length+' · '+completed+' de '+docs.length+' documentos confirmados',completed,docs.length);
+        await fbDb.runTransaction(async tx=>{
+          ctx.guard();
+          const refs=chunk.map(d=>ctx.root.collection(d.group).doc(d.id));
+          const rows=await Promise.all(refs.map(r=>tx.get(r)));
+          ctx.guard();
+          check(!rows.some(s=>s.exists),'Otro dispositivo ha añadido registros.');
+          chunk.forEach((d,i)=>tx.set(refs[i],d.group==='sensores'?d.row:{...d.row,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
+        });
+        completed+=chunk.length;
+      }
       ctx.guard();
-      const fresh=await tx.get(ctx.root);
-      check(fresh.exists,'Configuración ausente. Se cancela la restauración.');
-      const current=fresh.data();
-      // Recalcular con el documento actual para preservar tipos y campos que no se exportan.
-      const reviewed=clean(current);delete reviewed.updatedAt;
-      check(JSON.stringify(reviewed)===JSON.stringify(now.root),'La configuración ha cambiado. Revisa de nuevo la copia.');
-      const refs=docs.map(d=>ctx.root.collection(d.group).doc(d.id));
-      const rows=await Promise.all(refs.map(r=>tx.get(r)));
+      if(Object.keys(root).length)await fbDb.runTransaction(async tx=>{
+        const fresh=await tx.get(ctx.root);
+        ctx.guard();check(fresh.exists,'Configuración ausente.');
+        const current=fresh.data(),reviewed=clean(current);delete reviewed.updatedAt;
+        check(same(reviewed,now.root),'La configuración ha cambiado.');
+        const patch=additions(current,old.root);
+        if(Object.keys(patch).length)tx.update(ctx.root,patch);
+      });
       ctx.guard();
-      check(!rows.some(s=>s.exists),'Otro dispositivo ha añadido registros. Vuelve a revisar la copia.');
-      const patch=additions(current,old.root);
-      if(Object.keys(patch).length)tx.update(ctx.root,patch);
-      docs.forEach((d,i)=>tx.set(refs[i],d.group==='sensores'?d.row:{...d.row,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
-    });
-    ctx.guard();
-    const merged={...ST,...additions(ST,old.local)};
-    try{localStorage.setItem('jose_v9',JSON.stringify(merged))}
-    catch{throw Error('La fase remota terminó. Falta espacio local. Conserva ambas copias.')}
-    ST=merged;
+      progress('Verificando '+completed+' documentos y los apartados recuperados…',completed,docs.length);
+      const after=await capture(ctx);
+      ctx.guard();
+      for(const d of docs)check(same(after[d.group][d.id],d.row),'El contenido recuperado no coincide con la copia.');
+      for(const k of Object.keys(root))check(same(after.root[k],root[k]),'Un apartado remoto cambió durante la recuperación.');
+      const remaining=plan(after,old);
+      check(!remaining.docs.length&&!Object.keys(remaining.root).length,'Quedan registros remotos pendientes.');
+      const merged={...ST,...additions(ST,old.local)};
+      const serialized=JSON.stringify(merged);
+      localStorage.setItem('jose_v9',serialized);
+      check(localStorage.getItem('jose_v9')===serialized,'No se pudo verificar el almacenamiento local.');
+      ST=merged;
+      return completed;
+    }catch(error){
+      const reason=error.code==='permission-denied'?'Firebase denegó el acceso.':error.message;
+      throw Error('Restauración sin verificar. '+completed+' de '+docs.length+' documentos confirmados. '+reason+
+        ' Conserva ambas copias. Para reanudar, vuelve a seleccionar la copia original y revisa los registros pendientes. Los existentes se conservan.');
+    }
   }
   const ui=id=>document.getElementById('vault-'+id);
   let link=null,stop=null;
@@ -169,7 +208,7 @@ const Vault = (() => {
     ui('cancel').onclick=null;
     ui('status').textContent='';
     if(!keepFile)ui('file').value='';
-    for(const k of ['pass','repeat','verify'])ui(k).value='';
+    for(const k of ['pass','repeat','verify','recover'])ui(k).value='';
   }
   function download(text,tag){
     const blob=new Blob([text],{type:'application/json'});
@@ -216,12 +255,12 @@ const Vault = (() => {
   async function action(mode){
     if(busy){ui('status').textContent=stop?'Selecciona la copia previa o pulsa Cancelar restauración.':'Operación en curso. Espera a que termine.';return}
     const el=id=>document.getElementById('vault-'+id),status=el('status');
-    const password=el('pass').value,repeat=el('repeat').value,file=el('file').files[0];
+    const password=el(mode==='save'?'pass':'recover').value,repeat=el('repeat').value,file=el('file').files[0];
     if(password.length<12||mode==='save'&&password!==repeat||mode!=='save'&&!file){
       status.textContent=password.length<12?'Introduce al menos 12 caracteres.':mode==='save'?'Las contraseñas no coinciden.':'Selecciona una copia cifrada.';
       return;
     }
-    reset(mode==='review');
+    reset(true);
     busy=true;status.textContent='Verificando…';
     try{
       const ctx=session();
@@ -238,8 +277,9 @@ const Vault = (() => {
       const old=await open(await file.text(),password,ctx.uid);
       ctx.guard();
       const now=await capture(ctx),p=plan(now,old);
-      const review=summary(old)+'\nSe añadirían '+p.docs.length+' documentos y cambios en '+Object.keys(p.root).length+' apartados remotos y '+Object.keys(p.local).length+' locales. Los registros existentes tienen prioridad.';
-      status.textContent=review;
+      const differences=groups.reduce((n,k)=>n+Object.keys(old[k]).filter(id=>own(now[k],id)&&!same(old[k][id],now[k][id])).length,0);
+      const review=summary(old)+ '\nDocumentos ya presentes con contenido distinto: '+differences+'\nSe añadirían '+p.docs.length+' documentos y cambios en '+Object.keys(p.root).length+' apartados remotos y '+Object.keys(p.local).length+' locales. Los registros existentes tienen prioridad.';
+      status.textContent='✓ Copia descifrada y validada.\n'+review;
       if(mode==='restore'&&!p.docs.length&&!Object.keys(p.root).length&&!Object.keys(p.local).length){
         status.textContent=review+'\nSin registros pendientes.';return;
       }
@@ -247,15 +287,18 @@ const Vault = (() => {
       const before=await verified(now,password,ctx);
       status.textContent='Guarda la copia previa y selecciónala para verificarla. Aún no se ha restaurado nada.';
       const matched=await download(before,'antes_de_restaurar');
-      reset();
+      reset(true);
       if(!matched){status.textContent='Restauración cancelada.';return}
       ctx.guard();
-      if(!confirm('Copia previa verificada. ¿Añadir los registros ausentes?'))return;
-      await apply(ctx,now,old);
-      status.textContent='Restauración aditiva terminada. Vuelve a abrir Entreno para sincronizar las vistas.';
+      if(!confirm('Copia previa verificada. ¿Añadir los registros ausentes?')){status.textContent='Restauración cancelada.';return}
+      const count=await apply(ctx,now,old,(message,n,total)=>{
+        status.textContent=message;
+        const bar=el('progress');bar.hidden=false;bar.max=total||1;bar.value=n;
+      });
+      status.textContent='✓ Restauración verificada. '+count+' documentos añadidos. Se conservaron los registros existentes. Vuelve a abrir Entreno para sincronizar las vistas.';
     }catch(e){status.textContent=e.code==='permission-denied'?'Firebase no permite leer o guardar uno de los apartados de la copia.':e.name==='SyntaxError'?'Archivo JSON no válido.':e.message}
-    finally{busy=false;el('pass').value='';el('repeat').value=''}
+    finally{busy=false;el('progress').hidden=true;el('recover').value='';el('pass').value='';el('repeat').value=''}
   }
-  return {action,reset,clean,validate,seal,open,plan,capture,apply,additions};
+  return {action,batches,reset,clean,validate,seal,open,plan,capture,apply,additions};
 })();
 if(typeof module!=='undefined')module.exports=Vault;

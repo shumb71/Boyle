@@ -1,6 +1,6 @@
 // sw.js — Entreno Boyle · network-first para el HTML (siempre la última versión si hay red)
 // Sube el número de CACHE en cada despliegue para purgar lo viejo.
-const CACHE = 'entreno-boyle-vEXT_086r1';
+const CACHE = 'entreno-boyle-vEXT_087r1';
 
 // Al instalar: activar de inmediato (sin esperar a que se cierren pestañas)
 self.addEventListener('install', (e) => {
@@ -14,7 +14,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('entreno-boyle-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

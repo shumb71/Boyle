@@ -41,13 +41,14 @@ const Vault = (() => {
   }
   function validate(data){
     check(plain(data)&&plain(data.root)&&plain(data.local)&&Number.isFinite(Date.parse(data.created)));
-    check(data.root._v>=2&&plain(data.local.sets)&&plain(data.local.historialFechas));
+    check(data.root._v>=2,'No se reconoce la versión de la configuración remota.');
+    check(plain(data.local.sets)&&plain(data.local.historialFechas),'El historial local tiene un formato incompatible.');
     for(const group of groups){
       check(plain(data[group]));
       for(const [id,row] of Object.entries(data[group])){
         check(id&&id!=='.'&&id!=='..'&&!id.includes('/')&&plain(row));
-        if(group==='sesiones')check(id===row.fecha);
-        if(group==='sets')check(Array.isArray(row.sets)&&id.startsWith(row.fecha+'_'));
+        if(group==='sesiones')check(id===row.fecha,'Hay sesiones con fecha o identificador incompatible. No se ha omitido ningún registro.');
+        if(group==='sets')check(Array.isArray(row.sets)&&id.startsWith(row.fecha+'_'),'Hay series con formato o identificador incompatible. No se ha generado una copia parcial.');
         if(group==='sensores'){
           check(['garmin','fitbit'].includes(id)&&typeof row.payload==='string');
           check(plain(JSON.parse(row.payload).dias));
@@ -80,13 +81,22 @@ const Vault = (() => {
   }
   async function capture(ctx){
     ctx.guard();
-    const get=async ref=>{
-      const snap=await ref.get({source:'server'});
+    const get=async (ref,label)=>{
+      let timer,snap;
+      try{
+        snap=await Promise.race([ref.get({source:'server'}),new Promise((_,reject)=>{
+          timer=setTimeout(()=>reject(Error('La lectura tardó más de 30 segundos. Vuelve a intentarlo.')),30000);
+        })]);
+      }catch(e){
+        if(e.code==='permission-denied')throw Error('Firebase ha denegado la lectura de '+label+'.');
+        if(e.code==='unavailable')throw Error('No hay conexión para leer '+label+'.');
+        throw e;
+      }finally{clearTimeout(timer)}
       check(!snap.metadata?.fromCache&&!snap.metadata?.hasPendingWrites,'Hay cambios pendientes. Reintenta en unos segundos.');
       return snap;
     };
-    const [main,sessions,sets,...sensors]=await Promise.all([get(ctx.root),get(ctx.root.collection('sesiones')),
-      get(ctx.root.collection('sets')),...['garmin','fitbit'].map(k=>get(ctx.root.collection('sensores').doc(k)))]);
+    const [main,sessions,sets,...sensors]=await Promise.all([get(ctx.root,'configuración'),get(ctx.root.collection('sesiones'),'sesiones'),
+      get(ctx.root.collection('sets'),'series'),...['garmin','fitbit'].map(k=>get(ctx.root.collection('sensores').doc(k),k))]);
     ctx.guard();check(main.exists);
     const data={created:new Date().toISOString(),version:APP_VERSION,local:clean(ST),root:clean(main.data()),sesiones:{},sets:{},sensores:{}};
     delete data.root.updatedAt;
@@ -204,9 +214,13 @@ const Vault = (() => {
   }
   let busy=false;
   async function action(mode){
-    if(busy)return;
+    if(busy){ui('status').textContent=stop?'Selecciona la copia previa o pulsa Cancelar restauración.':'Operación en curso. Espera a que termine.';return}
     const el=id=>document.getElementById('vault-'+id),status=el('status');
     const password=el('pass').value,repeat=el('repeat').value,file=el('file').files[0];
+    if(password.length<12||mode==='save'&&password!==repeat||mode!=='save'&&!file){
+      status.textContent=password.length<12?'Introduce al menos 12 caracteres.':mode==='save'?'Las contraseñas no coinciden.':'Selecciona una copia cifrada.';
+      return;
+    }
     reset(mode==='review');
     busy=true;status.textContent='Verificando…';
     try{
@@ -214,7 +228,10 @@ const Vault = (() => {
       check(password.length>=12,'Introduce tu contraseña de al menos 12 caracteres.');
       if(mode==='save'){
         check(password===repeat,'Las contraseñas no coinciden.');
-        const data=await capture(ctx),text=await verified(data,password,ctx);
+        status.textContent='Leyendo sesiones, series y sensores…';
+        const data=await capture(ctx);
+        status.textContent='Cifrando y comprobando la copia…';
+        const text=await verified(data,password,ctx);
         download(text,'integral');status.textContent='Copia cifrada y comprobada. Elige cómo guardarla.\n'+summary(data);return;
       }
       check(file,'Selecciona una copia cifrada.');
@@ -236,7 +253,7 @@ const Vault = (() => {
       if(!confirm('Copia previa verificada. ¿Añadir los registros ausentes?'))return;
       await apply(ctx,now,old);
       status.textContent='Restauración aditiva terminada. Vuelve a abrir Entreno para sincronizar las vistas.';
-    }catch(e){status.textContent=e.name==='SyntaxError'?'Archivo JSON no válido.':e.message}
+    }catch(e){status.textContent=e.code==='permission-denied'?'Firebase no permite leer o guardar uno de los apartados de la copia.':e.name==='SyntaxError'?'Archivo JSON no válido.':e.message}
     finally{busy=false;el('pass').value='';el('repeat').value=''}
   }
   return {action,reset,clean,validate,seal,open,plan,capture,apply,additions};

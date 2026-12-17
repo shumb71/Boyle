@@ -31,6 +31,7 @@ const SyncPanel=(()=>{
  function compact(model){
    const {rows,fields,confidence,gar}=model;
    if(rows.some(x=>x.tone==='red'))return {tone:'red',text:rows.some(x=>x.state==='Sin conexión')?'Sin conexión':'Error de sincronización'};
+   if(model.history)return {tone:'orange',text:'Revisar historial'};
    if(rows.some(x=>x.tone!=='green'))return {tone:'orange',text:rows.find(x=>x.tone!=='green').state.split(' · ')[0]};
    if(fields.some(x=>x.tone!=='green'))return {tone:'orange',text:'Datos pendientes de revisión'};
    if(gar==='Sin verificar'||confidence!=='Alta')return {tone:'orange',text:'Recovery · '+confidence};
@@ -49,7 +50,7 @@ const SyncPanel=(()=>{
  }
  function render(el,model){
    const {rows,fields,date,confidence,gar}=model;
-   el.querySelector('.sp-overview').innerHTML=rows.map(x=>'<div class="sp-source"><b>'+x.name+'</b>'+badge(x)+'</div>').join('')+
+   el.querySelector('.sp-overview').innerHTML=(model.history?'<p class="sp-badge" data-tone="orange">'+escape(model.history)+'</p>':'')+rows.map(x=>'<div class="sp-source"><b>'+x.name+'</b>'+badge(x)+'</div>').join('')+
     '<div class="sp-source"><b>Recovery · '+date+'</b><span>Confianza · '+escape(confidence)+'</span></div>'+
     '<div class="sp-chips">'+fields.map(x=>badge({...x,state:x.name+' · '+x.state})).join('')+'</div>';
    el.querySelector('.sp-info').innerHTML=rows.map(x=>'<p><b>'+x.name+'</b><br>'+escape(x.detail)+'</p>').join('')+
@@ -73,6 +74,7 @@ const SyncPanel=(()=>{
    el.querySelector('.sp-note').textContent=!online?'Sin conexión · se reintentará al volver':busy?'Consultando Firestore…':
      !next||!_fbLoadReady?'Esperando conexión…':next<=now?'Consulta pendiente':'Próxima consulta · '+clock(next)+' si la app sigue visible';
    const model=describe({files:r2Files,errors:r2Errors,read,online,p:p||boyleRecovery(boyleActiveRecoveryDate()),now,today:hoyLocal(),fresh:healthFreshness});
+   model.history=window.boyleHistoryNotice;
    fold(el,model);render(el,model);
  }
  function refreshView(){

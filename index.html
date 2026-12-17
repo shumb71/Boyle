@@ -16,7 +16,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./vault.js?v=089r1"></script>
+<script src="./vault.js?v=089r2"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=85r1"></script>
@@ -1509,12 +1509,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <div id="boyle-verified-backups"></div>
       <button class="bkbtn bkexp" onclick="exportar()"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Exportar a Excel (.xlsx)</button>
       <section style="margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px">
-        <h3>Copia integral cifrada</h3>
+        <h3>1 · Crear una copia cifrada</h3>
         <p>Incluye historial local, sesiones y series de Firebase, Recovery, composición corporal, calentamientos, actividades y sensores. Descarga privada, sin envío a Drive.</p>
         <p>Guarda la contraseña fuera de Entreno. Necesitarás la misma cuenta y contraseña para recuperar el archivo.</p>
         <label>Contraseña (mínimo 12 caracteres)<input type="password" id="vault-pass" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('vault-repeat').focus()}" autocomplete="new-password" style="width:100%"></label>
         <label>Repítela solo para crear una copia<input type="password" id="vault-repeat" onkeydown="if(event.key==='Enter'){event.preventDefault();runBackupUI('save')}" autocomplete="new-password" style="width:100%"></label>
         <button type="button" class="bkbtn bkexp" onclick="runBackupUI('save')">Preparar copia cifrada</button>
+        <div id="vault-save-area"></div>
+        <div id="vault-feedback">
+        <progress hidden id="vault-progress" aria-label="Documentos confirmados" style="width:100%"></progress>
         <div id="vault-status" role="status" aria-live="polite" style="white-space:pre-line;overflow-wrap:anywhere;margin:10px 0;color:var(--text);font-weight:600"></div>
         <div id="vault-options" hidden>
           <button type="button" class="bkbtn" id="vault-picker">Guardar como…</button>
@@ -1526,10 +1529,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             <button type="button" class="bkbtn" id="vault-cancel">Cancelar restauración</button>
           </div>
         </div>
-        <p>Para recuperar, selecciona el archivo cifrado. Primero puedes revisarlo sin guardar cambios. Se conservan las entradas actuales, incluso si difieren de la copia.</p>
+        </div>
+      </section>
+      <section style="margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px">
+        <h3>2 · Revisar o recuperar una copia</h3>
+        <p>Selecciona el JSON cifrado y escribe su contraseña. Revisar no guarda cambios. Vuelve a introducir la contraseña para recuperar.</p>
         <input type="file" id="vault-file" accept=".json" aria-label="Copia cifrada" style="max-width:100%">
+        <label>Contraseña del archivo<input type="password" id="vault-recover" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter'){event.preventDefault();runBackupUI('review')}"></label>
         <button type="button" class="bkbtn" onclick="runBackupUI('review')">Revisar sin restaurar</button>
-        <button type="button" class="bkbtn" onclick="runBackupUI('restore')">Recuperar registros ausentes</button>
+        <button type="button" class="bkbtn" onclick="runBackupUI('restore')">Recuperar o reanudar</button>
+        <div id="vault-recover-area"></div>
+        <p>Solo se añaden registros ausentes. Si se interrumpe, conserva la copia previa y selecciona de nuevo el archivo original. Se calculará lo que falta.</p>
 
       </section>
       <b>Formato anterior · sin cifrar</b>
@@ -7903,6 +7913,9 @@ function buildEntrenoExcel(){
 // (aunque estén en ST para poder usarlos localmente). Ver incidente token GitHub 22/08.
 async function runBackupUI(mode){
   const area=document.getElementById('vault-status');
+  const target=document.getElementById(mode==='save'?'vault-save-area':'vault-recover-area');
+  const feedback=document.getElementById('vault-feedback');
+  if(feedback.parentNode!==target)target.appendChild(feedback);
   const show=()=>area.scrollIntoView({block:'nearest'});
   if(typeof Vault==='undefined'){
     area.textContent='No se ha cargado el módulo de copias. Recarga la página y vuelve a intentarlo.';

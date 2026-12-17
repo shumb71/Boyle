@@ -8,15 +8,15 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V091">
+<meta name="apple-mobile-web-app-title" content="Entreno_V092">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V091</title>
+<title>Entreno_V092</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./sync-panel.js?v=091r1"></script>
+<script src="./sync-panel.js?v=092r1"></script>
 <script src="./vault.js?v=089r2"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
@@ -84,6 +84,7 @@ function initFirebase() {
     let loadEpoch=0;
     fbAuth.onAuthStateChanged(async user => {
       const epoch=++loadEpoch;
+      window.boyleDiagnosticoReset?.();
       if(typeof Vault!=='undefined')Vault.reset();
       const active=()=>epoch===loadEpoch && fbUser===user && fbAuth.currentUser?.uid===user?.uid;
       _fbLoadReady=false;
@@ -727,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=091r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=092r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -746,7 +747,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 })();
 </script>
 <style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V091</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V092</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -760,7 +761,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V091 · 17/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V092 · 17/12/2026</div>
       </div>
     </div>
     <style>
@@ -4560,7 +4561,7 @@ async function cargarDesdeSubcollections(uid,cfgDoc,active){
       ST.fechaSesiones[d.fecha]=d.diaCiclo||0;
     }
   });
-  try { if(window.boyleDiagnosticoCapturar) window.boyleDiagnosticoCapturar(_localSesiones,sesSnap); } catch(e) { console.warn('Diagnóstico:',e); }
+  try { if(window.boyleDiagnosticoCapturar) window.boyleDiagnosticoCapturar(_localSesiones,sesSnap); } catch(e) { window.boyleHistoryNotice='No se pudo comparar el historial al iniciar.'; }
   // Reconciliación: subir a Firestore sesiones del localStorage no presentes
   var _fbFechas={};
   sesSnap.forEach(function(doc){if(doc.data().fecha)_fbFechas[doc.data().fecha]=true;});
@@ -11457,7 +11458,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V091', APP_RELEASE_DATE='17/12/2026';
+const APP_VERSION='Entreno_V092', APP_RELEASE_DATE='17/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -14571,7 +14572,12 @@ renders.biblio=renderBiblioteca;
 <script>
 // vEXT_054: diagnóstico de solo lectura, previo a reconciliación.
 (function(){
-  var report=null, timer=null;
+  var report=null;
+  window.boyleDiagnosticoReset=function(){
+    report=null;
+    window.boyleHistoryNotice=null;
+    document.getElementById('boyle-diagnostic')?.remove();
+  };
   function canonical(x){
     if(Array.isArray(x)) return x.map(canonical);
     if(x && typeof x==='object'){
@@ -14580,12 +14586,12 @@ renders.biblio=renderBiblioteca;
       }); return o;
     } return x;
   }
-  function show(auto){
+  function show(){
     var old=document.getElementById('boyle-diagnostic'); if(old) old.remove();
-    clearTimeout(timer);
+
     var p=document.createElement('section'); p.id='boyle-diagnostic';
     p.setAttribute('role','status');
-    p.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;z-index:99999;background:#ffffff;color:#17212b;border:2px solid #175b9e;border-radius:12px;padding:16px;box-shadow:0 4px 20px #0003';
+    p.style.cssText='position:fixed;max-height:85vh;overflow:auto;top:12px;left:50%;transform:translateX(-50%);width:min(92vw,420px);box-sizing:border-box;z-index:99999;background:#ffffff;color:#17212b;border:2px solid #175b9e;border-radius:12px;padding:16px;box-shadow:0 4px 20px #0003';
     var title=document.createElement('strong'); title.textContent='Boyle · Diagnóstico inicial'; p.appendChild(title);
     function line(t){var d=document.createElement('div');d.style.marginTop='8px';d.textContent=t;p.appendChild(d);}
     if(!report) line('Histórico remoto todavía no verificado. Puedes continuar.');
@@ -14607,17 +14613,17 @@ renders.biblio=renderBiblioteca;
     line('Este diagnóstico no modifica datos.');
     var b=document.createElement('button');b.type='button';b.textContent='Continuar';b.style.cssText='margin-top:12px;background:#175b9e;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600';b.onclick=function(){p.remove();};p.appendChild(b);
     document.body.appendChild(p);
-    if(auto && report && !report.cached && !report.onlyLocal.length && !report.onlyRemote.length && !report.diff.length) timer=setTimeout(function(){p.remove();},2500);
   }
   window.boyleDiagnosticoCapturar=function(local,snap){
     var remote={};snap.forEach(function(doc){var d=doc.data();if(d.fecha&&d.completado)remote[d.fecha]=d;});
     var a=Object.keys(local).filter(function(k){return local[k]&&local[k].completado;}).sort(), b=Object.keys(remote).sort();
     report={local:a.length,remote:b.length,onlyLocal:a.filter(function(k){return !remote[k];}),onlyRemote:b.filter(function(k){return a.indexOf(k)<0;}),diff:a.filter(function(k){return remote[k]&&JSON.stringify(canonical(local[k]))!==JSON.stringify(canonical(remote[k]));}),cached:!!(snap.metadata&&snap.metadata.fromCache)};
-    show(true);
+    const n=report.onlyLocal.length+report.onlyRemote.length+report.diff.length;
+    window.boyleHistoryNotice=report.cached?'Historial sin verificar en el servidor.':
+      n?'Antes de sincronizar · Solo aquí: '+report.onlyLocal.length+' · Solo en Firebase: '+report.onlyRemote.length+' · Diferentes: '+report.diff.length+'. Consulta el diagnóstico en Configuración.':null;
   };
   document.addEventListener('DOMContentLoaded',function(){
-    var btn=document.getElementById('boyle-diag-open');if(btn)btn.onclick=function(){show(false);};
-    setTimeout(function(){if(!report)show(true);},8000);
+    var btn=document.getElementById('boyle-diag-open');if(btn)btn.onclick=show;
   });
 })();
 </script>

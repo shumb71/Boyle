@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const view=require('../sync-panel.js'),html=fs.readFileSync('index.html','utf8');
+const start=html.indexOf('// vEXT_054: diagnóstico');
+assert(start>0);
+const btn={},win={};let shown=0;
+function element(){return {style:{},setAttribute(){},appendChild(){}}}
+const document={createElement:element,body:{appendChild(){shown++}},getElementById:id=>id==='boyle-diag-open'?btn:null,addEventListener:(event,fn)=>fn()};
+vm.runInNewContext(html.slice(start,html.indexOf('</script>',start)),{window:win,document,setTimeout(){throw Error('No debe abrirse por tiempo')}});
+const check=(local,remote,cached=false)=>win.boyleDiagnosticoCapturar(local,{metadata:{fromCache:cached},forEach:f=>remote.forEach(row=>f({data:()=>row}))});
+const d={fecha:'2026-01-01',completado:true},local={[d.fecha]:d};
+check(local,[d]);assert.equal(win.boyleHistoryNotice,null);
+check(local,[],true);assert.match(win.boyleHistoryNotice,/sin verificar/);
+check(local,[{...d,nota:'otro'}]);assert.match(win.boyleHistoryNotice,/Diferentes: 1/);
+const model={history:win.boyleHistoryNotice,rows:[],fields:[],date:'Hoy',confidence:'Alta'};
+assert.equal(view.compact(model).tone,'orange');
+const nodes={};view.render({querySelector:k=>nodes[k]??={}},model);
+assert.match(nodes['.sp-overview'].innerHTML,/Diferentes: 1/);
+check({},[d]);assert.match(win.boyleHistoryNotice,/Solo en Firebase: 1/);
+check(local,[]);assert.match(win.boyleHistoryNotice,/Solo aquí: 1/);
+assert.equal(shown,0);btn.onclick();assert.equal(shown,1);
+win.boyleDiagnosticoReset();assert.equal(win.boyleHistoryNotice,null);
+console.log('V092 OK · arranque silencioso, diferencias en Sincronización y consulta manual');

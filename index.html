@@ -8,14 +8,15 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V087">
+<meta name="apple-mobile-web-app-title" content="Entreno_V088">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V087</title>
+<title>Entreno_V088</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="./vault.js?v=088r1"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=85r1"></script>
@@ -731,7 +732,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=087r1', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=088r1', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -742,7 +743,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 })();
 </script>
 <style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V087</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V088</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -756,7 +757,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V087 · 17/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V088 · 17/12/2026</div>
       </div>
     </div>
     <div id="am-today"></div>
@@ -1506,10 +1507,24 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <button id="boyle-diag-open" class="bkbtn" type="button">Consultar diagnóstico</button>
       <div id="boyle-verified-backups"></div>
       <button class="bkbtn bkexp" onclick="exportar()"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Exportar a Excel (.xlsx)</button>
-      <button class="bkbtn" style="margin-top:.5rem;background:var(--green-bg);color:var(--green-text);border:.5px solid rgba(99,153,34,.3)" onclick="exportarJSON()"><i class="ti ti-download" aria-hidden="true"></i> Backup completo (JSON)</button>
-      <button class="bkbtn" style="margin-top:.5rem;background:var(--orange-bg);color:var(--orange-text);border:.5px solid rgba(200,120,0,.3)" onclick="document.getElementById('input-restore-json').click()"><i class="ti ti-upload" aria-hidden="true"></i> Restaurar desde backup (JSON)</button>
+      <section style="margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px">
+        <h3>Copia integral cifrada</h3>
+        <p>Incluye historial local, sesiones y series de Firebase, Recovery, composición corporal, calentamientos, actividades y sensores. Descarga privada, sin envío a Drive.</p>
+        <p>Guarda la contraseña fuera de Entreno. Necesitarás la misma cuenta y contraseña para recuperar el archivo.</p>
+        <label>Contraseña (mínimo 12 caracteres)<input type="password" id="vault-pass" autocomplete="new-password" style="width:100%"></label>
+        <label>Repítela solo para crear una copia<input type="password" id="vault-repeat" autocomplete="new-password" style="width:100%"></label>
+        <button type="button" class="bkbtn bkexp" onclick="Vault.action('save')">Descargar copia cifrada</button>
+        <p>Para recuperar, selecciona el archivo cifrado. Primero puedes revisarlo sin guardar cambios. Se conservan las entradas actuales, incluso si difieren de la copia.</p>
+        <input type="file" id="vault-file" accept=".json" aria-label="Copia cifrada" style="max-width:100%">
+        <button type="button" class="bkbtn" onclick="Vault.action('review')">Revisar sin restaurar</button>
+        <button type="button" class="bkbtn" onclick="Vault.action('restore')">Recuperar registros ausentes</button>
+        <div id="vault-status" role="status" style="white-space:pre-line;overflow-wrap:anywhere;margin-top:8px"></div>
+      </section>
+      <b>Formato anterior · sin cifrar</b>
+      <button class="bkbtn" style="margin-top:.5rem;background:var(--green-bg);color:var(--green-text);border:.5px solid rgba(99,153,34,.3)" onclick="exportarJSON()"><i class="ti ti-download" aria-hidden="true"></i> Exportar estado local (JSON)</button>
+      <button class="bkbtn" style="margin-top:.5rem;background:var(--orange-bg);color:var(--orange-text);border:.5px solid rgba(200,120,0,.3)" onclick="document.getElementById('input-restore-json').click()"><i class="ti ti-upload" aria-hidden="true"></i> Importar historial local anterior</button>
       <input type="file" id="input-restore-json" accept=".json" style="display:none" onchange="restaurarDesdeJSON(this)">
-      <div style="font-size:11px;color:var(--text3);margin-top:.4rem">El JSON incluye todos tus datos — úsalo como copia de seguridad o para restaurar.</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:.4rem">El JSON antiguo y las copias automáticas de Drive solo incluyen el estado local. Para recuperar módulos usa la copia cifrada.</div>
     </details>
     <div class="card">
       <div class="card-lbl">Ciclo de turnos</div>
@@ -7874,11 +7889,8 @@ function buildEntrenoExcel(){
 
 // Campos que solo deben vivir en ESTE dispositivo y nunca deben salir en un backup/export
 // (aunque estén en ST para poder usarlos localmente). Ver incidente token GitHub 22/08.
-const CAMPOS_SENSIBLES_BACKUP=['githubToken'];
 function datosParaBackup(){
-  var clon={};
-  Object.keys(ST).forEach(function(k){ if(CAMPOS_SENSIBLES_BACKUP.indexOf(k)<0) clon[k]=ST[k]; });
-  return JSON.stringify(clon,null,2);
+  return JSON.stringify(Vault.clean(ST),null,2);
 }
 
 var boyleBackupBusy=false;
@@ -11371,7 +11383,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V087', APP_RELEASE_DATE='17/12/2026';
+const APP_VERSION='Entreno_V088', APP_RELEASE_DATE='17/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -11428,36 +11440,32 @@ function validateHistoryRestore(current,incoming){
   if(!Object.values(incoming.historialFechas).every(v=>record(v)&&Object.keys(v).length))fail();
   if(!Object.values(incoming.sets).every(v=>Array.isArray(v)&&v.every(item=>item===null||record(item))))fail();
 }
-function restaurarDesdeJSON(input){
-  var file=input.files[0];
-  if(!file) return;
-  var reader=new FileReader();
-  reader.onload=function(e){
-    try{
-      if(!_fbLoadReady||!fbUser)throw Error("Historial sin verificar");
-      var parsed=JSON.parse(e.target.result);
-      validateHistoryRestore(ST,parsed);
-      var nSes=Object.keys(parsed.historialFechas||{}).length;
-      var nSets=Object.keys(parsed.sets||{}).length;
-      var fecha=parsed._localSaveTime?new Date(parsed._localSaveTime).toLocaleString('es-ES'):'desconocida';
-      if(!confirm('Este backup tiene:\n• '+nSes+' sesiones registradas\n• '+nSets+' claves de ejercicios\n• Guardado: '+fecha+'\n\n¿Restaurar? Esto sobreescribirá todos los datos actuales.')){
-        input.value='';
-        return;
-      }
-      validateHistoryRestore(ST,parsed);
-      localStorage.setItem('entreno_before_restore_'+fbUser.uid,datosParaBackup());
-      const restored=Object.assign({},ST,parsed,{_lastKnownSesiones:nSes,_lastKnownSets:nSets,_localSaveTime:Date.now()});
-      localStorage.setItem('jose_v9',JSON.stringify(restored));
-      ST=restored;
-      if(_fbLoadReady)saveFirebase();
-      renders.hoy();renders.entreno();renders.ciclo();
-      alert('Copia local restaurada: '+nSes+' sesiones, '+nSets+' ejercicios.');
-    }catch(err){
-      alert('❌ Error al leer el backup: '+err.message);
+async function restaurarDesdeJSON(input){
+  const file=input.files[0],uid=fbUser?.uid;
+  if(!file)return;
+  input.value='';
+  try{
+    const parsed=Vault.clean(JSON.parse(await file.text()));
+    if(parsed.format)throw Error('Usa la sección de copia integral cifrada.');
+    if(!_fbLoadReady||!uid||fbUser?.uid!==uid||fbAuth.currentUser?.uid!==uid)throw Error('Sesión sin verificar');
+    if(!parsed.historialFechas||!parsed.sets)throw Error('Falta el historial o las series.');
+    validateHistoryRestore({},{historialFechas:parsed.historialFechas,sets:parsed.sets});
+    const extra={};
+    for(const k of ['historialFechas','sets','fechaSesiones']){
+      const rows=parsed[k]||{};
+      if(typeof rows!=='object'||Array.isArray(rows))throw Error('Formato incorrecto');
+      extra[k]=Object.fromEntries(Object.entries(rows).filter(([id])=>!Object.hasOwn(ST[k]||{},id)));
     }
-    input.value='';
-  };
-  reader.readAsText(file);
+    const sessions=Object.keys(extra.historialFechas).length,sets=Object.keys(extra.sets).length;
+    if(!sessions&&!sets)return alert('No hay sesiones ni series nuevas.');
+    if(!confirm('Se añadirán '+sessions+' sesiones y '+sets+' grupos de series locales. Se conservarán los registros actuales. ¿Continuar?'))return;
+    const merged={...ST};
+    for(const k of Object.keys(extra))merged[k]={...ST[k],...extra[k]};
+    localStorage.setItem('entreno_before_restore_'+uid,datosParaBackup());
+    localStorage.setItem('jose_v9',JSON.stringify(merged));
+    ST=merged;
+    alert('Historial local combinado. Vuelve a abrir Entreno.');
+  }catch(e){alert('Importación cancelada. '+(e.name==='SyntaxError'?'JSON no válido.':e.message))}
 }
 
 function exportar(){
@@ -13403,15 +13411,7 @@ renders.peso=function(){
   }).join('');
 };
 
-function importar(input){
-  const file=input.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=function(e){
-    try{const data=JSON.parse(e.target.result);ST=Object.assign(ST,data);if(!ST.ejs)ST.ejs={A:[...EJS_DEF.A],B:[...EJS_DEF.B],C:[...EJS_DEF.C]};if(!ST.eval)ST.eval=[];try{aplicarProgramaActivo();}catch(e2){}save();renders.config();alert('Datos importados correctamente');}
-    catch(err){alert('Error al importar el archivo.');}
-  };
-  reader.readAsText(file);input.value='';
-}
+function importar(input){return restaurarDesdeJSON(input);}
 
 function borrarDatos(){
   if(!confirm('Seguro que quieres borrar todos los datos?'))return;

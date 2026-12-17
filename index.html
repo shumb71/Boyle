@@ -16,7 +16,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./vault.js?v=088r1"></script>
+<script src="./vault.js?v=088r2"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=85r1"></script>
@@ -83,6 +83,7 @@ function initFirebase() {
     let loadEpoch=0;
     fbAuth.onAuthStateChanged(async user => {
       const epoch=++loadEpoch;
+      if(typeof Vault!=='undefined')Vault.reset();
       const active=()=>epoch===loadEpoch && fbUser===user && fbAuth.currentUser?.uid===user?.uid;
       _fbLoadReady=false;
       clearTimeout(syncDebounceTimer);
@@ -1513,11 +1514,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
         <p>Guarda la contraseña fuera de Entreno. Necesitarás la misma cuenta y contraseña para recuperar el archivo.</p>
         <label>Contraseña (mínimo 12 caracteres)<input type="password" id="vault-pass" autocomplete="new-password" style="width:100%"></label>
         <label>Repítela solo para crear una copia<input type="password" id="vault-repeat" autocomplete="new-password" style="width:100%"></label>
-        <button type="button" class="bkbtn bkexp" onclick="Vault.action('save')">Descargar copia cifrada</button>
+        <button type="button" class="bkbtn bkexp" onclick="Vault.action('save')">Preparar copia cifrada</button>
         <p>Para recuperar, selecciona el archivo cifrado. Primero puedes revisarlo sin guardar cambios. Se conservan las entradas actuales, incluso si difieren de la copia.</p>
         <input type="file" id="vault-file" accept=".json" aria-label="Copia cifrada" style="max-width:100%">
         <button type="button" class="bkbtn" onclick="Vault.action('review')">Revisar sin restaurar</button>
         <button type="button" class="bkbtn" onclick="Vault.action('restore')">Recuperar registros ausentes</button>
+        <div id="vault-options" hidden>
+          <button type="button" class="bkbtn" id="vault-picker">Guardar como…</button>
+          <a class="bkbtn" id="vault-direct" download>Descargar JSON directamente</a>
+          <div id="vault-before" hidden>
+            <label>Selecciona la copia previa que acabas de guardar para verificarla antes de continuar.
+              <input id="vault-verify" type="file" accept=".json" style="max-width:100%">
+            </label>
+            <button type="button" class="bkbtn" id="vault-cancel">Cancelar restauración</button>
+          </div>
+        </div>
         <div id="vault-status" role="status" style="white-space:pre-line;overflow-wrap:anywhere;margin-top:8px"></div>
       </section>
       <b>Formato anterior · sin cifrar</b>

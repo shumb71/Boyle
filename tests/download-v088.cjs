@@ -16,8 +16,16 @@ Object.assign(global,{fbUser:user,fbAuth:{currentUser:user},boyleOwner:user.uid,
  confirm:()=>true});
 const pass=crypto.randomUUID();
 (async()=>{
+ el('pass').value=pass;el('repeat').value=pass+'x';
+ await v.action('save');
+ assert.match(el('status').textContent,/no coinciden/);
+ assert.equal(el('pass').value,pass);
  el('pass').value=el('repeat').value=pass;
  await v.action('save');
+ assert.equal(el('pass').value,'');
+ assert.equal(el('repeat').value,'');
+ assert.equal(el('options').hidden,false);
+ assert.match(el('status').textContent,/comprobada/);
  assert.match(el('direct').href,/^blob:/);
  await el('picker').onclick();
  const first=saved;

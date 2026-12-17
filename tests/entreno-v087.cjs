@@ -3,12 +3,12 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))new vm.Script(m[1]);
 const part=(start,end)=>{let i=html.indexOf(start),j=html.indexOf(end,i+1);assert(i>=0&&j>i);return html.slice(i,j)};
-const box={};vm.runInNewContext(part('function validateHistoryRestore','function restaurarDesdeJSON'),box);
+const box={};vm.runInNewContext(part('function validateHistoryRestore','async function restaurarDesdeJSON'),box);
 const state={historialFechas:{x:{dia:1}},sets:{a:[{kg:10},{kg:20}]}};
 for(const bad of [{},{historialFechas:{},sets:{}},{...state,sets:{a:[{kg:10}]}},{...state,historialFechas:{y:{dia:1}}},{...state,sets:{a:[null,null]}}])assert.throws(()=>box.validateHistoryRestore(state,bad));
 box.validateHistoryRestore(state,structuredClone(state));
 const version=html.match(/const APP_VERSION='([^']+)'/)[1];
-assert.equal(version,'Entreno_V087');
+assert.equal(version,'Entreno_V088');
 assert(html.includes('<title>'+version+'</title>'));
 assert(html.includes('>'+version+' · 17/12/2026</div>'));
 assert.equal(JSON.parse(fs.readFileSync('manifest.json')).short_name,version);
@@ -22,8 +22,8 @@ async function run(){
  mode='ok';await load(false);assert.equal(applied,0);
  assert.deepEqual(Array.from(await load(true)),['x']);assert.equal(applied,1);
  let deleted=[],done;
- vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self:{clients:{claim(){}},addEventListener(k,f){if(k==='activate')f({waitUntil(p){done=p}})}},caches:{keys:async()=>['foreign','entreno-boyle-old','entreno-boyle-vEXT_087r1'],delete:k=>deleted.push(k)}});
+ vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self:{clients:{claim(){}},addEventListener(k,f){if(k==='activate')f({waitUntil(p){done=p}})}},caches:{keys:async()=>['foreign','entreno-boyle-old','entreno-boyle-vEXT_088r1'],delete:k=>deleted.push(k)}});
  await done;assert.deepEqual(deleted,['entreno-boyle-old']);
- console.log('Entreno_V087 OK');
+ console.log('Entreno_V088 OK');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

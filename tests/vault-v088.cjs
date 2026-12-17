@@ -11,7 +11,7 @@ function snap(key){
 }
 global.APP_VERSION='Entreno_V088';
 global.ST={historialFechas:{[day]:{completado:true}},sets:{a:[{kg:10}]},githubToken:'excluded'};
-global.localStorage={setItem(){}};
+global.localStorage={setItem(k,v){this[k]=v},getItem(k){return this[k]}};
 global.firebase={firestore:{FieldValue:{serverTimestamp:()=>42}}};
 global.fbDb={runTransaction:async cb=>{
  const pending=[];

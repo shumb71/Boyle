@@ -28,6 +28,25 @@ const SyncPanel=(()=>{
  function badge(item){
    return '<span class="sp-badge" data-tone="'+item.tone+'">'+escape(item.state)+'</span>';
  }
+ function compact(model){
+   const {rows,fields,confidence,gar}=model;
+   if(rows.some(x=>x.tone==='red'))return {tone:'red',text:rows.some(x=>x.state==='Sin conexión')?'Sin conexión':'Error de sincronización'};
+   if(rows.some(x=>x.tone!=='green'))return {tone:'orange',text:rows.find(x=>x.tone!=='green').state.split(' · ')[0]};
+   if(fields.some(x=>x.tone!=='green'))return {tone:'orange',text:'Datos pendientes de revisión'};
+   if(gar==='Sin verificar'||confidence!=='Alta')return {tone:'orange',text:'Recovery · '+confidence};
+   return {tone:'green',text:'Todo al día · '+fields.length+' de '+fields.length};
+ }
+ function fold(el,model){
+   const panel=el.querySelector('.sp-fold'),state=el.querySelector('.sp-state');
+   const {tone,text}=compact(model);
+   state.textContent=text;state.dataset.tone=tone;
+   const key=model.date+'|'+tone+'|'+text;
+   if(panel.dataset.key!==key){
+     panel.open=tone!=='green';
+     panel.dataset.key=key;
+   }
+   el.dataset.alert=tone;
+ }
  function render(el,model){
    const {rows,fields,date,confidence,gar}=model;
    el.querySelector('.sp-overview').innerHTML=rows.map(x=>'<div class="sp-source"><b>'+x.name+'</b>'+badge(x)+'</div>').join('')+
@@ -53,7 +72,8 @@ const SyncPanel=(()=>{
    button.textContent=busy?'Consultando…':'Actualizar ahora';
    el.querySelector('.sp-note').textContent=!online?'Sin conexión · se reintentará al volver':busy?'Consultando Firestore…':
      !next||!_fbLoadReady?'Esperando conexión…':next<=now?'Consulta pendiente':'Próxima consulta · '+clock(next)+' si la app sigue visible';
-   render(el,describe({files:r2Files,errors:r2Errors,read,online,p:p||boyleRecovery(boyleActiveRecoveryDate()),now,today:hoyLocal(),fresh:healthFreshness}));
+   const model=describe({files:r2Files,errors:r2Errors,read,online,p:p||boyleRecovery(boyleActiveRecoveryDate()),now,today:hoyLocal(),fresh:healthFreshness});
+   fold(el,model);render(el,model);
  }
  function refreshView(){
    if(document.hidden||!boyleOwner)return;
@@ -62,6 +82,6 @@ const SyncPanel=(()=>{
  function reset(){delete read.fit;delete read.gar}
  function checked(key){read[key]=Date.now()}
  function schedule(time,working){next=time;busy=working;refreshView()}
- return {describe,render,paint,refreshView,reset,checked,schedule};
+ return {compact,fold,describe,render,paint,refreshView,reset,checked,schedule};
 })();
 if(typeof module!=='undefined')module.exports=SyncPanel;

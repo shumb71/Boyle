@@ -145,10 +145,56 @@ const Vault = (() => {
     catch{throw Error('La fase remota terminó. Falta espacio local. Conserva ambas copias.')}
     ST=merged;
   }
+  const ui=id=>document.getElementById('vault-'+id);
+  let link=null,stop=null;
+  function reset(keepFile=false){
+    if(stop)stop(false);
+    if(link)URL.revokeObjectURL(link);
+    link=null;
+    if(!ui('options'))return;
+    ui('options').hidden=true;
+    ui('direct').removeAttribute('href');
+    ui('picker').onclick=null;
+    ui('verify').onchange=null;
+    ui('cancel').onclick=null;
+    ui('status').textContent='';
+    if(!keepFile)ui('file').value='';
+    for(const k of ['pass','repeat','verify'])ui(k).value='';
+  }
   function download(text,tag){
-    const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
-    a.href=url;a.download='Entreno_'+tag+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
-    a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    const blob=new Blob([text],{type:'application/json'});
+    const url=link=URL.createObjectURL(blob);
+    const name='Entreno_'+tag+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+    const a=ui('direct'),picker=ui('picker'),before=tag==='antes_de_restaurar';
+    a.href=url;a.download=name;
+    picker.hidden=typeof window.showSaveFilePicker!=='function';
+    picker.onclick=async()=>{
+      try{
+        const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'JSON cifrado',accept:{'application/json':['.json']}}]});
+        if(link!==url)return;
+        const stream=await handle.createWritable();
+        await stream.write(blob);await stream.close();
+        if(link===url)ui('status').textContent=before?'Copia guardada. Selecciónala para verificarla.':'Archivo guardado.';
+      }catch(e){
+        if(link===url)ui('status').textContent=e.name==='AbortError'?'Guardado cancelado. Puedes repetirlo.':'Usa Descargar JSON directamente.';
+      }
+    };
+    ui('options').hidden=false;ui('before').hidden=!before;
+    if(!before)return;
+    return new Promise(resolve=>{
+      stop=ok=>{stop=null;resolve(ok)};
+      ui('cancel').onclick=()=>reset();
+      ui('verify').onchange=async()=>{
+        const input=ui('verify'),file=input.files[0];input.value='';
+        if(!file)return;
+        try{
+          const same=file.size===blob.size&&await file.text()===text;
+          if(link!==url||!stop)return;
+          if(same)stop(true);
+          else ui('status').textContent='El archivo no coincide. Selecciona la copia previa de esta operación.';
+        }catch{if(link===url)ui('status').textContent='No se pudo leer el archivo. Vuelve a seleccionarlo.'}
+      };
+    });
   }
   async function verified(data,password,ctx){
     const text=await seal(data,password,ctx.uid);
@@ -160,16 +206,18 @@ const Vault = (() => {
   async function action(mode){
     if(busy)return;
     const el=id=>document.getElementById('vault-'+id),status=el('status');
+    const password=el('pass').value,repeat=el('repeat').value,file=el('file').files[0];
+    reset(mode==='review');
     busy=true;status.textContent='Verificando…';
     try{
-      const ctx=session(),password=el('pass').value;
+      const ctx=session();
       check(password.length>=12,'Introduce tu contraseña de al menos 12 caracteres.');
       if(mode==='save'){
-        check(password===el('repeat').value,'Las contraseñas no coinciden.');
+        check(password===repeat,'Las contraseñas no coinciden.');
         const data=await capture(ctx),text=await verified(data,password,ctx);
-        download(text,'integral');status.textContent='Copia cifrada y comprobada. Revisa Descargas.\n'+summary(data);return;
+        download(text,'integral');status.textContent='Copia cifrada y comprobada. Elige cómo guardarla.\n'+summary(data);return;
       }
-      const file=el('file').files[0];check(file,'Selecciona una copia cifrada.');
+      check(file,'Selecciona una copia cifrada.');
       const old=await open(await file.text(),password,ctx.uid);
       ctx.guard();
       const now=await capture(ctx),p=plan(now,old);
@@ -180,13 +228,17 @@ const Vault = (() => {
       }
       if(mode!=='restore'||!confirm(review+'\n¿Preparar una copia previa con esta contraseña?'))return;
       const before=await verified(now,password,ctx);
-      download(before,'antes_de_restaurar');
-      if(!confirm('Comprueba que se ha descargado la copia previa. ¿Confirmas que la tienes y quieres añadir los registros ausentes?'))return;
+      status.textContent='Guarda la copia previa y selecciónala para verificarla. Aún no se ha restaurado nada.';
+      const matched=await download(before,'antes_de_restaurar');
+      reset();
+      if(!matched){status.textContent='Restauración cancelada.';return}
+      ctx.guard();
+      if(!confirm('Copia previa verificada. ¿Añadir los registros ausentes?'))return;
       await apply(ctx,now,old);
       status.textContent='Restauración aditiva terminada. Vuelve a abrir Entreno para sincronizar las vistas.';
     }catch(e){status.textContent=e.name==='SyntaxError'?'Archivo JSON no válido.':e.message}
     finally{busy=false;el('pass').value='';el('repeat').value=''}
   }
-  return {action,clean,validate,seal,open,plan,capture,apply,additions};
+  return {action,reset,clean,validate,seal,open,plan,capture,apply,additions};
 })();
 if(typeof module!=='undefined')module.exports=Vault;

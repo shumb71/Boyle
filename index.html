@@ -8,15 +8,15 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V090">
+<meta name="apple-mobile-web-app-title" content="Entreno_V091">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V090</title>
+<title>Entreno_V091</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./sync-panel.js?v=090r1"></script>
+<script src="./sync-panel.js?v=091r1"></script>
 <script src="./vault.js?v=089r2"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
@@ -725,27 +725,28 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   // --- MANIFEST (fichero externo manifest.json) ---
   document.getElementById('pwa-manifest').setAttribute('href', './manifest.json');
 
-  // --- SERVICE WORKER v2: kill switch + registro nuevo ─────────────────
-  (async function(){
-    if(!('serviceWorker' in navigator)) return;
-    var _tuvoCtrl=!!navigator.serviceWorker.controller, _recargado=false;
-    navigator.serviceWorker.addEventListener('controllerchange', function(){
-      // Solo recarga si ya había una versión anterior controlando (no en la primera instalación)
-      if(!_tuvoCtrl||_recargado) return;
-      _recargado=true; location.reload();
-    });
-    navigator.serviceWorker.register('./sw.js?v=090r1', {scope: './', updateViaCache: 'none'})
-      .then(function(reg){
-        console.log('SW EXT_028 registrado:', reg.scope);
-        try{ reg.update(); }catch(e){}
-        document.addEventListener('visibilitychange', function(){ if(!document.hidden){ try{ reg.update(); }catch(e){} } });
-      })
-      .catch(function(err){console.warn('SW error:', err);});
-  })();
+  // Activación natural cuando no queden pestañas bajo el controlador anterior.
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js?v=091r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+      const notice=()=>{
+        const el=document.getElementById('update-091');
+        if(el)el.hidden=!reg.waiting;
+      };
+      const watch=()=>{
+        reg.installing?.addEventListener('statechange',()=>setTimeout(notice,0));
+      };
+      reg.addEventListener('updatefound',watch);
+      watch();notice();
+      document.addEventListener('DOMContentLoaded',notice);
+      document.addEventListener('visibilitychange',()=>{
+        if(!document.hidden){notice();reg.update().catch(()=>{});}
+      });
+    }).catch(()=>console.warn('Actualización no disponible.'));
+  }
 })();
 </script>
 <style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V090</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V091</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -759,7 +760,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V090 · 17/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V091 · 17/12/2026</div>
       </div>
     </div>
     <style>
@@ -773,12 +774,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     #sync-panel-090 [data-tone=orange]{background:var(--orange-bg);color:var(--orange-text)}
     #sync-panel-090 [data-tone=red]{background:var(--red-bg);color:var(--red-text)}
     #sync-panel-090 :is(.sp-note,details){font-size:12px;color:var(--text2)}
+    #sync-panel-090[data-alert=red]{border:2px solid var(--red-text)}
+    #sync-panel-090 .sp-fold>summary{padding:3px 0;color:var(--text);font-size:14px;line-height:2}
+    #sync-panel-090 .sp-state{margin-left:4px;display:inline-block;line-height:1.55}
     #sync-panel-090 summary{cursor:pointer;color:var(--blue-text);padding-top:7px}
     </style>
+    <aside id="update-091" hidden role="status" style="padding:10px 12px;border-radius:12px;background:var(--blue-bg);color:var(--blue-text);font-size:13px">Nueva versión preparada. Termina tu sesión y comprueba el guardado. Cierra todas las pestañas de Entreno en este navegador y vuelve a abrir la aplicación.</aside>
     <section id="sync-panel-090" hidden aria-label="Sincronización">
-      <div class="sp-source"><strong>Sincronización</strong><button type="button" disabled>Actualizar ahora</button></div>
+      <details class="sp-fold">
+        <summary><strong>Sincronización</strong> <span class="sp-state sp-badge" role="status"></span></summary>
+        <div class="sp-source"><span>Archivos de origen</span><button type="button" disabled>Actualizar ahora</button></div>
       <div class="sp-overview"></div><div class="sp-note" role="status"></div>
       <details><summary>Ver horas y calidad de datos</summary><div class="sp-info"></div></details>
+      </details>
     </section>
     <div id="am-today"></div>
     <style>
@@ -8669,7 +8677,7 @@ function checkSalud(){
   if('serviceWorker' in navigator){
     navigator.serviceWorker.getRegistration().then(function(reg){
       if(reg&&reg.waiting){
-        problemas.push('Hay una actualización pendiente de la app — recarga para aplicarla.');
+        problemas.push('Actualización preparada. Cuando termines y se haya guardado la sesión, cierra las pestañas de Entreno y vuelve a abrir la aplicación.');
       }
       mostrarBannerSalud(problemas);
     }).catch(function(){ mostrarBannerSalud(problemas); });
@@ -8690,16 +8698,18 @@ function mostrarBannerSalud(problemas){
   }
 }
 
+function sessionInProgress(){
+  const entry=ST.historialFechas?.[hoyLocal()];
+  return !!(ST.timerActivo||timerInterval||(entry?.auto&&!entry.confirmado)||
+    document.querySelector('#s-entreno.active, #mo-set.open, #mo-circuito.open'));
+}
 function intentarReconectar(){
-  // Forzar recarga limpia
-  if('serviceWorker' in navigator){
-    navigator.serviceWorker.getRegistrations().then(function(regs){
-      regs.forEach(function(r){r.unregister();});
-      window.location.reload(true);
-    });
-  } else {
-    window.location.reload(true);
+  if(sessionInProgress()){
+    alert('Entrenamiento en curso. Firebase reintentará la conexión automáticamente. Se mantiene la sesión abierta.');
+    return;
   }
+  if(!navigator.onLine){alert('Sin conexión. Espera a recuperar Internet.');return}
+  if(confirm('Recargar Entreno para reconectar. Comprueba antes que tus cambios están guardados. ¿Continuar?'))location.reload();
 }
 
 function renderBannerConflictos(){
@@ -11447,7 +11457,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V090', APP_RELEASE_DATE='17/12/2026';
+const APP_VERSION='Entreno_V091', APP_RELEASE_DATE='17/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -12174,11 +12184,18 @@ function renderProgramaExtStatus(){
 
 // --- Descarga + caché local ---
 async function fetchProgramaExterno(manual){
+  function deferUpdate(){
+    if(!sessionInProgress())return false;
+    if(manual)alert('Termina el entrenamiento antes de cambiar el programa.');
+    return true;
+  }
+  if(deferUpdate())return;
   try{
     var resp=await fetch(getProgramaJsonUrl()+'?t='+Date.now());
     if(!resp.ok) throw new Error('HTTP '+resp.status);
     var data=await resp.json();
     if(!validarProgramaExterno(data)){ console.warn('programa.json: estructura inválida, ignorado'); return; }
+    if(deferUpdate())return;
     ST.programaExternoCache=data;
     aplicarProgramaActivo(); // [vEXT_039] programa.json pertenece a Boyle 2016: solo se ve si ese es el activo
     ST.programaExternoActualizado=new Date().toISOString();

@@ -30,7 +30,7 @@ const pass=crypto.randomUUID();
  await el('picker').onclick();
  const first=saved;
  assert.equal(await (await fetch(el('direct').href)).text(),await first.text());
- full=false;el('pass').value=pass;el('file').files=[first];
+ full=false;el('recover').value=pass;el('file').files=[first];
  delete window.showSaveFilePicker;
  const pending=v.action('restore');
  for(let i=0;i<200&&!el('verify').onchange;i++)await new Promise(r=>setTimeout(r,25));

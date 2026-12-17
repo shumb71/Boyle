@@ -8,14 +8,15 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V089">
+<meta name="apple-mobile-web-app-title" content="Entreno_V090">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V089</title>
+<title>Entreno_V090</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="./sync-panel.js?v=090r1"></script>
 <script src="./vault.js?v=089r2"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
@@ -733,7 +734,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       if(!_tuvoCtrl||_recargado) return;
       _recargado=true; location.reload();
     });
-    navigator.serviceWorker.register('./sw.js?v=089r1', {scope: './', updateViaCache: 'none'})
+    navigator.serviceWorker.register('./sw.js?v=090r1', {scope: './', updateViaCache: 'none'})
       .then(function(reg){
         console.log('SW EXT_028 registrado:', reg.scope);
         try{ reg.update(); }catch(e){}
@@ -744,7 +745,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 })();
 </script>
 <style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V089</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V090</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -758,9 +759,27 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V089 · 17/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V090 · 17/12/2026</div>
       </div>
     </div>
+    <style>
+    #sync-panel-090{background:var(--bg);border:1px solid var(--border);border-radius:16px;margin:8px 0 12px;padding:12px 14px;font-size:13px;line-height:1.45;color:var(--text)}
+    #sync-panel-090 .sp-source{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:5px 0}
+    #sync-panel-090 button{font:inherit;font-weight:600;cursor:pointer;background:var(--blue-bg);color:var(--blue-text);border:none;border-radius:10px;padding:9px 11px}
+    #sync-panel-090 button:disabled{opacity:.65;cursor:default}
+    #sync-panel-090 .sp-chips{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+    #sync-panel-090 .sp-badge{font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;font-variant-numeric:tabular-nums}
+    #sync-panel-090 [data-tone=green]{background:var(--green-bg);color:var(--green-text)}
+    #sync-panel-090 [data-tone=orange]{background:var(--orange-bg);color:var(--orange-text)}
+    #sync-panel-090 [data-tone=red]{background:var(--red-bg);color:var(--red-text)}
+    #sync-panel-090 :is(.sp-note,details){font-size:12px;color:var(--text2)}
+    #sync-panel-090 summary{cursor:pointer;color:var(--blue-text);padding-top:7px}
+    </style>
+    <section id="sync-panel-090" hidden aria-label="Sincronización">
+      <div class="sp-source"><strong>Sincronización</strong><button type="button" disabled>Actualizar ahora</button></div>
+      <div class="sp-overview"></div><div class="sp-note" role="status"></div>
+      <details><summary>Ver horas y calidad de datos</summary><div class="sp-info"></div></details>
+    </section>
     <div id="am-today"></div>
     <style>
     .am-record{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:var(--rs);padding:4px 4px 4px 12px;margin:6px 0;background:var(--bg3);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
@@ -5288,6 +5307,7 @@ function boyleRecoveryUI(){
   const details = document.getElementById('boyle-rec-details');
   if(boyleOwner){
     const recovery = boyleRecovery(date);
+    if(typeof SyncPanel!=='undefined')SyncPanel.paint(recovery);
     if(card) card.innerHTML = boyleRecoveryHtml(true,recovery)+(historical?boyleHistoricalCheckin(date):boyleCheckin());
     if(details) details.innerHTML = boyleRecoveryHtml(false,recovery,boyleOpenPanels(details));
   } else {card?.replaceChildren();details?.replaceChildren();}
@@ -5302,7 +5322,10 @@ function boylePendingKey(uid){
 function boyleConnectRecovery(user){
   if(boyleStop) boyleStop();
   boyleStop = null;
-  if(boyleOwner!==user?.uid){delete r2Files.fit; delete r2Files.gar;delete r2Errors.fit;delete r2Errors.gar}
+  if(boyleOwner!==user?.uid){
+    document.getElementById('sync-panel-090').hidden=true;
+    if(typeof SyncPanel!=='undefined')SyncPanel.reset();
+    delete r2Files.fit; delete r2Files.gar;delete r2Errors.fit;delete r2Errors.gar}
   boyleOwner = user?.uid || null;
   ActivityUI.connect(boyleOwner);
   Warmup.connect(boyleOwner);
@@ -11424,7 +11447,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V089', APP_RELEASE_DATE='17/12/2026';
+const APP_VERSION='Entreno_V090', APP_RELEASE_DATE='17/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -11757,7 +11780,18 @@ function showHealthSyncFailure(statusEl,stage,error){
  };
  statusEl.textContent=messages[stage];
 }
-async function fetchGarminAuto(manual) {
+const sensorReads=new Map();
+function readSensorOnce(key,read){
+  const prior=sensorReads.get(key);
+  if(prior&&prior.owner===boyleOwner)return prior.promise;
+  const entry={owner:boyleOwner};
+  entry.promise=read().finally(()=>{if(sensorReads.get(key)===entry)sensorReads.delete(key)});
+  sensorReads.set(key,entry);
+  return entry.promise;
+}
+function fetchGarminAuto(manual){return readSensorOnce('gar',()=>readGarminAuto(manual))}
+function fetchFitbitAuto(manual){return readSensorOnce('fit',()=>readFitbitAuto(manual))}
+async function readGarminAuto(manual) {
   const owner=boyleOwner; if(!owner)return;
   const statusEl = document.getElementById('garmin-auto-status');
   if (statusEl) {
@@ -11773,6 +11807,7 @@ async function fetchGarminAuto(manual) {
     if (!data?.dias || typeof data.dias!=='object' || Array.isArray(data.dias)) throw new Error('Formato incorrecto');
     if(owner!==boyleOwner)return;
     r2Receive('gar',data);
+    if(typeof SyncPanel!=='undefined')SyncPanel.checked('gar');
     stage = 'import';
 
     if (!ST.garminHist) ST.garminHist = {};
@@ -11816,7 +11851,7 @@ async function fetchGarminAuto(manual) {
 // ============================================================
 
 
-async function fetchFitbitAuto(manual) {
+async function readFitbitAuto(manual) {
   const owner=boyleOwner; if(!owner)return;
   const statusEl = document.getElementById('fitbit-auto-status');
   if (statusEl) {
@@ -11832,6 +11867,7 @@ async function fetchFitbitAuto(manual) {
     if (!data?.dias || typeof data.dias!=='object' || Array.isArray(data.dias)) throw new Error('Formato incorrecto');
     if(owner!==boyleOwner)return;
     r2Receive('fit',data);
+    if(typeof SyncPanel!=='undefined')SyncPanel.checked('fit');
     stage = 'import';
 
     if (!ST.garminHist) ST.garminHist = {};
@@ -12298,20 +12334,40 @@ async function appendSesionToSheets(sesionData){
 // ══════════════════════════════════════
 // Cargar automáticamente al iniciar la app (esperar a que todo esté listo)
 window.addEventListener('load', () => {
-  let healthRefreshBusy=false, healthRefreshLast=0;
-  async function refreshHealthFiles(){
-    if(document.hidden||healthRefreshBusy||!fbReady||!_fbLoadReady||!boyleOwner)return;
-    if(!navigator.onLine){for(const k of ['fit','gar']){r2Errors[k]='Sin conexión. ';if(r2Files[k])r2Files[k].error=true}boyleRecoveryUI();return}
-    if(Date.now()-healthRefreshLast<60000)return;
-    healthRefreshBusy=true;healthRefreshLast=Date.now();
-    try{await fetchGarminAuto(false);await fetchFitbitAuto(false);}finally{healthRefreshBusy=false;}
+  let healthRefreshBusy=false, healthRefreshLast=0,healthTimer,queued=false;
+  const panel=typeof SyncPanel!=='undefined'?SyncPanel:null;
+  function scheduleHealth(delay){
+    clearTimeout(healthTimer);
+    healthTimer=setTimeout(()=>refreshHealthFiles(true),delay);
+    panel?.schedule(Date.now()+delay,false);
   }
-  window.addEventListener('boyle-owner-ready',()=>{healthRefreshLast=0;setTimeout(refreshHealthFiles,4000)});
-  setTimeout(refreshHealthFiles,4000);
-  setInterval(refreshHealthFiles,300000);
-  window.addEventListener('online',()=>{healthRefreshLast=0;refreshHealthFiles()});
-  window.addEventListener('offline',refreshHealthFiles);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHealthFiles();});
+  async function refreshHealthFiles(force=false){
+    if(document.hidden||!fbReady||!_fbLoadReady||!boyleOwner){if(!healthRefreshBusy)scheduleHealth(300000);return}
+    if(!navigator.onLine){
+      for(const k of ['fit','gar']){r2Errors[k]='Sin conexión. ';if(r2Files[k])r2Files[k].error=true}
+      boyleRecoveryUI();if(!healthRefreshBusy)scheduleHealth(300000);return;
+    }
+    if(healthRefreshBusy){if(force)queued=true;return}
+    if(!force&&Date.now()-healthRefreshLast<60000){panel?.refreshView();return}
+    clearTimeout(healthTimer);
+    const owner=boyleOwner;
+    healthRefreshBusy=true;healthRefreshLast=Date.now();
+    try{
+      panel?.schedule(0,true);
+      await fetchGarminAuto(false);
+      if(owner===boyleOwner&&navigator.onLine)await fetchFitbitAuto(false);
+    }finally{
+      healthRefreshBusy=false;
+      scheduleHealth(queued?0:300000);queued=false;
+    }
+  }
+  document.querySelector('#sync-panel-090 button').addEventListener('click',()=>{if(!healthRefreshBusy)refreshHealthFiles(true)});
+  window.addEventListener('boyle-owner-ready',()=>{healthRefreshLast=0;if(healthRefreshBusy)queued=true;else scheduleHealth(4000)});
+  scheduleHealth(4000);
+  setInterval(()=>panel?.refreshView(),60000);
+  window.addEventListener('online',()=>refreshHealthFiles(true));
+  window.addEventListener('offline',()=>refreshHealthFiles());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHealthFiles()});
   setTimeout(function(){ exportarExcelDrive(true); }, 8000); // 8s — volcado inicial al Drive
   setTimeout(checkAutoBackupLocalDiario, 6000); // 6s — avisa si falta backup JSON local hoy (pide confirmación)
   setTimeout(function(){ fetchProgramaExterno(false); }, 9000); // 9s — programa externo, en segundo plano

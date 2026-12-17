@@ -1,55 +1,42 @@
-// sw.js — Entreno Boyle · network-first para el HTML (siempre la última versión si hay red)
-// Sube el número de CACHE en cada despliegue para purgar lo viejo.
-const CACHE = 'entreno-boyle-vEXT_090r1';
+// Cada versión conserva juntos el HTML y sus módulos locales.
+const CACHE='entreno-boyle-vEXT_091r1';
+const CORE=['./index.html','./manifest.json','./sync-panel.js?v=091r1','./vault.js?v=089r2',
+  './activity-manager.js?v=85r1','./activity-manager-ui.js?v=85r1','./recovery2.js?v=85r1',
+  './warmup.js?v=86r1','./recovery-ui.js?v=85r1','./energy-balance.js?v=85r1','./body-composition.js?v=85r1'];
 
-// Al instalar: activar de inmediato (sin esperar a que se cierren pestañas)
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(['./', './index.html']).catch(() => {}))
-  );
+self.addEventListener('install',event=>{
+  // Sin activación forzada. Si falta un módulo sigue funcionando la versión anterior.
+  event.waitUntil((async()=>{
+    const responses=await Promise.all(CORE.map(async path=>{
+      const response=await fetch(path,{cache:'no-store'});
+      const mime=response.headers.get('content-type')||'';
+      if(!response.ok||response.redirected||(!path.endsWith('.html')&&mime.includes('text/html')))
+        throw Error('Recurso de actualización no disponible');
+      const body=await response.clone().text();
+      if(!body.trim()||(/\.js\?/.test(path)&&!/(javascript|ecmascript)/i.test(mime)))throw Error('Módulo no válido');
+      if(path==='./index.html'&&(!body.includes('<title>Entreno_V091</title>')||!CORE.slice(2).every(p=>body.includes('src="'+p+'"'))))
+        throw Error('Versión HTML incompatible');
+      if(path==='./manifest.json'&&JSON.parse(body).name!=='Entreno_V091')throw Error('Manifiesto incompatible');
+      return response;
+    }));
+    const cache=await caches.open(CACHE);
+    await Promise.all(CORE.map((path,i)=>cache.put(path,responses[i])));
+  })());
 });
 
-// Al activar: borrar cachés antiguas y tomar control de las páginas abiertas
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('entreno-boyle-') && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys
+    .filter(key=>key.startsWith('entreno-boyle-')&&key!==CACHE).map(key=>caches.delete(key)))));
 });
 
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  const esDoc = req.mode === 'navigate' || req.destination === 'document'
-    || url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
-
-  if (esDoc) {
-    // NETWORK-FIRST: si hay red, siempre la última versión; si no, la cacheada.
-    e.respondWith(
-      fetch(req, { cache: 'no-store' })
-        .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  // Historiales: red sin caché para no mostrar datos antiguos.
-  if (/\/(garmin|fitbit)_historial\.json$/.test(url.pathname)) {
-    e.respondWith(fetch(req, {cache:'no-store'}));
-    return;
-  }
-
-  // RESTO (CDNs, fuentes, libs): cache-first con relleno en segundo plano.
-  e.respondWith(
-    caches.match(req).then((r) => r || fetch(req).then((res) => {
-      if (res && res.status === 200) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-      return res;
-    }).catch(() => r))
-  );
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url),scope=self.registration.scope;
+  if(!url.href.startsWith(scope))return;
+  const page=url.pathname===new URL(scope).pathname||url.pathname===new URL('./index.html',scope).pathname;
+  const key=page?'./index.html':CORE.find(path=>new URL(path,scope).href===url.href);
+  if(!key)return;
+  event.respondWith(caches.open(CACHE).then(cache=>cache.match(key)).catch(()=>null)
+    .then(hit=>hit||fetch(req,{cache:'no-store'})));
 });
-
-// Permite forzar la activación desde la página si hiciera falta
-self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });

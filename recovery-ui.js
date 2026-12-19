@@ -106,6 +106,10 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  .rv-top p{color:#e0edf1;margin:0;font-size:13px}
  .rv-pair,.rv-scale,.rv-feel{display:flex;gap:8px}.rv-pair{margin:14px 0 8px}
  .rv-score{flex:1;text-align:center;font-size:12px}.rv-score.ok{--tone:#54dbbd}.rv-score.warn{--tone:#ffc66d}.rv-score.stop{--tone:#ff9692}.rv-score.neutral{--tone:#acc5cc}
+ #br-checkin{scroll-margin-top:85px}
+ .lum-choice{min-height:44px;min-width:40px;padding:8px 11px;border:1px solid var(--border2);border-radius:10px;font:inherit;color:var(--text);background:var(--bg2);cursor:pointer}
+ .lum-choice[aria-pressed=true],.rv .lum-choice{background:var(--blue);color:white;font-weight:650}
+ .rv .lum-choice{width:100%;margin-top:10px}
  .rv-score>div{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 5px;border-radius:50%;background:conic-gradient(var(--tone) var(--pct),#315361 0)}
  .rv-score b{display:grid;place-items:center;background:#103643;border-radius:50%;width:66px;height:66px;font-size:26px;color:white}
  .rv h3{margin:16px 0 5px;font-size:15px;color:var(--ink)}.rv-banner,.rv-row em{color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent);font-weight:650;font-style:normal;border-radius:9px}
@@ -125,7 +129,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  <small>Estimación sobre 100 · Confianza ${p.confidence.toLowerCase()}</small></div>
  <div class="rv-banner ${lumbarTone}">${!c?'Lumbar':c.stiffness==null?'Lumbar anterior '+c.pain+'/5':'Rigidez '+c.stiffness+'/5 · Dolor '+c.pain10+'/10'} · ${lumbar}</div>
  ${c?.response?.text?'<p>'+boyleEscape(c.response.text)+'</p>':''}
- ${lumbarWeek(p)}
+ ${lumbarWeek(p,open)}
  <h3>Mediciones y media de 28 días</h3>
  ${metric('VFC','hrv',p.hz,p.hz<-.5)}
  ${metric('Pulso en reposo','fc_reposo',p.rz,p.rz>.5)}
@@ -204,15 +208,41 @@ function lumbarUpdate(){
  document.getElementById('lum-alert').textContent=Recovery2.lumbarAlert(x)
  document.getElementById('br-saved').textContent='Cambios pendientes de guardar'
 }
+function lumbarPick(button,i,value){
+ const form=button.closest('#br-checkin')
+ if(!form||form.dataset.date!==hoyLocal()){boyleRecoveryUI();return}
+ const input=form.querySelector('#lum-'+i)
+ input.value=String(value)
+ for(const option of input.parentElement.querySelectorAll('button')){
+  option.setAttribute('aria-pressed',String(option===button))
+ }
+ lumbarUpdate()
+}
+function lumbarChoices(label,options,i,current){
+ const choices=[...options,'Sin registrar']
+ return '<div role="group" aria-label="'+label+'" style="margin:15px 0"><strong>'+label+'</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><input type="hidden" id="lum-'+i+'" value="'+current+'">'+choices.map((text,j)=>{
+  const v=j===options.length?-1:j
+  return '<button class="lum-choice" type="button" aria-pressed="'+(current===v)+'" onclick="lumbarPick(this,'+i+','+v+')">'+text+'</button>'
+ }).join('')+'</div></div>'
+}
+function lumbarEditToday(){
+ boyleViewedDate=null
+ navTo('hoy','Hoy',()=>{
+  const form=document.getElementById('br-checkin')
+  if(!form)return
+  form.tabIndex=-1
+  form.focus({preventScroll:true})
+  form.scrollIntoView({block:'start'})
+ })
+}
 function lumbarForm(d){
  const x=lumbarValues(d.lumbarV1)
  return '<div style="background:var(--bg3);padding:12px;border-radius:12px;margin-bottom:12px"><b>Recuperación lumbar</b><p>Detalle opcional. Si indicas dolor al moverte, la escala superior corresponde al reposo. Se usa el mayor de ambos valores.</p>'+
  lumbarOptions.map(([label,options],i)=>(i===5?'<p><b>Consulta urgente</b> si aparece fiebre, malestar, escalofríos, dolor intenso repentino o empeoramiento rápido.</p><p><b>Emergencia · 112</b> ante pérdida de sensibilidad genital o anal, cambios urinarios, intestinales o sexuales, síntomas en ambas piernas, dolor torácico o accidente grave.</p>':'')+
- '<label style="display:block;margin:10px 0">'+label+'<select id="lum-'+i+'" onchange="lumbarUpdate()" style="display:block;width:100%;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:8px"><option value="-1">Sin registrar</option>'+
- options.map((v,j)=>'<option value="'+j+'" '+(x[i]===j?'selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')+
+ lumbarChoices(label,options,i,x[i])).join('')+
  '<strong id="lum-alert" role="alert">'+Recovery2.lumbarAlert(x)+'</strong><small style="display:block">Al guardar se sincronizan estos campos junto con tu valoración. Las recomendaciones cambian al guardar.</small></div>'
 }
-function lumbarWeek(p){
+function lumbarWeek(p,open=[]){
  const c=p.d.check,x=lumbarValues(c?.lumbarV1)
  const detail=x.map((v,i)=>v<0?'':lumbarOptions[i][0]+' · '+lumbarOptions[i][1][v]).filter(Boolean)
  if(x[0]>=0)detail.unshift('Reposo · '+c.rest10+'/10')
@@ -220,7 +250,7 @@ function lumbarWeek(p){
   const v=r.check?.pain10
   return '<div style="flex:1;text-align:center">'+(v??'–')+'<div style="width:55%;margin:auto;background:var(--blue);border-radius:4px;height:'+((v||0)*6)+'px"></div>'+r.date.slice(-2)+'</div>'
  }).join('')
- return '<details style="margin:12px 0"><summary><b>Recuperación lumbar · '+p.phase+'</b></summary><p>'+detail.join(' · ')+'</p>Dolor máximo registrado · 7 días · escala 0–10<div style="display:flex;align-items:end;margin:12px 0">'+chart+'</div><small>– Sin dato comparable. Las valoraciones previas conservan su escala. Orientación sin validación clínica. Una mejoría no autoriza volver a entrenar.</small>'+lumbarGuide+'</details>'
+ return '<button type="button" class="lum-choice" onclick="lumbarEditToday()">'+(p.date===hoyLocal()?'Valorar zona lumbar hoy':'Ir a la valoración de hoy')+'</button><details data-br-panel="lumbar" '+(open.includes('lumbar')?'open':'')+' style="margin:12px 0"><summary><b>Historial lumbar · ' +p.phase+'</b></summary><p>'+detail.join(' · ')+'</p>Dolor máximo registrado · 7 días · escala 0–10<div style="display:flex;align-items:end;margin:12px 0">'+chart+'</div><small>– Sin dato comparable. Las valoraciones previas conservan su escala. Orientación sin validación clínica. Una mejoría no autoriza volver a entrenar.</small>'+lumbarGuide+'</details>'
 }
 
 const lumbarGuide="<details><summary>Biblioteca ilustrada · McGill</summary><p>Referencias de movimiento para comentar con tu profesional. No forman parte de la sesión propuesta.</p><b>Curl-up modificado</b><svg style=\"width:100%;height:72px;fill:none;stroke:currentColor;stroke-width:4\" viewBox=\"0 0 220 70\" role=\"img\" aria-label=\"Boca arriba con una rodilla doblada y la otra pierna extendida\"><circle cx=\"34\" cy=\"36\" r=\"10\"/><path d=\"M47 40L95 52H178M95 52L125 18L150 52M52 42L67 53H83M15 61H200\" /></svg><b>Plancha lateral con rodillas apoyadas</b><svg style=\"width:100%;height:72px;fill:none;stroke:currentColor;stroke-width:4\" viewBox=\"0 0 220 70\" role=\"img\" aria-label=\"Apoyo lateral sobre antebrazo y rodillas\"><circle cx=\"46\" cy=\"12\" r=\"9\"/><path d=\"M57 23L145 53L182 42M57 23V54H29M15 61H200\"/></svg><b>Bird-dog</b><svg style=\"width:100%;height:72px;fill:none;stroke:currentColor;stroke-width:4\" viewBox=\"0 0 220 70\" role=\"img\" aria-label=\"En cuadrupedia con brazo y pierna opuesta extendidos\"><circle cx=\"49\" cy=\"22\" r=\"9\"/><path d=\"M15 12L65 18H130L203 17M65 18L68 55H55M130 18V55H166M15 61H200\"/></svg><small>Esquemas originales simplificados. La plancha con rodillas es una variante de apoyo.</small></details>\n<details><summary>Fuentes y límites de la beta</summary>\n<p>Michael Boyle · New Functional Training for Sports, cap. 4. Propone movilidad torácica diaria para deportistas y alternar el trabajo unilateral de movilidad y fuerza. El capítulo 6 aborda la estabilidad lateral. No es un protocolo de crisis lumbar.</p>\n<p><a href=\"https://pubmed.ncbi.nlm.nih.gov/19154838/\">McGill y Karpowicz</a> estudiaron variantes de estabilización. <a href=\"https://squatuniversity.com/2018/06/21/the-mcgill-big-3-for-core-stability/\">Aaron Horschig</a> explica el curl-up modificado, la plancha lateral y el bird-dog. No se asignan automáticamente.</p>\n<p><a href=\"https://www.nhs.uk/conditions/back-pain/\">NHS · dolor lumbar y señales de alarma</a>. En España, emergencias 112.</p>\n<p>La aplicación pausa la fuerza si empeoras o registras dolor en reposo con ambas escalas. Los umbrales son orientativos.</p></details>"

@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V093">
+<meta name="apple-mobile-web-app-title" content="Entreno_V094">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V093</title>
+<title>Entreno_V094</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -22,7 +22,7 @@
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=093r1"></script>
 <script src="./warmup.js?v=86r1"></script>
-<script src="./recovery-ui.js?v=093r1"></script>
+<script src="./recovery-ui.js?v=094r1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
 <style>
 .eb{font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--text);margin:14px 0}
@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=093r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=094r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -747,7 +747,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 })();
 </script>
 <style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V093</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V094</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -761,7 +761,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V093 · 19/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V094 · 19/12/2026</div>
       </div>
     </div>
     <style>
@@ -5147,13 +5147,13 @@ function closeDrawer(){
   document.getElementById('drawer').classList.remove('open');
   document.getElementById('drawer-overlay').classList.remove('open');
 }
-function navTo(id,title){
+function navTo(id,title,afterNavigation){
   if(id==='ciclo') setTimeout(renderPrograma,50);
   if(id==='ejercicios') setTimeout(renderEjercicios,50);
   if(id==='programa-completo') setTimeout(renderProgramaCompleto,50);
   if(id==='notas') setTimeout(renderNotas,50);
   closeDrawer();
-  setTimeout(()=>goTo(id,null),200);
+  setTimeout(()=>{goTo(id,null);if(typeof afterNavigation==='function')afterNavigation()},200);
   document.getElementById('topbar-title').textContent=title;
   document.querySelectorAll('.dnav-item').forEach(b=>b.classList.remove('active'));
   const btn=document.getElementById('dnav-'+id);
@@ -5318,7 +5318,7 @@ function boyleRecoveryUI(){
   if(boyleOwner){
     const recovery = boyleRecovery(date);
     if(typeof SyncPanel!=='undefined')SyncPanel.paint(recovery);
-    if(card) card.innerHTML = boyleRecoveryHtml(true,recovery)+(historical?boyleHistoricalCheckin(date):boyleCheckin());
+    if(card) card.innerHTML = boyleRecoveryHtml(true,recovery,boyleOpenPanels(card))+(historical?boyleHistoricalCheckin(date):boyleCheckin());
     if(details) details.innerHTML = boyleRecoveryHtml(false,recovery,boyleOpenPanels(details));
   } else {card?.replaceChildren();details?.replaceChildren();}
   const training = document.getElementById('boyle-training');
@@ -11464,7 +11464,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V093', APP_RELEASE_DATE='19/12/2026';
+const APP_VERSION='Entreno_V094', APP_RELEASE_DATE='19/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

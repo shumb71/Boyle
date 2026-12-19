@@ -42,3 +42,28 @@ assert.match(box.p.plan[0],/112/)
 assert.match(elements['lum-alert'].textContent,/112/)
 assert.equal(run('lumbarValues(["<img>"])[0]'),-1)
 console.log('V093 OK · valoración, historial, escenarios, alertas y calentamiento')
+// V094 · Cada pulsación debe sobrevivir a la reconstrucción de Hoy.
+const form={dataset:{date:today},querySelector:id=>elements[id.slice(1)]}
+for(const [i,n] of [11,6,3,3,5,3].entries()){
+ const input=elements['lum-'+i]
+ const buttons=Array.from({length:n+1},()=>({closest:()=>form,setAttribute(k,v){this[k]=v}}))
+ input.parentElement={querySelectorAll:()=>buttons}
+ for(let j=0;j<=n;j++){
+  const v=j===n?-1:j
+  box.btn=buttons[j]
+  run('lumbarPick(btn,'+i+','+v+')')
+  assert.equal(input.value,String(v))
+  assert.equal(buttons.filter(b=>b['aria-pressed']==='true').length,1)
+  assert(run('boyleCheckin()').includes('aria-pressed="true" onclick="lumbarPick(this,'+i+','+v+')"'))
+ }
+}
+assert(run('lumbarWeek(p,["lumbar"])').includes('data-br-panel="lumbar" open'))
+let scrolled=false
+elements['br-checkin'].focus=()=>{}
+elements['br-checkin'].scrollIntoView=()=>{scrolled=true}
+box.navTo=(id,title,cb)=>{assert.equal(id,'hoy');cb()}
+box.boyleViewedDate='2026-12-10'
+run('lumbarEditToday()')
+assert.equal(box.boyleViewedDate,null)
+assert(scrolled)
+console.log('V094 OK · 37 opciones, borrador y acceso desde Recuperación')

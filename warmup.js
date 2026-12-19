@@ -73,6 +73,9 @@ const Warmup = (()=>{
  }
  let bookMode=false,preview=null
  function referenceDose(x){
+  if(x.id==='ankle1')return '9 repeticiones · 3 hacia fuera, 3 al frente y 3 hacia dentro.'
+  if(x.id==='thoracic_reach')return '3 alcances en cada dirección con espiración.'
+
   const d=x.dose
   if(d?.holdSeconds)return 'Mantén '+d.holdSeconds+' s abajo antes de cambiar de lado. Total sin especificar.'
   if(d?.distance)return 'Referencia general · 20 yardas o metros por ejercicio (PDF 56).'
@@ -218,7 +221,7 @@ const Warmup = (()=>{
  const esc=x=>boyleEscape(String(x))
  let remote={},owner=null,timer=null,notice='',kg='',scope='',progress={}
  function connect(uid,records={},state={}){
-  if(uid!==owner){document.querySelector('dialog.wu-view')?.close();bookMode=false;preview=null;owner=uid;syncWarning='';timer=null;scope='';progress={};notice='';kg=''}
+  if(uid!==owner){document.getElementById('warmup-body')?.removeAttribute('data-scope');document.querySelector('dialog.wu-view')?.close();bookMode=false;onlyToday=false;preview=null;owner=uid;syncWarning='';timer=null;scope='';progress={};notice='';kg=''}
   const changed=JSON.stringify(remote)!==JSON.stringify(records||{})||JSON.stringify(state)!==JSON.stringify(cycle)
   cycle=state||{}
   if(uid&&typeof window!=='undefined')void flush()
@@ -264,9 +267,9 @@ const Warmup = (()=>{
   const split=has(/split squat|rfess|búlgara|zancada atrás/i)
   const squat=names.some(n=>!/lateral|jump|split|salto/i.test(n)&&/squat|sentadilla/i.test(n))
   const hinge=has(/trap bar deadlift|peso muerto|deadlift|swing|bisagra|hip thrust/i)
-  const vertical=has(/chin.up|pull.up|dominada|jalón/i)
+  const vertical=has(/chin.up|pull.up|pull.down|dominada|jalón/i)
   const row=has(/\brow\b|remo/i)
-  const press=has(/bench|press banca|press de|flexiones|empuje/i)
+  const press=has(/bench|press banca|press de|overhead press|incline bench|push.up|flexiones|empuje/i)
   const focus=[clean&&'cargada',unilateral&&'bisagra unilateral',split&&'zancada',squat&&'sentadilla',hinge&&'bisagra',vertical&&'tracción vertical',row&&'remo',press&&'empuje'].filter(Boolean)
   const blocks=[]
   const used=new Set()
@@ -323,7 +326,7 @@ const Warmup = (()=>{
   if(!uid||uid!==fbUser?.uid||!esHoyActual())return {reason:'Abre el día actual con tu cuenta para preparar la sesión.'}
   const names=day?(getEjs(day)||[]).map(n=>getVarianteActual(n.replace(/&#39;/g,"'"))):[]
   const key=date+'_'+(day||'daily'),id=JSON.stringify([uid,key,names])
-  if(scope!==id){scope=id;progress={};timer=null;notice='';kg=''}
+  if(scope!==id){onlyToday=false;scope=id;progress={};timer=null;notice='';kg=''}
   const p=boyleRecovery(date),record=remote[key]||{}
   const result=plan(day,names,p,halted(date)?{...record,halt:true}:record,date)
   if(boyleSyncError||boyleDraft?.date===date||boylePending[date]||!navigator.onLine){
@@ -341,12 +344,79 @@ const Warmup = (()=>{
   const n=Number(kg)
   return n>0&&n<=500?[.4,.6,.8].map((v,i)=>[5,3,2][i]+' × '+(n*v).toLocaleString('es-ES',{maximumFractionDigits:1})+' kg').join(' · '):'Indica un peso válido si usas carga externa.'
  }
+ let onlyToday=false
+ const sections=[
+  ['foam','1 · Rodillo','De arriba abajo. 5–10 min en conjunto. La espalda alta también es el primer ejercicio de movilidad torácica.'],
+  ['stretch','2 · Estiramientos estáticos','Las dos posiciones de isquiotibiales son alternativas en tu plan.'],
+  ['mobility','3A · Movilidad y activación','Columna torácica, tobillo, cadera y cintura escapular. El trabajo dorsal del paso 1 cuenta solo una vez.'],
+  ['linear','3B · Dinámico lineal','Para desplazamientos hacia delante. De los gestos lentos a los rápidos.'],
+  ['lateral','3B · Dinámico lateral','Para movimiento de lado a lado. Incluye la progresión de skipping y el cierre con escalera.']
+ ]
+ function outline(el,c){
+  if((loadError||!entries.size)&&!c.amber)return '<p>'+(loadError?'No se pudo cargar el catálogo de Boyle. Recarga para ver las fichas.':'Cargando catálogo…')+'</p>'
+  const selected=new Set(c.blocks?.flatMap(b=>b[1])||[])
+  const options=new Set(c.blocks?c.options:[])
+  const todayOnly=onlyToday&&selected.size>0
+  const days=c.blocks&&!c.easy&&!c.daily
+  const out=[]
+  const focus=new Set()
+  const target=items=>items.forEach(id=>focus.add(id))
+  if(days){
+   const names=c.focus||''
+   if(/sentadilla|zancada|cargada/.test(names))target(['ankle1','ankle2','spiderman','couch'])
+   if(/bisagra|unilateral|cargada/.test(names))target(['glute','ham_box','ham_wall'])
+   if(/empuje|tracción|remo/.test(names))target(['upper_back','posterior_shoulder','pec_stretch','floor_slide','thoracic_reach'])
+  }
+  function item(id){
+   const x=entries.get(id),active=selected.has(id),optional=options.has(id)
+   const chosen=active&&optional,done=active&&progress[id]
+   if(todayOnly&&!active)return ''
+   const name=x?.nameEs||catalog[id][0]
+   const fig=x?.source.figure
+   const tag=done?'✓ Hecho':chosen?'Incluido':active?(focus.has(id)?'★ Hoy':'Hoy'):optional?'Opcional':!x||!available(x)?'Consulta':x.id.startsWith('ham_')&&c.blocks&&!c.amber?'Alternativa':'—'
+   const open=el.querySelector('#wu-card-'+id)?.open
+   const text=x?x.cue:catalog[id][2]
+   const action=active?'<div class="wu-actions"><button type="button" data-done="'+id+'" aria-pressed="'+!!done+'">'+(done?'✓ Hecho':'Marcar hecho')+'</button><button type="button" data-time="'+id+'">'+(catalog[id][1]?'Iniciar':'Cronómetro')+'</button><button type="button" data-pain="'+id+'">Molesta</button></div>':''
+   const toggle=optional?'<button type="button" data-choice="enabled" data-option="'+id+'" aria-pressed="'+!!chosen+'">'+(chosen?'Quitar de hoy':'Lo domino y lo tolero · incluir')+'</button>':''
+   const extra=id==='adductors'?'Variante de consulta · aductores sobre un apoyo elevado (cap. 4).':id==='upper_back'?'Boyle recomienda trabajar la movilidad torácica a diario (cap. 4).':id==='lateral_skip'?'La progresión comienza con skipping en el sitio.':''
+   return `<details class="wu-line ${done?'finished':active?'pick':''}" id="wu-card-${id}" ${open?'open':''}>
+    <summary><span>${esc(name)}${fig?'<small> · '+esc(fig)+'</small>':''}</span><b>${tag}</b></summary>
+    <div><small>${x?'Boyle · cap. '+x.source.chapter+' · '+esc(x.nameEn):'Adaptación de la aplicación'}</small>
+    <p>${esc(text)}</p>${extra?'<p>'+extra+'</p>':''}<strong>${x?esc(referenceDose(x)):catalog[id][1]+' s'}</strong>
+    ${!x||available(x)?'<div class="wu-pair">'+picture(id,0)+picture(id,1)+'</div>':'<p>Solo consulta · fuera de la propuesta de hoy.</p>'}
+    ${toggle}${action}</div></details>`
+  }
+  function section(key,title,note,list){
+   const rows=list.map(item).join('')
+   if(!rows)return
+   const n=list.filter(id=>selected.has(id)).length
+   const ladder=key==='lateral'&&!todayOnly?'<details class="wu-line" id="wu-card-ladder" '+(el.querySelector('#wu-card-ladder')?.open?'open':'')+'><summary><span>Escalera de agilidad · 12.6</span><b>Consulta</b></summary><div>Últimos 5 min del calentamiento lateral (cap. 5). El capítulo 12 explica su función, sin prescribir aquí una secuencia de pasos.</div></details>':''
+   const match=days&&key===(c.actual==='L'?'linear':'lateral')
+   out.push({key,title,html:'<section id="wu-block-'+key+'"><h4>'+title+(match?' · dirección de hoy':'')+' <small>'+n+' en plan</small></h4><p>'+note+'</p>'+rows+ladder+'</section>'})
+  }
+  for(const [key,title,note] of sections)
+   section(key,title,note,[...entries.values()].filter(x=>x.block===key).map(x=>x.id))
+  for(const [i,[title,list]] of (c.blocks||[]).entries()){
+   const extras=list.filter(id=>!entries.has(id))
+   if(extras.length)section('personal'+i,title.replace(/^5 · /,''),'Adaptación personal de la aplicación.',extras)
+  }
+  if(options.has('clean')&&!selected.has('clean'))section('pica','Ensayo con pica','Adaptación opcional.',['clean'])
+  const n=selected.size,done=[...selected].filter(id=>progress[id]).length
+  return '<div class="wu-key"><b>'+entries.size+' fichas de Boyle · '+done+'/'+n+' en plan completadas</b><p><strong>Hoy</strong> · recomendado　★ · específico de la rutina　<b>✓ Hecho</b> · completado<br>Incluido · lo elegiste tú　— · fuera del plan</p><small>Capítulos 4, 5 y 13 · 3.ª edición. Lineal y lateral son alternativas. La selección diaria es una adaptación según rutina, alternancia y Recovery.</small></div>'+
+   (n?'<div class="wu-actions"><button data-filter="all" aria-pressed="'+!todayOnly+'">Todos</button><button data-filter="today" aria-pressed="'+todayOnly+'">Solo mi plan · '+n+'</button></div>':'<p>Catálogo de consulta. Sin ejercicios marcados hasta tener un plan disponible.</p>')+
+   '<nav class="wu-links">'+out.map(x=>'<button data-jump="'+x.key+'">'+x.title+'</button>').join('')+(n?'<button data-jump="end">Valoración final</button>':'')+'</nav>'+out.map(x=>x.html).join('')
+ }
+
  function render(){
   const el=document.getElementById('warmup-body')
   if(!el)return
   const c=bookMode?{}:context(),{p,record:r={},blocks}=c
   const ids=blocks?.flatMap(b=>b[1])||[]
   if(!bookMode&&!ids.includes(timer?.id))timer=null
+  const draftPain=el.querySelector('fieldset [data-lumbar]')?.value
+  const sameScope=el.dataset.scope===c.key&&el.dataset.stage===(r.before==null?'before':'after')
+  el.dataset.scope=c.key||''
+  el.dataset.stage=r.before==null?'before':'after'
   const rating=(field,title)=>{
    const legacy=field==='after'&&r.beforePain==null
    return '<fieldset><legend>'+title+'</legend>'+
@@ -363,10 +433,13 @@ const Warmup = (()=>{
  .wu-actions{display:flex;flex-wrap:wrap;gap:4px}.wu-actions button{flex:1;min-width:0;padding:5px;font-size:13px}.wu small{color:var(--text2)}.wu article p{margin:6px 0}.wu-options{margin:12px 0}.wu input{max-width:80%}.wu h4{border-bottom:2px solid var(--orange);padding:10px 0}
  .wu-view::backdrop{background:#081a27bb}.wu aside{margin:10px 0;background:var(--bg3);border-left:4px solid var(--orange);padding:10px;border-radius:8px}.wu summary{padding:6px 0;font-weight:600}.wu h4{margin:16px 0 2px;color:var(--text2)} .wu-weeks table{width:100%;font-size:12px;text-align:center;border-collapse:collapse}.wu-weeks td,.wu-weeks th{padding:5px 1px;text-align:center}.wu-weeks [aria-current]{display:block;border-radius:6px;color:white;background:#11695c;padding:4px 0}.wu-book [data-jump]{width:100%;margin-top:8px}
  .wu-modes{margin:12px 0}.wu-schedule{padding:12px;background:var(--bg3);border-radius:12px}.wu-book details{border-bottom:1px solid var(--border2);padding:4px 0}.wu-book summary{cursor:pointer;padding:12px 0}.wu-book p{margin:9px 0}.wu-book h4{font-size:16px;color:var(--text)}
- </style><div class="wu"><strong>Boyle Warm-Up 2.0</strong>`
+ .wu-key{padding:12px;background:var(--bg3);border-radius:14px;margin:12px 0}.wu-key strong{color:#087353;background:#dcf7ed;padding:3px 6px;border-radius:6px}
+ .wu .wu-line{border:1px solid var(--border2);border-radius:12px;margin:5px 0;overflow:hidden}.wu .wu-line summary{display:flex;align-items:center;gap:6px;padding:11px 9px;min-height:44px;cursor:pointer;font-size:14px;box-sizing:border-box}.wu-line summary:before{content:'›';font-size:18px}.wu-line[open] summary:before{transform:rotate(90deg)}
+ .wu-line summary span{flex:1}.wu-line summary b{font-size:11px}.wu-line>div{padding:12px}.wu-line.pick summary{background:#d9f6ec;color:#084c42;border-left:4px solid #087659}.wu-line.finished summary{background:#e2edff;color:#153f83;border-left:4px solid #235eab}.wu-line:is(.pick,.finished) summary small{color:inherit}.wu section h4 small{float:right}
+ </style><div class="wu"><strong>Calentamiento Boyle</strong>`
   html+=`<div class="wu-actions wu-modes" role="group" aria-label="Vista del calentamiento">
-   <button data-mode="adapted" aria-pressed="${!bookMode}">Mi plan adaptado</button>
-   <button data-mode="book" aria-pressed="${bookMode}">Según el libro</button></div>`
+   <button data-mode="adapted" aria-pressed="${!bookMode}">Ejercicios</button>
+   <button data-mode="book" aria-pressed="${bookMode}">Libro y ciclo</button></div>`
   if(bookMode)html+=referencePanel(el)
   else {
    if(p){
@@ -394,29 +467,10 @@ const Warmup = (()=>{
     if(!c.amber){
      html+='<p>Estiramiento de isquiotibiales · elige una alternativa personal</p><div class="wu-actions">'+choice('ham','ham_box','De pie',c.ham==='ham_box')+choice('ham','ham_wall','En pared',c.ham==='ham_wall')+'</div>'
     }
-    if(c.options.length){
-     html+='<details class="wu-options" '+(el.querySelector('.wu-options')?.open?'open':'')+'><summary>Ejercicios opcionales · '+c.options.length+'</summary><p>Selecciona solo gestos conocidos y tolerados. No supone autorización médica.</p>'
-     for(const id of c.options){
-      const x=entries.get(id)
-      html+='<p>'+esc(catalog[id][0])+' · '+esc(x?.nameEn||namesEn[id])+'</p><small>'+esc(x?source(x)+' · '+dose(x)+' · '+x.cue:catalog[id][2])+'</small><div>'+choice('enabled',id,r.enabled?.[id]?'Quitar':id==='clean'?'Lo domino y lo tolero':'Lo tolero · incluir',!!r.enabled?.[id])+'</div>'
-     }
-     html+='</details>'
-    }
-    if(!c.daily&&!c.easy&&c.actual==='A'&&!ids.some(id=>entries.get(id)?.block==='lateral'))html+='<aside>4 · Lateral sin selección. Dosis pendiente. Elige un ejercicio tolerado en «Ejercicios opcionales» o salta el bloque.</aside>'
-    html+='<nav class="wu-links" aria-label="Ir al bloque">'+blocks.map(([title,list])=>'<button data-jump="'+list[0]+'">'+esc(title)+'</button>').join('')+'<button data-jump="end">Valoración final</button></nav>'
-    for(const [title,list] of blocks){
-     html+='<h4 id="wu-block-'+list[0]+'">'+esc(title)+'</h4>'
-     if(entries.get(list[0])?.block==='foam')html+='<p>Orientación global · 5–10 min, unos 10 pases lentos por posición cuando proceda. Respeta las dosis específicas.</p>'
-     for(const id of list){
-      const [name,seconds,help]=catalog[id],x=entries.get(id)
-      const detail=x?source(x):'Adaptación personal · tiempos orientativos'
-      html+=`<article id="wu-${id}"><b>${esc(name)}</b><br>${esc(x?.nameEn||namesEn[id])}<br><small>${esc(detail)}</small>
-       <p>${esc(help)}</p><strong>${x?esc(dose(x)):seconds+' s'}</strong>
-       <div class="wu-pair">${picture(id,0)}${picture(id,1)}</div>
-       <div class="wu-actions"><button data-done="${id}" aria-pressed="${!!progress[id]}">${progress[id]?'✓ Hecho':'Marcar'}</button>
-       <button data-time="${id}">${seconds?'Iniciar':'Cronómetro'}</button> <button data-pain="${id}">Molesta</button></div></article>`
-     }
-    }
+    if(!c.daily&&!c.easy&&c.actual==='A'&&!ids.some(id=>entries.get(id)?.block==='lateral'))html+='<p>Dirección lateral · los gestos disponibles son opcionales. Abre una ficha en «Todos» para incluirla si la toleras.</p>'
+   }
+   html+=outline(el,c)
+   if(blocks){
     html+='<div id="wu-block-end"></div>'
     if(r.after==null)html+='<p>'+esc(describe(r))+'</p>'+rating('after','Lumbar al terminar')
     if(c.daily){
@@ -432,6 +486,8 @@ const Warmup = (()=>{
   html+='</div>'
   el.addEventListener('error',imageUnavailable,true)
   el.innerHTML=html
+  const painInput=el.querySelector('fieldset [data-lumbar]')
+  if(painInput&&sameScope&&draftPain)painInput.value=draftPain
   el.oninput=e=>{if(e.target.type==='number'){kg=e.target.value;document.getElementById('wu-ramp').textContent=ramp()}}
   el.onclick=async e=>{
    const b=e.target.closest('button')
@@ -449,6 +505,7 @@ const Warmup = (()=>{
    if(b.dataset.jump)return document.getElementById('wu-block-'+b.dataset.jump)?.scrollIntoView({block:'start'})
    if(b.dataset.pose)return enlarge(b.dataset.pose,Number(b.dataset.step))
    if(bookMode)return
+   if(b.dataset.filter){onlyToday=b.dataset.filter==='today';render();return}
    if(b.hasAttribute('data-go')){boyleMoveDate(0);navTo('hoy','Hoy');return}
    const previousScope=scope,latest=context()
    if(previousScope!==scope||!c.uid||latest.record?.halt||latest.record?.stop||c.key!==latest.key||c.uid!==latest.uid||!!blocks!==!!latest.blocks||latest.amber!==c.amber||latest.easy!==c.easy||latest.actual!==c.actual||latest.ham!==c.ham||JSON.stringify(latest.blocks)!==JSON.stringify(blocks))return render()

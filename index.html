@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V096">
+<meta name="apple-mobile-web-app-title" content="Entreno_V097">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V096</title>
+<title>Entreno_V097</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -21,7 +21,7 @@
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=096r1"></script>
-<script src="./warmup.js?v=86r1"></script>
+<script src="./warmup.js?v=097r1"></script>
 <script src="./recovery-ui.js?v=096r1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
 <style>
@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=096r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=097r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -747,7 +747,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 })();
 </script>
 <style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V096</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V097</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -761,7 +761,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V096 · 19/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V097 · 19/12/2026</div>
       </div>
     </div>
     <style>
@@ -10368,7 +10368,7 @@ function actualizarWarmupBadge(){
     var lbl=document.querySelector('#'+c.cardId+' .card-lbl');
     if(!lbl) return;
     var n=protoContar(tipo);
-    var title=tipo==='cal'?(getDiaBoyle()?'🔥 Warm-Up 2.0':'Daily Mobility'):c.titulo;
+    var title=tipo==='cal'?(getDiaBoyle()?'🔥 Calentamiento Boyle':'Daily Mobility'):c.titulo;
     lbl.innerHTML=title+(n.total>0?' <span style="font-size:10px;background:'+(n.done===n.total?'var(--green-bg)':'var(--bg3)')+';color:'+(n.done===n.total?'var(--green-text)':'var(--text2)')+';border-radius:10px;padding:1px 7px;font-weight:700">'+n.done+'/'+n.total+'</span>':'');
   });
 }
@@ -11458,7 +11458,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V096', APP_RELEASE_DATE='19/12/2026';
+const APP_VERSION='Entreno_V097', APP_RELEASE_DATE='19/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

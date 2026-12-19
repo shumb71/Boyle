@@ -91,9 +91,6 @@ const Recovery2=(()=>{
   }
   return [minutes(24),minutes(72)]
  }
- function lumbarAlert(x){
-  return x?.[5]===2?'Acude a urgencias ahora o llama al 112. No conduzcas.':x?.[5]===1?'Solicita atención médica urgente hoy.':''
- }
  function model({manager,fit,gar,today,now=Date.now(),target=450,check,session,turn,catG,catF,hidden,signal}){
   const cache=new Map()
   function day(date){
@@ -140,9 +137,7 @@ const Recovery2=(()=>{
    const severe=c?.stiffness==null?c?.pain>=3:c.stiffness>=4||c.pain10>=5
    const symptoms=c?.stiffness==null?c?.pain>0:c.stiffness>0||c.pain10>0
    const eased=w?.resolved && c?.pain10===0 && c.stiffness>0 && c.stiffness<=2
-   const x=c?.lumbarV1,alert=lumbarAlert(x)
-   const pause=alert||c?.rest10>0||x?.[2]===2||x?.[3]===2
-   const lumbar=pause||w?.stop||severe?'limited':!c?'unknown':x?.[1]>0||w?.active||symptoms&&!eased?'caution':'clear'
+   const lumbar=w?.stop||severe?'limited':!c?'unknown':w?.active||symptoms&&!eased?'caution':'clear'
    const confidence=!core?'Datos insuficientes':!c||sleep.filter(ok).length<6||!d.turn||gar?.error||!gar||d.garOld||d.hiddenData||d.load.uncertain?'Baja':
      ['hrv','fc_reposo','sueno_total_min'].every(k=>d.fields[k].status==='válido'&&base(k).n>=24)&&date===today?'Alta':'Media'
    const level=lumbar==='limited'?'low':ready==null?'unknown':ready<50?'low':ready<75||lumbar==='caution'||confidence==='Baja'?'mid':'good'
@@ -151,9 +146,6 @@ const Recovery2=(()=>{
     level==='low'?['Descanso de fuerza','Paseo suave opcional']:
     level==='mid'?['Hasta ⅔ de las series previstas · carga ligera · RIR 4','10–15 min suaves si se toleran']:
     [eased&&symptoms?'Retoma gradualmente · solo fuerza cómoda · sin explosivos':'Series previstas · RIR 2–3 · sin forzar','20 min cómodos']
-   const phase=alert?'Atención urgente':lumbar==='limited'?'Pausa':lumbar==='unknown'?'Sin valorar':lumbar==='clear'?'Sin limitación registrada':x?.[2]===0&&x?.[3]===0&&c.pain10<=2&&!w?.active&&!c.stiffness?'Readaptación':'Recuperación inicial'
-   if(pause)plan.splice(0,2,alert||'Pausa la fuerza y consulta por las molestias','Aplaza el cardio')
-   else if(lumbar==='caution'&&x?.some?.(v=>v>=0))plan[0]='Evita gestos molestos. Sin progresión de cargas'
    const periods=[7,14,28].map(n=>{
     const a=rows.slice(0,n).map(x=>x.load),values=k=>a.map(x=>x[k]).filter(ok)
     return {n,sessions:sum(values('sessions')),duration:sum(values('duration')),strength:a.filter(x=>x.strength).length||null,sets:sum(values('sets')),effective:sum(values('effective')),activity:sum(values('activity')),cardio:sum(values('cardio')),zones:sum(values('zones')),zoneDays:values('zones').length,internal:sum(values('internal')),rpe:avg(values('rpe')),rir:avg(values('rir')),uncertain:a.filter(x=>x.uncertain).length,duplicates:sum(values('duplicates'))}
@@ -162,12 +154,12 @@ const Recovery2=(()=>{
    const recentCardio=sum(rows.slice(0,3).map(x=>x.load.cardio).filter(ok))
    if(level==='good'&&(recentCardio>=150||d.load.cardio>=45||fatigueMinutes>=120))
     plan[1]='Carga reciente alta · prioriza recuperación suave'
-   return {phase,alert,fatigueMinutes,recentCardio,date,d,rows,base,score,ready,level,lumbar,confidence,plan,periods,night,consecutive,transition,work,cost,hz,rz,
+   return {fatigueMinutes,recentCardio,date,d,rows,base,score,ready,level,lumbar,confidence,plan,periods,night,consecutive,transition,work,cost,hz,rz,
     sleepScore,loss,debt7,sleepMean:avg(three),mean7:avg(sleep.filter(ok)),coverage:three.length,days:sleep.filter(ok).length,
     allowImpact:false,label:lumbar==='limited'?'Prioriza la zona lumbar':{unknown:'Evaluación incompleta',low:'Recuperación ligera',mid:'Reduce la carga',good:'Sesión habitual'}[level]}
   }
   return {evaluate,day}
  }
- return {lumbarAlert,rollingSleep,model,metric,load,activities,stats,validDate,shift,avg}
+ return {rollingSleep,model,metric,load,activities,stats,validDate,shift,avg}
 })()
 if(typeof module!=='undefined')module.exports=Recovery2

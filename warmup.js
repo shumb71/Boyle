@@ -250,12 +250,12 @@ const Warmup = (()=>{
   const active=rows.some(r=>(r.after??r.before)>0||(r.afterPain??r.beforePain)>0||r.beforePain>0||r.before>=3)
   return {stop:halted(date),active,resolved:!active&&rows.length>0&&rows.every(r=>r.after===0&&r.afterPain===0),text:rows.map(describe).join(' · ')}
  }
- function plan(day,names,p,record,date=""){
+ function plan(day,names,p,record,date="",readOnly=false){
   const before=record.before, after=record.after
   if(requiresPause(record))return {reason:'Pausa la preparación y la fuerza. Se han registrado molestias hoy.'}
   if(p.lumbar==='limited'||p.level==='low')return {reason:'Pausa la preparación y la fuerza. Recovery indica descanso o el semáforo lumbar está en rojo.'}
   if(day&&!names.length)return {reason:'Sin sesión de fuerza programada. Puedes elegir un paseo cómodo si lo toleras.'}
-  if(!Number.isInteger(before)||before<0||p.lumbar==='unknown'||p.level==='unknown')return {reason:'Completa la valoración de hoy en Recovery y registra cómo está tu lumbar antes de empezar.'}
+  if((!readOnly&&(!Number.isInteger(before)||before<0))||p.lumbar==='unknown'||p.level==='unknown')return {reason:'Completa la valoración de hoy en Recovery y registra cómo está tu lumbar antes de empezar.'}
   const check=p.d.check
   const amber=p.lumbar==='caution'||before>0||after>0||record.beforePain>0||record.afterPain>0||check?.stiffness>0||check?.pain10>0||check?.pain>0
   const reasons=[amber&&('Zona lumbar · '+(check?.stiffness!=null?'valoración inicial de rigidez '+check.stiffness+'/5 y dolor '+check.pain10+'/10':'precaución')+' · '+describe(record)),(p.night||p.d.turn==='Noche')&&'Turno nocturno reciente o actual',p.ready<75&&p.ready!=null&&('Disponibilidad '+p.ready+'/100'),p.confidence==='Baja'&&'Confianza baja'].filter(Boolean).join(' · ')
@@ -333,6 +333,13 @@ const Warmup = (()=>{
    result.reason='Guarda la valoración y comprueba la conexión antes de continuar.'
    delete result.blocks
   }
+  else if(record.before==null&&!halted(date)&&p.d?.check&&['good','mid'].includes(p.level)&&['clear','caution'].includes(p.lumbar)){
+   const proposed=plan(day,names,p,record,date,true)
+   if(proposed.blocks){
+    result.proposed=proposed
+    result.reason='Vista previa · elige el dolor y pulsa tu nivel de rigidez en «Lumbar antes» para confirmar o adaptar el plan. Hasta entonces solo puedes consultar las fichas.'
+   }
+  }
   progress=record.progress||{}
   return {...result,key,day,p,record,uid}
  }
@@ -352,7 +359,9 @@ const Warmup = (()=>{
   ['linear','3B · Dinámico lineal','Para desplazamientos hacia delante. De los gestos lentos a los rápidos.'],
   ['lateral','3B · Dinámico lateral','Para movimiento de lado a lado. Incluye la progresión de skipping y el cierre con escalera.']
  ]
- function outline(el,c){
+ function outline(el,contextData){
+  const readOnly=!!contextData.proposed
+  const c=contextData.proposed||contextData
   if((loadError||!entries.size)&&!c.amber)return '<p>'+(loadError?'No se pudo cargar el catálogo de Boyle. Recarga para ver las fichas.':'Cargando catálogo…')+'</p>'
   const selected=new Set(c.blocks?.flatMap(b=>b[1])||[])
   const options=new Set(c.blocks?c.options:[])
@@ -369,18 +378,18 @@ const Warmup = (()=>{
   }
   function item(id){
    const x=entries.get(id),active=selected.has(id),optional=options.has(id)
-   const chosen=active&&optional,done=active&&progress[id]
+   const chosen=active&&optional,done=!readOnly&&active&&progress[id]
    if(todayOnly&&!active)return ''
    const name=x?.nameEs||catalog[id][0]
    const fig=x?.source.figure
-   const tag=done?'✓ Hecho':chosen?'Incluido':active?(focus.has(id)?'★ Hoy':'Hoy'):optional?'Opcional':!x||!available(x)?'Consulta':x.id.startsWith('ham_')&&c.blocks&&!c.amber?'Alternativa':'—'
+   const tag=done?'✓ Hecho':chosen?'Incluido':active?(focus.has(id)?'★ Hoy':'Hoy'):optional?'Opcional':!x||!available(x)?'Consulta':x.id.startsWith('ham_')&&c.blocks&&!c.amber?'Alternativa':'Consulta'
    const open=el.querySelector('#wu-card-'+id)?.open
    const text=x?x.cue:catalog[id][2]
-   const action=active?'<div class="wu-actions"><button type="button" data-done="'+id+'" aria-pressed="'+!!done+'">'+(done?'✓ Hecho':'Marcar hecho')+'</button><button type="button" data-time="'+id+'">'+(catalog[id][1]?'Iniciar':'Cronómetro')+'</button><button type="button" data-pain="'+id+'">Molesta</button></div>':''
-   const toggle=optional?'<button type="button" data-choice="enabled" data-option="'+id+'" aria-pressed="'+!!chosen+'">'+(chosen?'Quitar de hoy':'Lo domino y lo tolero · incluir')+'</button>':''
+   const action=active&&!readOnly?'<div class="wu-actions"><button type="button" data-done="'+id+'" aria-pressed="'+!!done+'">'+(done?'✓ Hecho':'Marcar hecho')+'</button><button type="button" data-time="'+id+'">'+(catalog[id][1]?'Iniciar':'Cronómetro')+'</button><button type="button" data-pain="'+id+'">Molesta</button></div>':''
+   const toggle=optional&&!readOnly?'<button type="button" data-choice="enabled" data-option="'+id+'" aria-pressed="'+!!chosen+'">'+(chosen?'Quitar de hoy':'Lo domino y lo tolero · incluir')+'</button>':''
    const extra=id==='adductors'?'Variante de consulta · aductores sobre un apoyo elevado (cap. 4).':id==='upper_back'?'Boyle recomienda trabajar la movilidad torácica a diario (cap. 4).':id==='lateral_skip'?'La progresión comienza con skipping en el sitio.':''
-   return `<details class="wu-line ${done?'finished':active?'pick':''}" id="wu-card-${id}" ${open?'open':''}>
-    <summary><span>${esc(name)}${fig?'<small> · '+esc(fig)+'</small>':''}</span><b>${tag}</b></summary>
+   return `<details class="wu-line ${done?'finished':active?(focus.has(id)?'pick specific':'pick'):'neutral'}" id="wu-card-${id}" ${open?'open':''}>
+    <summary><span>${esc(name)}${fig?'<small> · '+esc(fig)+'</small>':''}</span><b>${readOnly&&active?'Prev. · ':''}${tag}</b></summary>
     <div><small>${x?'Boyle · cap. '+x.source.chapter+' · '+esc(x.nameEn):'Adaptación de la aplicación'}</small>
     <p>${esc(text)}</p>${extra?'<p>'+extra+'</p>':''}<strong>${x?esc(referenceDose(x)):catalog[id][1]+' s'}</strong>
     ${!x||available(x)?'<div class="wu-pair">'+picture(id,0)+picture(id,1)+'</div>':'<p>Solo consulta · fuera de la propuesta de hoy.</p>'}
@@ -401,10 +410,10 @@ const Warmup = (()=>{
    if(extras.length)section('personal'+i,title.replace(/^5 · /,''),'Adaptación personal de la aplicación.',extras)
   }
   if(options.has('clean')&&!selected.has('clean'))section('pica','Ensayo con pica','Adaptación opcional.',['clean'])
-  const n=selected.size,done=[...selected].filter(id=>progress[id]).length
-  return '<div class="wu-key"><b>'+entries.size+' fichas de Boyle · '+done+'/'+n+' en plan completadas</b><p><strong>Hoy</strong> · recomendado　★ · específico de la rutina　<b>✓ Hecho</b> · completado<br>Incluido · lo elegiste tú　— · fuera del plan</p><small>Capítulos 4, 5 y 13 · 3.ª edición. Lineal y lateral son alternativas. La selección diaria es una adaptación según rutina, alternancia y Recovery.</small></div>'+
-   (n?'<div class="wu-actions"><button data-filter="all" aria-pressed="'+!todayOnly+'">Todos</button><button data-filter="today" aria-pressed="'+todayOnly+'">Solo mi plan · '+n+'</button></div>':'<p>Catálogo de consulta. Sin ejercicios marcados hasta tener un plan disponible.</p>')+
-   '<nav class="wu-links">'+out.map(x=>'<button data-jump="'+x.key+'">'+x.title+'</button>').join('')+(n?'<button data-jump="end">Valoración final</button>':'')+'</nav>'+out.map(x=>x.html).join('')
+  const n=selected.size,done=readOnly?0:[...selected].filter(id=>progress[id]).length
+  return '<div class="wu-key"><b>'+entries.size+' fichas de Boyle · '+(readOnly?'Vista previa · '+n+' propuestas':n?done+'/'+n+' completadas':'Solo consulta')+'</b><br><small>Lineal y lateral son alternativas. La selección depende de tu rutina, alternancia y Recovery.</small></div>'+
+   (n?'<div class="wu-actions"><button data-filter="all" aria-pressed="'+!todayOnly+'">Todos</button><button data-filter="today" aria-pressed="'+todayOnly+'">Solo mi plan · '+n+'</button></div>':'')+
+   '<nav class="wu-links">'+out.map(x=>'<button data-jump="'+x.key+'">'+x.title+'</button>').join('')+(n&&!readOnly?'<button data-jump="end">Valoración final</button>':'')+'</nav>'+out.map(x=>x.html).join('')
  }
 
  function render(){
@@ -436,17 +445,27 @@ const Warmup = (()=>{
  .wu-key{padding:12px;background:var(--bg3);border-radius:14px;margin:12px 0}.wu-key strong{color:#087353;background:#dcf7ed;padding:3px 6px;border-radius:6px}
  .wu .wu-line{border:1px solid var(--border2);border-radius:12px;margin:5px 0;overflow:hidden}.wu .wu-line summary{display:flex;align-items:center;gap:6px;padding:11px 9px;min-height:44px;cursor:pointer;font-size:14px;box-sizing:border-box}.wu-line summary:before{content:'›';font-size:18px}.wu-line[open] summary:before{transform:rotate(90deg)}
  .wu-line summary span{flex:1}.wu-line summary b{font-size:11px}.wu-line>div{padding:12px}.wu-line.pick summary{background:#d9f6ec;color:#084c42;border-left:4px solid #087659}.wu-line.finished summary{background:#e2edff;color:#153f83;border-left:4px solid #235eab}.wu-line:is(.pick,.finished) summary small{color:inherit}.wu section h4 small{float:right}
+ .wu .wu-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:10px 0}
+ .wu-legend b{padding:9px 7px;font-size:13px;border-radius:8px}
+ .wu-legend .green{color:#075743;background:#d9f6ec}
+ .wu-legend .blue{color:#153f83;background:#e2edff}
+ .wu .wu-line.specific summary,.wu-legend .gold{color:#684509;background:#fff0c1;border-left:4px solid #d59a13}
+ .wu .wu-line:not(.pick,.finished) summary,.wu-legend .gray{color:#455466;background:#edf0f4}
+ .wu .wu-line summary small{color:inherit}
+ .wu .wu-line summary b{font-size:12px}
  </style><div class="wu"><strong>Calentamiento Boyle</strong>`
   html+=`<div class="wu-actions wu-modes" role="group" aria-label="Vista del calentamiento">
    <button data-mode="adapted" aria-pressed="${!bookMode}">Ejercicios</button>
    <button data-mode="book" aria-pressed="${bookMode}">Libro y ciclo</button></div>`
-  if(bookMode)html+=referencePanel(el)
+  html+='<div class="wu-legend" aria-label="Leyenda"><b class="green">🟢 Hoy · recomendado</b><b class="gold">⭐ Hoy · específico</b><b class="blue">🔵 ✓ Hecho</b><b class="gray">⚪ Consulta</b></div>'
+  if(bookMode)html+='<p>Esta vista es de consulta. <button data-mode="adapted">Ver selección en Ejercicios</button></p>'+referencePanel(el)
   else {
    if(p){
     html+=`<p>${esc(c.day||'Descanso')} · ${esc(getFaseActual(ST.sem))} · ${esc(p.d.turn||'Sin turno')} · ${esc(p.label)}</p>`
     if(p.lumbar==='unknown'||p.level==='unknown'||boyleDraft?.date===hoyLocal())html+='<button data-go>Valorar en Hoy</button>'
     if(p.lumbar!=='limited'&&!boylePending[hoyLocal()]&&boyleDraft?.date!==hoyLocal()&&!halted(hoyLocal())&&p.level!=='low'&&p.level!=='unknown'&&!boyleSyncError&&navigator.onLine&&p.lumbar!=='unknown'&&r.before==null)html+=rating('before','Lumbar antes')+'<small>Rigidez · 0 ninguna, 2 zona cargada, 5 limitación funcional. Dolor · 0 ninguno, 10 máximo.</small>'
    }
+   if(c.proposed)html+='<strong>Vista previa · sin iniciar</strong>'
    if(!blocks&&r.before!=null&&r.after==null&&!r.halt&&!r.stop)html+='<p>'+esc(describe(r))+'</p>'
    if(c.reason)html+='<aside>'+esc(c.reason)+'</aside>'
    if(syncWarning)html+='<aside>'+syncWarning+' <button data-retry>Reintentar</button></aside>'
@@ -460,6 +479,7 @@ const Warmup = (()=>{
      else if(!c.easy)html+='<div class="wu-actions">'+['L','A'].map(d=>choice('direction',d,labels[d],c.actual===d)).join('')+'</div><small>Alternancia personal. Puedes ajustar la dirección por potencia o velocidad. Solo avanza al finalizar fuerza con series.</small>'
     }
     html+='<p><b>'+(c.amber?'Con apoyo · precaución lumbar':c.easy?'Suave · turno o recuperación':c.daily?'Movilidad de descanso':'Sesión habitual')+'</b></p>'
+    if(c.easy)html+='<p>En modo suave o con apoyo no se destacan ejercicios con estrella.</p>'
     if(c.easy)html+='<aside>Motivo · '+esc(c.reasons||p.label)+'. Reduce amplitud, velocidad y complejidad.</aside>'
     if(!c.amber&&c.focus)html+='<p>Hoy preparas · '+esc(c.focus)+'</p>'
     if(c.clean)html+='<aside>'+(c.easy?'Sin Hang Clean ni trabajo explosivo en esta propuesta.':'Hang Clean · solo si lo dominas y lo toleras sin síntomas. Aproxima la carga progresivamente antes de tus series.')+'</aside>'

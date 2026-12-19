@@ -32,6 +32,23 @@ async function test(){
  p.lumbar='limited';assert(!show({before:1}).includes('data-done='));assert(root.innerHTML.includes('wu-card-carioca'))
  p.lumbar='clear';day=null;assert(!show({before:0}).includes('data-done="high_knee_walk"'))
  assert(!show({}).includes('data-done='));assert.equal(writes,0)
+ day='D1'
+ const preview=show({})
+ assert(preview.includes('Prev. · ★ Hoy'))
+ assert(preview.includes('class="wu-legend"'))
+ assert(!/data-(done|time|pain|choice)=/.test(preview))
+ assert.equal(w.count().total,0)
+ for(const level of ['unknown','low']){
+  p.level=level
+  const blocked=show({})
+  assert(blocked.includes('class="wu-legend"')&&!blocked.includes('Prev. · '))
+ }
+ p.level='good';p.lumbar='limited';assert(!show({}).includes('Prev. · '))
+ p.lumbar='clear';ctx.navigator.onLine=false;assert(!show({}).includes('Prev. · '))
+ ctx.navigator.onLine=true;ctx.boyleDraft={date};assert(!show({}).includes('Prev. · '))
+ ctx.boyleDraft=null;assert(show({before:0}).includes('data-done='))
+ assert.equal(writes,0)
+ console.log('V098 OK · leyenda, vista previa, desconexión y pausa')
  console.log('V097 OK · 43 fichas, 32 combinaciones, filtros, descanso, pausa y progreso')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

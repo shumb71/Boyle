@@ -8,11 +8,12 @@ sync.fold(el,{...model,fields:[{tone:'orange'}]});assert(panel.open);assert.equa
 panel.open=false;sync.fold(el,{...model,rows:[{tone:'red'}]});assert(panel.open);assert.equal(el.dataset.alert,'red');
 sync.fold(el,model);assert.equal(panel.open,false);
 const scope='https://example.test/Boyle/',handlers={},cache=new Map();
-let work,unavailable=false;
+let work,invalid=false,unavailable=false;
 const runtime={URL,self:{registration:{scope},addEventListener:(k,fn)=>handlers[k]=fn},
  caches:{open:async()=>({put:async(k,v)=>cache.set(k,v),match:async k=>cache.get(k)})},
  fetch:async path=>{
    const name=path.split('?')[0];
+   if(invalid&&name==='./warmup_catalog.json')return new Response('{"schemaVersion":1,"exercises":[]}');
    if(unavailable&&name==='./warmup.js')return new Response('Error',{status:503});
    return new Response(fs.readFileSync(name),{headers:{'content-type':name.endsWith('.js')?'application/javascript':name.endsWith('html')?'text/html':'application/json'}});
  }};
@@ -28,7 +29,10 @@ session.ST={historialFechas:{day:{auto:true,completado:true}}};session.intentarR
 session.ST.historialFechas.day.confirmado=true;assert(!session.sessionInProgress());
 (async()=>{
  unavailable=true;await assert.rejects(install());assert.equal(cache.size,0);
- unavailable=false;await install();assert.equal(cache.size,11);
+ unavailable=false;invalid=true;await assert.rejects(install());assert.equal(cache.size,0);
+ invalid=false;await install();assert.equal(cache.size,12);
+ runtime.fetch=async()=>{throw Error('offline')};
+ assert.equal((await (await get(scope+'warmup_catalog.json?v=099r1')).json()).ladder.length,10);
  assert.equal(await (await get(scope)).text(),html);
  assert.equal(get(scope+'editor.html'),undefined);
  assert.equal(get('https://example.test/other/'),undefined);

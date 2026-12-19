@@ -570,12 +570,11 @@
         "figure": "4.17",
         "type": "book",
         "verification": "text_and_caption",
-        "pdfPages": "52–53",
-        "technique": "partial"
+        "pdfPages": "52–53"
       },
       "dose": null,
       "status": "pending",
-      "cue": "Split squat en el sitio, en el plano sagital. El texto describe tres semanas de práctica antes de pasar a las zancadas.",
+      "cue": "Split squat en el sitio, en el plano sagital. El texto describe tres semanas de práctica antes de pasar a las zancadas. Baja la rodilla trasera manteniendo el peso sobre el talón delantero. Empuja desde ese talón para subir (cap. 7, PDF 117, fig. 7.19).",
       "images": {
         "start": "hip1-start.webp",
         "end": "hip1-end.webp",
@@ -629,12 +628,11 @@
         "figure": "4.19",
         "type": "book",
         "verification": "text_and_caption",
-        "pdfPages": "53–54",
-        "technique": "partial"
+        "pdfPages": "53–54"
       },
       "dose": null,
       "status": "conditional",
-      "cue": "Bisagra con alcance sobre una pierna, con el peso corporal. El capítulo remite a la progresión inicial de fuerza.",
+      "cue": "Bisagra con alcance sobre una pierna, con el peso corporal. El capítulo remite a la progresión inicial de fuerza. Lleva la mano hacia delante y el pie libre hacia atrás, alargando el cuerpo desde la cadera sin redondear la zona lumbar (cap. 7, PDF 130–131, fig. 7.29).",
       "images": {
         "start": "sldl-start.webp",
         "end": "sldl-end.webp",
@@ -1370,5 +1368,137 @@
       "personalAdaptation": "Selección preventiva personal; no prescripción del libro"
     }
   ],
-  "review": "Texto y pies de figura. Paginación del PDF de 264 páginas. Fotografías ausentes en la copia."
+  "review": "Texto y pies de figura. Paginación del PDF de 264 páginas. Fotografías ausentes en la copia. Escalera cotejada con new_sports_2026_ocr_full.pdf, 3.ª edición, cap. 11, PDF 206–211. Esquemas de pasos propios.",
+  "ladder": [
+    {
+      "id": "ladder_wide",
+      "nameEs": "Desplazamiento amplio con parada",
+      "nameEn": "Shuffle Wide and Stick",
+      "pdfPages": "206–207",
+      "figure": "11.1",
+      "steps": [
+        "Dentro",
+        "Dentro",
+        "Fuera y fija"
+      ],
+      "cue": "Desde la izquierda, entra con derecho e izquierdo y estabiliza el pie derecho fuera, con la rodilla flexionada. Mantén un segundo y alterna el lado. Regresa hacia atrás."
+    },
+    {
+      "id": "ladder_quick",
+      "nameEs": "Desplazamiento rápido",
+      "nameEn": "Shuffle Quick",
+      "pdfPages": "207",
+      "figure": null,
+      "steps": [
+        "Dentro",
+        "Dentro",
+        "Fuera sin pausa"
+      ],
+      "cue": "Usa el mismo patrón de tres apoyos. Al salir, cambia de dirección de inmediato, sin fijar el pie exterior."
+    },
+    {
+      "id": "ladder_mixed",
+      "nameEs": "Rápido a un lado y parada al otro",
+      "nameEn": "Shuffle Quick and Stick",
+      "pdfPages": "207–208",
+      "figure": "11.2",
+      "steps": [
+        "Lado rápido",
+        "Lado con pausa",
+        "Invierte"
+      ],
+      "cue": "Tras tres semanas practicando las dos variantes previas, combina salida rápida a la derecha y parada a la izquierda. Haz ida y vuelta e invierte los lados en la segunda ida y vuelta."
+    },
+    {
+      "id": "ladder_front",
+      "nameEs": "Cruce por delante",
+      "nameEn": "Cross-in-Front",
+      "pdfPages": "208",
+      "figure": "11.3",
+      "steps": [
+        "Cruza dentro",
+        "Fuera",
+        "Fuera"
+      ],
+      "cue": "Empieza a la izquierda con ambos pies fuera. Cruza el izquierdo por delante hacia dentro, saca el derecho al otro lado y luego el izquierdo. Alterna lados. Vuelve hacia atrás."
+    },
+    {
+      "id": "ladder_stop",
+      "nameEs": "Cruce con frenada",
+      "nameEn": "Cross-Over and Stick",
+      "pdfPages": "208",
+      "figure": null,
+      "steps": [
+        "Impulso y cruce",
+        "Frena con dos pies"
+      ],
+      "cue": "Inclina el cuerpo hacia la escalera. Impúlsate con la pierna interior y cruza por delante. Frena al otro lado sobre ambos pies en una base estable."
+    },
+    {
+      "id": "ladder_behind",
+      "nameEs": "Cruce por detrás",
+      "nameEn": "Cross-Behind",
+      "pdfPages": "209",
+      "figure": null,
+      "steps": [
+        "Cruza detrás",
+        "Fuera",
+        "Fuera"
+      ],
+      "cue": "Repite el ritmo del cruce frontal, pasando el pie que entra por detrás de la pierna de apoyo. Sal con ambos pies sucesivamente al otro lado."
+    },
+    {
+      "id": "ladder_in",
+      "nameEs": "Dos dentro y dos fuera",
+      "nameEn": "In-In-Out-Out",
+      "pdfPages": "209",
+      "figure": "11.4",
+      "steps": [
+        "Dentro",
+        "Dentro",
+        "Fuera",
+        "Fuera"
+      ],
+      "cue": "Empieza con un pie a cada lado. Entra y sal pie a pie mientras avanzas. También se hace hacia atrás. Para el desplazamiento lateral, empieza mirando hacia la escalera."
+    },
+    {
+      "id": "ladder_out",
+      "nameEs": "Dos fuera y dos dentro",
+      "nameEn": "Out-Out-In-In",
+      "pdfPages": "209–210",
+      "figure": "11.5",
+      "steps": [
+        "Fuera",
+        "Fuera",
+        "Dentro",
+        "Dentro"
+      ],
+      "cue": "Empieza de lado con los pies dentro. Sal pie a pie y vuelve a entrar mientras te desplazas a la derecha o a la izquierda."
+    },
+    {
+      "id": "ladder_scissors",
+      "nameEs": "Tijeras",
+      "nameEn": "Scissors",
+      "pdfPages": "210",
+      "figure": "11.6",
+      "steps": [
+        "Un pie dentro",
+        "Intercambia",
+        "Avanza de lado"
+      ],
+      "cue": "Hacia la derecha, coloca el pie derecho en el primer cuadro. Alterna el pie que queda dentro mientras recorres la escalera de lado."
+    },
+    {
+      "id": "ladder_hip",
+      "nameEs": "Tijeras con giro de cadera",
+      "nameEn": "Hip Switch",
+      "pdfPages": "210–211",
+      "figure": "11.7",
+      "steps": [
+        "Tijeras",
+        "Cruce al siguiente cuadro"
+      ],
+      "cue": "Añade rotación a las tijeras. Al intercambiar los apoyos, el pie más alejado cruza hasta el cuadro siguiente."
+    }
+  ]
 }

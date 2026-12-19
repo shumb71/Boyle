@@ -15,7 +15,13 @@ async function test(){
  for(phase of Object.keys(phases))for(day of ['D1','D2','D3','D4'])for(const direction of ['L','A']){
   const s=show({before:0,beforePain:0,direction})
   for(const x of data.exercises)assert.equal(s.split('id="wu-card-'+x.id+'"').length,2,x.id)
-  assert(s.includes('wu-card-ladder'))
+  assert(s.includes('53 fichas de Boyle'))
+  assert.equal(data.ladder.length,10)
+  for(const x of data.ladder){
+   assert.equal(s.split('id="wu-card-'+x.id+'"').length,2)
+   assert(!s.includes('data-done="'+x.id+'"'))
+   assert(s.includes(x.nameEn))
+  }
   assert(s.includes('★ Hoy'));if(day==='D2')assert(s.includes('wu-card-floor_slide')&&s.includes('data-done="floor_slide"'))
   assert(!s.includes('data-done="low_back"'))
   assert.equal(s.includes('data-done="high_knee_walk"'),direction==='L')
@@ -26,7 +32,7 @@ async function test(){
  const s=show({before:0,beforePain:0,progress:{upper_back:true},direction:'A',enabled:{shuffle:true}})
  assert(s.includes('✓ Hecho'));assert(s.includes('data-done="push"'));assert(s.includes('data-done="shuffle"'))
  const filter=v=>root.onclick({target:{closest:()=>({dataset:{filter:v},hasAttribute:()=>false})}})
- await filter('today');assert(!root.innerHTML.includes('wu-card-low_back'));assert(root.innerHTML.includes('wu-card-upper_back'))
+ await filter('today');assert(!root.innerHTML.includes('id="wu-block-ladder"'));assert(!root.innerHTML.includes('wu-card-low_back'));assert(root.innerHTML.includes('wu-card-upper_back'))
  await filter('all');assert(root.innerHTML.includes('wu-card-low_back'))
  p.lumbar='caution';assert(show({before:1}).includes('data-done="walk"'));assert(!root.innerHTML.includes('data-done="upper_back"'))
  p.lumbar='limited';assert(!show({before:1}).includes('data-done='));assert(root.innerHTML.includes('wu-card-carioca'))
@@ -49,6 +55,6 @@ async function test(){
  ctx.boyleDraft=null;assert(show({before:0}).includes('data-done='))
  assert.equal(writes,0)
  console.log('V098 OK · leyenda, vista previa, desconexión y pausa')
- console.log('V097 OK · 43 fichas, 32 combinaciones, filtros, descanso, pausa y progreso')
+ console.log('V099 OK · 53 fichas, 32 combinaciones, filtros, descanso, pausa y progreso')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

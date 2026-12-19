@@ -36,9 +36,12 @@ const Warmup = (()=>{
  const entries=new Map()
  const impact=new Set(['high_knee_skip','high_knee_run','straight_skip','straight_run','backward_run','lateral_skip','cross_over','cross_under'])
  const available=x=>['active','conditional'].includes(x.status)&&!impact.has(x.id)&&x.id!=='heel_up'
- let loadError=false
+ let loadError=false,ladder=[]
  function install(data){
   if(data.schemaVersion!==1||!data.exercises?.length)throw Error('Formato del catálogo')
+  if(!Array.isArray(data.ladder)||data.ladder.length!==10||new Set(data.ladder.map(x=>x.id)).size!==10||
+    data.ladder.some(x=>!/^ladder_[a-z]+$/.test(x.id)||!x.nameEs||!x.nameEn||!x.cue||!x.pdfPages||!Array.isArray(x.steps)||!x.steps.length))throw Error('Escalera incompleta')
+  ladder=data.ladder
   for(const x of data.exercises){
    if(!/^[a-z0-9_]+$/.test(x.id)||entries.has(x.id)||x.images.start!==x.id+'-start.webp'||x.images.end!==x.id+'-end.webp')throw Error('Ficha inválida')
    entries.set(x.id,x)
@@ -50,7 +53,7 @@ const Warmup = (()=>{
    poses[x.id]=['Inicio · '+x.nameEs,'Gesto · '+x.nameEs]
   }
  }
- const ready=typeof fetch==='undefined'?Promise.resolve():fetch('./warmup_catalog.json?v=86r1')
+ const ready=typeof fetch==='undefined'?Promise.resolve():fetch('./warmup_catalog.json?v=099r1')
   .then(r=>{if(!r.ok)throw Error();return r.json()}).then(install)
   .catch(()=>{loadError=true}).then(()=>{if(owner){refresh();actualizarWarmupBadge()}})
  function imagePath(id,i){
@@ -87,6 +90,17 @@ const Warmup = (()=>{
   if(d?.seconds)return d.seconds+' s'
   return 'Dosis individual sin confirmar en el texto consultado.'
  }
+ function ladderPanel(el){
+  const cards=ladder.map((x,i)=>{
+   const open=el.querySelector('#wu-card-'+x.id)?.open
+   const steps=x.steps.map((t,j)=>'<li><b>'+(j+1)+'</b> '+esc(t)+'</li>').join('')
+   return `<details class="wu-line neutral" id="wu-card-${x.id}" ${open?'open':''}>
+    <summary><span>${i+1}. ${esc(x.nameEs)}</span><b>Consulta</b></summary>
+    <div><strong>${esc(x.nameEn)}</strong><ol class="wu-steps" aria-label="Secuencia orientativa">${steps}</ol>
+    <p>${esc(x.cue)}</p><small>Boyle · 3.ª ed. · cap. 11 · PDF ${esc(x.pdfPages)}${x.figure?' · fig. '+esc(x.figure):' · texto'}</small></div></details>`
+  }).join('')
+  return '<section id="wu-block-ladder"><h4 id="wu-card-ladder">Escalera de agilidad · 10 variantes</h4><p>Solo consulta · estas variantes no cuentan para completar tu plan.</p><p>Boyle dedica unos 5 minutos al bloque, dos veces por semana (PDF 206). En el calentamiento lateral lo sitúa al final (PDF 64). Se eligen variantes, sin tener que hacer las diez.</p><small>Los pasos numerados resumen el texto del libro.</small>'+cards+'</section>'
+ }
  function referencePanel(el){
   if(loadError||!entries.size)return loadError?'No se pudo leer el catálogo. Recarga la página.':'Cargando catálogo…'
   const saved=cycle.sessions?.[hoyLocal()]
@@ -111,6 +125,7 @@ const Warmup = (()=>{
    <small>Previsión a tres sesiones por semana. Si omites una sesión, conservas el turno.</small>
    <table><thead><tr><th>Sem.</th><th>Día 1</th><th>Día 2</th><th>Día 3</th></tr></thead><tbody>${schedule}</tbody></table></details></div>
    <button data-jump="dynamic">Ir al bloque ${labels[selected].toLowerCase()} ↓</button>
+   <button data-jump="ladder">Escalera · 10 variantes</button>
    <aside>Solo consulta. Incluye movimientos que pueden estar excluidos de tu plan. Cambiar de vista no registra ejercicios ni modifica la alternancia.</aside>
    <p>El capítulo 13 (PDF 228) ordena la preparación antes del trabajo de potencia y fuerza. Los capítulos 4 y 5 detallan los movimientos. Abre cada ficha para ver técnica, dosis y fuente.</p>
    <small>Los esquemas son propios y están pendientes de validación. El PDF contiene los pies de figura sin las fotografías.</small>`
@@ -132,6 +147,7 @@ const Warmup = (()=>{
       <p><small>${esc(source(x))}</small></p>${diagrams}</details>`
    }
   }
+  out+=ladderPanel(el)
   return out+'<p>Las tablas 13.7–13.10 (PDF 235–238) describen el programa de fuerza de tres días. La tabla 13.15 corresponde al acondicionamiento. No se ha deducido de ellas una progresión del calentamiento.</p><button data-mode="adapted">Volver a mi plan</button></section>'
  }
  // El historial de Boyle admite una única sesión de fuerza por usuario y fecha.
@@ -390,7 +406,7 @@ const Warmup = (()=>{
    const extra=id==='adductors'?'Variante de consulta · aductores sobre un apoyo elevado (cap. 4).':id==='upper_back'?'Boyle recomienda trabajar la movilidad torácica a diario (cap. 4).':id==='lateral_skip'?'La progresión comienza con skipping en el sitio.':''
    return `<details class="wu-line ${done?'finished':active?(focus.has(id)?'pick specific':'pick'):'neutral'}" id="wu-card-${id}" ${open?'open':''}>
     <summary><span>${esc(name)}${fig?'<small> · '+esc(fig)+'</small>':''}</span><b>${readOnly&&active?'Prev. · ':''}${tag}</b></summary>
-    <div><small>${x?'Boyle · cap. '+x.source.chapter+' · '+esc(x.nameEn):'Adaptación de la aplicación'}</small>
+    <div><small>${x?esc(source(x))+' · '+esc(x.nameEn):'Adaptación de la aplicación'}</small>
     <p>${esc(text)}</p>${extra?'<p>'+extra+'</p>':''}<strong>${x?esc(referenceDose(x)):catalog[id][1]+' s'}</strong>
     ${!x||available(x)?'<div class="wu-pair">'+picture(id,0)+picture(id,1)+'</div>':'<p>Solo consulta · fuera de la propuesta de hoy.</p>'}
     ${toggle}${action}</div></details>`
@@ -399,19 +415,19 @@ const Warmup = (()=>{
    const rows=list.map(item).join('')
    if(!rows)return
    const n=list.filter(id=>selected.has(id)).length
-   const ladder=key==='lateral'&&!todayOnly?'<details class="wu-line" id="wu-card-ladder" '+(el.querySelector('#wu-card-ladder')?.open?'open':'')+'><summary><span>Escalera de agilidad · 12.6</span><b>Consulta</b></summary><div>Últimos 5 min del calentamiento lateral (cap. 5). El capítulo 12 explica su función, sin prescribir aquí una secuencia de pasos.</div></details>':''
    const match=days&&key===(c.actual==='L'?'linear':'lateral')
-   out.push({key,title,html:'<section id="wu-block-'+key+'"><h4>'+title+(match?' · dirección de hoy':'')+' <small>'+n+' en plan</small></h4><p>'+note+'</p>'+rows+ladder+'</section>'})
+   out.push({key,title,html:'<section id="wu-block-'+key+'"><h4>'+title+(match?' · dirección de hoy':'')+' <small>'+n+' en plan</small></h4><p>'+note+'</p>'+rows+'</section>'})
   }
   for(const [key,title,note] of sections)
    section(key,title,note,[...entries.values()].filter(x=>x.block===key).map(x=>x.id))
+  if(!todayOnly&&ladder.length)out.push({key:'ladder',title:'Escalera · 10 variantes',html:ladderPanel(el)})
   for(const [i,[title,list]] of (c.blocks||[]).entries()){
    const extras=list.filter(id=>!entries.has(id))
    if(extras.length)section('personal'+i,title.replace(/^5 · /,''),'Adaptación personal de la aplicación.',extras)
   }
   if(options.has('clean')&&!selected.has('clean'))section('pica','Ensayo con pica','Adaptación opcional.',['clean'])
   const n=selected.size,done=readOnly?0:[...selected].filter(id=>progress[id]).length
-  return '<div class="wu-key"><b>'+entries.size+' fichas de Boyle · '+(readOnly?'Vista previa · '+n+' propuestas':n?done+'/'+n+' completadas':'Solo consulta')+'</b><br><small>Lineal y lateral son alternativas. La selección depende de tu rutina, alternancia y Recovery.</small></div>'+
+  return '<div class="wu-key"><b>'+(entries.size+ladder.length)+' fichas de Boyle · '+(readOnly?'Vista previa · '+n+' propuestas':n?done+'/'+n+' completadas':'Solo consulta')+'</b><br><small>Lineal y lateral son alternativas. La selección depende de tu rutina, alternancia y Recovery.</small></div>'+
    (n?'<div class="wu-actions"><button data-filter="all" aria-pressed="'+!todayOnly+'">Todos</button><button data-filter="today" aria-pressed="'+todayOnly+'">Solo mi plan · '+n+'</button></div>':'')+
    '<nav class="wu-links">'+out.map(x=>'<button data-jump="'+x.key+'">'+x.title+'</button>').join('')+(n&&!readOnly?'<button data-jump="end">Valoración final</button>':'')+'</nav>'+out.map(x=>x.html).join('')
  }
@@ -453,6 +469,10 @@ const Warmup = (()=>{
  .wu .wu-line:not(.pick,.finished) summary,.wu-legend .gray{color:#455466;background:#edf0f4}
  .wu .wu-line summary small{color:inherit}
  .wu .wu-line summary b{font-size:12px}
+ .wu-steps{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+ .wu-steps li{background:#e2edff;color:#153f83;padding:6px 9px;border-radius:8px;font-size:14px}
+ .wu-steps b{margin-right:3px}
+ #wu-block-ladder{scroll-margin-top:85px}
  </style><div class="wu"><strong>Calentamiento Boyle</strong>`
   html+=`<div class="wu-actions wu-modes" role="group" aria-label="Vista del calentamiento">
    <button data-mode="adapted" aria-pressed="${!bookMode}">Ejercicios</button>

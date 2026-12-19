@@ -41,6 +41,7 @@ function boyleRecovery(date=hoyLocal()){
  if(Warmup.halted(date)){
    p.level='low';p.label='Pausa por molestias';p.plan=['Aplaza la fuerza','Detente y reevalúa las molestias'];p.allowImpact=false
  }
+ if(p.alert){p.label='Atención urgente';p.plan=[p.alert,'Aplaza el cardio']}
  return {...p,model}
 }
 function r2Change(key,value){
@@ -95,7 +96,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  }
  const scale=(name,v,tone)=>`<div class="${tone}">${name} <b>${v}/5</b><div class="rv-scale">${Array.from({length:5},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')}</div></div>`
  const notes=[p.cost?'Esfuerzo reciente elevado · −'+p.cost+' puntos':'',p.consecutive?'Tras noches consecutivas':p.night?'Tras turno nocturno':p.transition?'Cambio de turno':'',p.work?'Ajuste por noche · −'+p.work+' puntos':''].filter(Boolean)
- const conclusion=p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para calcular tu disponibilidad.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'La disponibilidad es baja. Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
+ const conclusion=p.alert?p.alert:p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para calcular tu disponibilidad.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'La disponibilidad es baja. Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
  let html=`<section class="card br-panel br-${p.level} rv">
  <style>
  .rv{font-size:14px;line-height:1.4;overflow-wrap:anywhere;--ink:var(--text);--muted:var(--text2);--line:var(--border2)}
@@ -124,6 +125,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  <small>Estimación sobre 100 · Confianza ${p.confidence.toLowerCase()}</small></div>
  <div class="rv-banner ${lumbarTone}">${!c?'Lumbar':c.stiffness==null?'Lumbar anterior '+c.pain+'/5':'Rigidez '+c.stiffness+'/5 · Dolor '+c.pain10+'/10'} · ${lumbar}</div>
  ${c?.response?.text?'<p>'+boyleEscape(c.response.text)+'</p>':''}
+ ${lumbarWeek(p)}
  <h3>Mediciones y media de 28 días</h3>
  ${metric('VFC','hrv',p.hz,p.hz<-.5)}
  ${metric('Pulso en reposo','fc_reposo',p.rz,p.rz>.5)}
@@ -132,7 +134,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  ${c?'<div class="rv-feel">'+scale('Fatiga',c.fatigue,c.fatigue>=3?'warn':'ok')+scale('Estrés',c.stress,c.stress>=3?'warn':'ok')+scale('Energía',c.energy,c.energy<=2?'warn':'ok')+'</div>':''}
  ${notes.map(n=>'<div class="rv-banner warn">'+n+'</div>').join('')}
  <h3>${date===hoyLocal()?'Plan de hoy':'Plan recalculado'}</h3>${boyleActionTiles(p)}
- <small>Movilidad cómoda. Omite cualquier ejercicio que aumente las molestias.</small>`
+ ${p.alert?'':'<small>Movilidad cómoda. Omite cualquier ejercicio que aumente las molestias.</small>'}`
  const audit=[['hrv','VFC'],['fc_reposo','Pulso'],['sueno_total_min','Sueño'],['pasos','Pasos'],['zona_moderada_min','Zona moderada'],['zona_vigorosa_min','Zona vigorosa'],['zona_pico_min','Zona pico']].map(([key,title])=>{
   const field=d.fields[key],when=Date.parse(field.stamp)
   return '<p><b>'+title+' · '+field.status+'</b><br><small>'+field.source+' · '+displayDate+'<br>'+(Number.isFinite(when)&&when<=Date.now()?'Última lectura de la API hace '+Math.floor((Date.now()-when)/60000)+' min':'Sin hora individual confirmada')+'</small></p>'
@@ -180,3 +182,45 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  [['VFC (ms)',x=>x.d.hrv],['Pulso (lpm)',x=>x.d.fc_reposo],['Sueño',x=>x.d.sueno_total_min,clock],['Déficit 7 días',x=>x.days===7?x.debt7:null,clock],['Fisiología',x=>x.score],['Disponibilidad',x=>x.ready],['Carga interna (UA)',x=>x.d.load.internal],['Actividad (min)',x=>x.d.load.activity],['Rigidez (0–5)',x=>x.d.check?.stiffness??null],['Dolor (0–10)',x=>x.d.check?.pain10??null],['Lumbar anterior (0–5)',x=>x.d.check?.stiffness==null?x.d.check?.pain??null:null]].map(([l,get,show])=>r2Graph(hist.map(get),l,show)).join(''))
  return html+panel('how','Cómo se calcula','<p>40 % VFC, 20 % pulso y 40 % sueño. Se requieren 14 registros anteriores de VFC y pulso y tres fechas de sueño. Disponibilidad combina 75 % de fisiología y 25 % de sensaciones, con ajustes por esfuerzo y turno. La zona lumbar limita la pauta por separado. Regla orientativa de pausa si aumenta la rigidez o el dolor durante el calentamiento, si la rigidez alcanza 4 de 5 o el dolor alcanza 5 de 10. Solo la rigidez inicial de 1–2 sin dolor puede dejar de limitar la fuerza tras terminar sin síntomas. Esto no habilita movimientos explosivos. No es una medición clínica.</p>')+'</section>'
 }
+
+/* V093 · Opciones codificadas, sin texto libre ni datos de demostración. */
+const lumbarOptions=[
+ ['Dolor al moverte',Array.from({length:11},(_,i)=>i+'/10')],
+ ['Zona',['Sin molestias','Lumbar derecha','Lumbar izquierda','Ingle','Lumbar e ingle','Otra']],
+ ['Desde ayer',['Mejor','Igual','Peor']],
+ ['Al caminar',['Mejora','Igual','Empeora']],
+ ['Gesto relacionado',['Ninguno','Recepción de cargada','Sentadilla lateral','Bisagra','Otro']],
+ ['Señales de alarma',['Ninguna de las indicadas','Consulta urgente','Emergencia']]
+]
+function lumbarValues(x){
+ return lumbarOptions.map(([,options],i)=>Number.isInteger(x?.[i])&&options[x[i]]!=null?x[i]:-1)
+}
+function lumbarUpdate(){
+ const date=hoyLocal()
+ if(document.getElementById('br-checkin').dataset.date!==date){boyleRecoveryUI();return}
+ if(boyleDraft?.date!==date)boyleDraft={date,values:{...boyleReadCheckin(date)}}
+ const x=lumbarOptions.map((_,i)=>Number(document.getElementById('lum-'+i).value))
+ boyleDraft.values.lumbarV1=x
+ document.getElementById('lum-alert').textContent=Recovery2.lumbarAlert(x)
+ document.getElementById('br-saved').textContent='Cambios pendientes de guardar'
+}
+function lumbarForm(d){
+ const x=lumbarValues(d.lumbarV1)
+ return '<div style="background:var(--bg3);padding:12px;border-radius:12px;margin-bottom:12px"><b>Recuperación lumbar</b><p>Detalle opcional. Si indicas dolor al moverte, la escala superior corresponde al reposo. Se usa el mayor de ambos valores.</p>'+
+ lumbarOptions.map(([label,options],i)=>(i===5?'<p><b>Consulta urgente</b> si aparece fiebre, malestar, escalofríos, dolor intenso repentino o empeoramiento rápido.</p><p><b>Emergencia · 112</b> ante pérdida de sensibilidad genital o anal, cambios urinarios, intestinales o sexuales, síntomas en ambas piernas, dolor torácico o accidente grave.</p>':'')+
+ '<label style="display:block;margin:10px 0">'+label+'<select id="lum-'+i+'" onchange="lumbarUpdate()" style="display:block;width:100%;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:8px"><option value="-1">Sin registrar</option>'+
+ options.map((v,j)=>'<option value="'+j+'" '+(x[i]===j?'selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')+
+ '<strong id="lum-alert" role="alert">'+Recovery2.lumbarAlert(x)+'</strong><small style="display:block">Al guardar se sincronizan estos campos junto con tu valoración. Las recomendaciones cambian al guardar.</small></div>'
+}
+function lumbarWeek(p){
+ const c=p.d.check,x=lumbarValues(c?.lumbarV1)
+ const detail=x.map((v,i)=>v<0?'':lumbarOptions[i][0]+' · '+lumbarOptions[i][1][v]).filter(Boolean)
+ if(x[0]>=0)detail.unshift('Reposo · '+c.rest10+'/10')
+ const chart=p.rows.slice(0,7).reverse().map(r=>{
+  const v=r.check?.pain10
+  return '<div style="flex:1;text-align:center">'+(v??'–')+'<div style="width:55%;margin:auto;background:var(--blue);border-radius:4px;height:'+((v||0)*6)+'px"></div>'+r.date.slice(-2)+'</div>'
+ }).join('')
+ return '<details style="margin:12px 0"><summary><b>Recuperación lumbar · '+p.phase+'</b></summary><p>'+detail.join(' · ')+'</p>Dolor máximo registrado · 7 días · escala 0–10<div style="display:flex;align-items:end;margin:12px 0">'+chart+'</div><small>– Sin dato comparable. Las valoraciones previas conservan su escala. Orientación sin validación clínica. Una mejoría no autoriza volver a entrenar.</small>'+lumbarGuide+'</details>'
+}
+
+const lumbarGuide="<details><summary>Biblioteca ilustrada · McGill</summary><p>Referencias de movimiento para comentar con tu profesional. No forman parte de la sesión propuesta.</p><b>Curl-up modificado</b><svg style=\"width:100%;height:72px;fill:none;stroke:currentColor;stroke-width:4\" viewBox=\"0 0 220 70\" role=\"img\" aria-label=\"Boca arriba con una rodilla doblada y la otra pierna extendida\"><circle cx=\"34\" cy=\"36\" r=\"10\"/><path d=\"M47 40L95 52H178M95 52L125 18L150 52M52 42L67 53H83M15 61H200\" /></svg><b>Plancha lateral con rodillas apoyadas</b><svg style=\"width:100%;height:72px;fill:none;stroke:currentColor;stroke-width:4\" viewBox=\"0 0 220 70\" role=\"img\" aria-label=\"Apoyo lateral sobre antebrazo y rodillas\"><circle cx=\"46\" cy=\"12\" r=\"9\"/><path d=\"M57 23L145 53L182 42M57 23V54H29M15 61H200\"/></svg><b>Bird-dog</b><svg style=\"width:100%;height:72px;fill:none;stroke:currentColor;stroke-width:4\" viewBox=\"0 0 220 70\" role=\"img\" aria-label=\"En cuadrupedia con brazo y pierna opuesta extendidos\"><circle cx=\"49\" cy=\"22\" r=\"9\"/><path d=\"M15 12L65 18H130L203 17M65 18L68 55H55M130 18V55H166M15 61H200\"/></svg><small>Esquemas originales simplificados. La plancha con rodillas es una variante de apoyo.</small></details>\n<details><summary>Fuentes y límites de la beta</summary>\n<p>Michael Boyle · New Functional Training for Sports, cap. 4. Propone movilidad torácica diaria para deportistas y alternar el trabajo unilateral de movilidad y fuerza. El capítulo 6 aborda la estabilidad lateral. No es un protocolo de crisis lumbar.</p>\n<p><a href=\"https://pubmed.ncbi.nlm.nih.gov/19154838/\">McGill y Karpowicz</a> estudiaron variantes de estabilización. <a href=\"https://squatuniversity.com/2018/06/21/the-mcgill-big-3-for-core-stability/\">Aaron Horschig</a> explica el curl-up modificado, la plancha lateral y el bird-dog. No se asignan automáticamente.</p>\n<p><a href=\"https://www.nhs.uk/conditions/back-pain/\">NHS · dolor lumbar y señales de alarma</a>. En España, emergencias 112.</p>\n<p>La aplicación pausa la fuerza si empeoras o registras dolor en reposo con ambas escalas. Los umbrales son orientativos.</p></details>"

@@ -1,8 +1,8 @@
 // Cada versión conserva juntos el HTML y sus módulos locales.
-const CACHE='entreno-boyle-vEXT_092r1';
+const CACHE='entreno-boyle-vEXT_093r1';
 const CORE=['./index.html','./manifest.json','./sync-panel.js?v=092r1','./vault.js?v=089r2',
-  './activity-manager.js?v=85r1','./activity-manager-ui.js?v=85r1','./recovery2.js?v=85r1',
-  './warmup.js?v=86r1','./recovery-ui.js?v=85r1','./energy-balance.js?v=85r1','./body-composition.js?v=85r1'];
+  './activity-manager.js?v=85r1','./activity-manager-ui.js?v=85r1','./recovery2.js?v=093r1',
+  './warmup.js?v=86r1','./recovery-ui.js?v=093r1','./energy-balance.js?v=85r1','./body-composition.js?v=85r1'];
 
 self.addEventListener('install',event=>{
   // Sin activación forzada. Si falta un módulo sigue funcionando la versión anterior.
@@ -14,9 +14,9 @@ self.addEventListener('install',event=>{
         throw Error('Recurso de actualización no disponible');
       const body=await response.clone().text();
       if(!body.trim()||(/\.js\?/.test(path)&&!/(javascript|ecmascript)/i.test(mime)))throw Error('Módulo no válido');
-      if(path==='./index.html'&&(!body.includes('<title>Entreno_V092</title>')||!CORE.slice(2).every(p=>body.includes('src="'+p+'"'))))
+      if(path==='./index.html'&&(!body.includes('<title>Entreno_V093</title>')||!CORE.slice(2).every(p=>body.includes('src="'+p+'"'))))
         throw Error('Versión HTML incompatible');
-      if(path==='./manifest.json'&&JSON.parse(body).name!=='Entreno_V092')throw Error('Manifiesto incompatible');
+      if(path==='./manifest.json'&&JSON.parse(body).name!=='Entreno_V093')throw Error('Manifiesto incompatible');
       return response;
     }));
     const cache=await caches.open(CACHE);

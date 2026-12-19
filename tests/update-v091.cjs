@@ -13,7 +13,7 @@ const runtime={URL,self:{registration:{scope},addEventListener:(k,fn)=>handlers[
  caches:{open:async()=>({put:async(k,v)=>cache.set(k,v),match:async k=>cache.get(k)})},
  fetch:async path=>{
    const name=path.split('?')[0];
-   if(unavailable&&name==='./warmup.js')return new Response('Error',{status:503});
+   if(unavailable===name)return new Response('Error',{status:503});
    return new Response(fs.readFileSync(name),{headers:{'content-type':name.endsWith('.js')?'application/javascript':name.endsWith('html')?'text/html':'application/json'}});
  }};
 vm.runInNewContext(fs.readFileSync('sw.js','utf8'),runtime);
@@ -27,8 +27,8 @@ session.intentarReconectar();
 session.ST={historialFechas:{day:{auto:true,completado:true}}};session.intentarReconectar();
 session.ST.historialFechas.day.confirmado=true;assert(!session.sessionInProgress());
 (async()=>{
- unavailable=true;await assert.rejects(install());assert.equal(cache.size,0);
- unavailable=false;await install();assert.equal(cache.size,11);
+ for(unavailable of ['./warmup.js','./lumbar-session.js']){await assert.rejects(install());assert.equal(cache.size,0);}
+ unavailable=false;await install();assert.equal(cache.size,12);
  assert.equal(await (await get(scope)).text(),html);
  assert.equal(get(scope+'editor.html'),undefined);
  assert.equal(get('https://example.test/other/'),undefined);

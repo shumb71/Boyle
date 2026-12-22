@@ -30,7 +30,7 @@ session.ST.historialFechas.day.confirmado=true;assert(!session.sessionInProgress
 (async()=>{
  unavailable=true;await assert.rejects(install());assert.equal(cache.size,0);
  unavailable=false;invalid=true;await assert.rejects(install());assert.equal(cache.size,0);
- invalid=false;await install();assert.equal(cache.size,13);
+ invalid=false;await install();assert.equal(cache.size,12);
  runtime.fetch=async()=>{throw Error('offline')};
  assert.equal((await (await get(scope+'warmup_catalog.json?v=099r1')).json()).ladder.length,10);
  assert.equal(await (await get(scope)).text(),html);

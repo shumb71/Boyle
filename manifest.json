@@ -1,6 +1,6 @@
 {
-  "name": "Entreno_V100",
-  "short_name": "Entreno_V100",
+  "name": "Entreno_V101",
+  "short_name": "Entreno_V101",
   "description": "Programa de entrenamiento Boyle",
   "start_url": "./index.html",
   "display": "standalone",

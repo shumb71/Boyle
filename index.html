@@ -1665,6 +1665,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <div class="drawer-sub">Semana <span id="drawer-sem">1</span></div>
     </div>
     <nav class="drawer-nav">
+      <button class="dnav-item" id="dnav-trail" onclick="location.href='./trail.html'">🏔️ Trail PRO</button>
       <button class="dnav-item active" id="dnav-hoy" onclick="navTo('hoy','Hoy')">
         <i class="ti ti-home dnav-icon" aria-hidden="true"></i><span class="dnav-label">Hoy</span>
       </button>
@@ -11458,7 +11459,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V101', APP_RELEASE_DATE='22/12/2026';
+const APP_VERSION='Entreno_V102', APP_RELEASE_DATE='24/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

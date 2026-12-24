@@ -1108,6 +1108,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   </div>
 
   <!-- BOXEO -->
+  <div class="screen" id="s-trail"><iframe id="trail-frame" title="Trail PRO" style="width:100%;height:78vh;border:0;border-radius:12px" loading="lazy"></iframe></div>
   <div class="screen" id="s-boxeo">
     <div class="ph"><h1>Boxeo</h1></div>
 
@@ -1665,7 +1666,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <div class="drawer-sub">Semana <span id="drawer-sem">1</span></div>
     </div>
     <nav class="drawer-nav">
-      <button class="dnav-item" id="dnav-trail" onclick="location.href='./trail.html'">🏔️ Trail PRO</button>
+      <button class="dnav-item" id="dnav-trail" onclick="navTo('trail','Trail PRO')"><i class="ti ti-mountain dnav-icon" aria-hidden="true"></i><span class="dnav-label">Trail PRO</span></button>
       <button class="dnav-item active" id="dnav-hoy" onclick="navTo('hoy','Hoy')">
         <i class="ti ti-home dnav-icon" aria-hidden="true"></i><span class="dnav-label">Hoy</span>
       </button>
@@ -5496,7 +5497,9 @@ function boyleOpenPanels(root){
  return Array.from(root.querySelectorAll('details[data-br-panel][open]'), panel=>panel.dataset.brPanel);
 }
 
+function trailRecovery(){const p=boyleRecovery();return {level:p.level,lumbar:p.lumbar,confidence:p.confidence,label:p.label};}
 const renders={
+  trail(){const f=document.getElementById("trail-frame");if(!f.getAttribute("src"))f.src="./trail.html?v=13";else try{f.contentWindow.recovery()}catch(e){}},
   recup(){ renderRecup(); },
   hoy(){
     // Autocorregir el día del ciclo desde la fecha de anclaje SIEMPRE que se muestre Hoy —
@@ -11459,7 +11462,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V102', APP_RELEASE_DATE='24/12/2026';
+const APP_VERSION='Entreno_V103', APP_RELEASE_DATE='24/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

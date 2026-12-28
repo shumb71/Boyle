@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=101r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=101r2',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -1014,7 +1014,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   <div class="screen" id="s-ciclo">    <div class="ph"><h1>Programa</h1><span style="font-size:13px;color:var(--text2)">Boyle 4 dias</span><div id="fb-dot-ciclo" style="width:9px;height:9px;border-radius:50%;background:#adadad;flex-shrink:0;align-self:center;margin-left:auto" title="Firebase sync"></div></div>
     <button type="button" class="bkbtn" onclick="navTo('programa-completo','Programa completo')">Ver las 12 semanas</button>
 
-    <!-- CICLO DE TURNOS + DIA BOYLE -->
+    <section class="card" style="margin-top:12px">
+  <label for="trail-pick" class="card-lbl" id="trail-label">Trail running</label>
+  <select id="trail-pick" style="width:100%;padding:10px;font-size:16px;border-radius:10px;background:var(--bg);color:var(--text)"></select>
+  <button class="bkbtn bkimp" style="margin-top:10px" onclick="openTrailDay()">Ver sesión y calentamiento</button>
+  <small id="trail-progress"></small>
+</section>
+<!-- CICLO DE TURNOS + DIA BOYLE -->
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem">
         <div class="card-lbl" style="margin-bottom:0">Tu ciclo de 12 dias</div>
@@ -5149,6 +5155,30 @@ function closeDrawer(){
   document.getElementById('drawer').classList.remove('open');
   document.getElementById('drawer-overlay').classList.remove('open');
 }
+function refreshTrailPicker(){
+  let state;
+  try {state=JSON.parse(localStorage.getItem('trail-pro-v1'))} catch {}
+  const cycle=state?.cycle||1, attempt=state?.attempt||1;
+  const pick=document.getElementById('trail-pick');
+  const days=[2,4,9,12];
+  const done=d=>!!state?.completed?.[[cycle,attempt,d].join('-')];
+  const next=days.find(d=>!done(d));
+  document.getElementById('trail-label').textContent='Trail running · Microciclo '+cycle+' de 6';
+  pick.replaceChildren(...days.map((d,i)=>new Option(
+    'Día '+d+' · '+(i%2?'B · Cuestas':'A · Carrera')+(done(d)?' ✓':next===d?' · Siguiente':''),d)));
+  pick.value=next||12;
+  document.getElementById('trail-progress').textContent=next?
+    days.filter(done).length+' de 4 realizadas · Elige la que corresponda a tu turno.':
+    '4 de 4 realizadas · Revisa tu recuperación antes de cambiar de microciclo en Trail PRO.';
+}
+function openTrailDay(){
+  const day=Number(document.getElementById('trail-pick').value);
+  const frame=document.getElementById('trail-frame');
+  const select=()=>frame.contentWindow.selectTrailDay(day);
+  if(frame.contentWindow?.selectTrailDay) select();
+  else frame.addEventListener('load',select,{once:true});
+  navTo('trail','Trail PRO');
+}
 function navTo(id,title){
   if(id==='ciclo') setTimeout(renderPrograma,50);
   if(id==='ejercicios') setTimeout(renderEjercicios,50);
@@ -5162,6 +5192,7 @@ function navTo(id,title){
   if(btn) btn.classList.add('active');
 }
 function goTo(id,btn,fromHoy){
+  if(id==='ciclo') refreshTrailPicker();
   if(id==='cal'){
     calDiaSeleccionado=hoyLocal();
     calYear=Number(calDiaSeleccionado.slice(0,4));
@@ -5499,7 +5530,7 @@ function boyleOpenPanels(root){
 
 function trailRecovery(){const p=boyleRecovery();return {level:p.level,lumbar:p.lumbar,confidence:p.confidence,label:p.label};}
 const renders={
-  trail(){const f=document.getElementById("trail-frame");if(!f.getAttribute("src"))f.src="./trail.html?v=13";else try{f.contentWindow.recovery()}catch(e){}},
+  trail(){const f=document.getElementById("trail-frame");if(!f.getAttribute("src"))f.src="./trail.html?v=14";else try{f.contentWindow.recovery()}catch(e){}},
   recup(){ renderRecup(); },
   hoy(){
     // Autocorregir el día del ciclo desde la fecha de anclaje SIEMPRE que se muestre Hoy —

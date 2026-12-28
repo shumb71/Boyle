@@ -1,6 +1,7 @@
 // Cada versión conserva juntos el HTML y sus módulos locales.
-const CACHE='entreno-boyle-vEXT_101r1';
+const CACHE='entreno-boyle-vEXT_101r2';
 const CATALOG='./warmup_catalog.json?v=099r1';
+const TRAIL='./trail.html?v=14';
 const CORE=['./index.html','./manifest.json',CATALOG,'./sync-panel.js?v=092r1','./vault.js?v=089r2',
   './activity-manager.js?v=85r1','./activity-manager-ui.js?v=85r1','./recovery2.js?v=096r1',
   './warmup.js?v=099r1','./recovery-ui.js?v=096r1','./energy-balance.js?v=85r1','./body-composition.js?v=85r1'];
@@ -8,16 +9,17 @@ const CORE=['./index.html','./manifest.json',CATALOG,'./sync-panel.js?v=092r1','
 self.addEventListener('install',event=>{
   // Sin activación forzada. Si falta un módulo sigue funcionando la versión anterior.
   event.waitUntil((async()=>{
-    const responses=await Promise.all(CORE.map(async path=>{
+    const responses=await Promise.all([...CORE,TRAIL].map(async path=>{
       const response=await fetch(path,{cache:'no-store'});
       const mime=response.headers.get('content-type')||'';
-      if(!response.ok||response.redirected||(!path.endsWith('.html')&&mime.includes('text/html')))
+      if(!response.ok||response.redirected||(path!==TRAIL&&!path.endsWith('.html')&&mime.includes('text/html')))
         throw Error('Recurso de actualización no disponible');
       const body=await response.clone().text();
       if(!body.trim()||(/\.js\?/.test(path)&&!/(javascript|ecmascript)/i.test(mime)))throw Error('Módulo no válido');
       if(path==='./index.html'&&(!body.includes('<title>Entreno_V101 · 22/12/2026</title>')||!CORE.slice(3).every(p=>body.includes('src="'+p+'"'))))
         throw Error('Versión HTML incompatible');
       if(path==='./manifest.json'&&JSON.parse(body).name!=='Entreno_V101')throw Error('Manifiesto incompatible');
+      if(path===TRAIL&&!body.includes('function selectTrailDay('))throw Error('Trail incompatible');
       if(path===CATALOG){
         const d=JSON.parse(body);
         if(d.schemaVersion!==1||d.exercises?.length!==43||d.ladder?.length!==10)throw Error('Catálogo incompatible');
@@ -25,7 +27,7 @@ self.addEventListener('install',event=>{
       return response;
     }));
     const cache=await caches.open(CACHE);
-    await Promise.all(CORE.map((path,i)=>cache.put(path,responses[i])));
+    await Promise.all([...CORE,TRAIL].map((path,i)=>cache.put(path,responses[i])));
   })());
 });
 
@@ -40,7 +42,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(req.url),scope=self.registration.scope;
   if(!url.href.startsWith(scope))return;
   const page=url.pathname===new URL(scope).pathname||url.pathname===new URL('./index.html',scope).pathname;
-  const key=page?'./index.html':CORE.find(path=>new URL(path,scope).href===url.href);
+  const key=page?'./index.html':[...CORE,TRAIL].find(path=>new URL(path,scope).href===url.href);
   if(!key)return;
   event.respondWith(caches.open(CACHE).then(cache=>cache.match(key)).catch(()=>null)
     .then(hit=>hit||fetch(req,{cache:'no-store'})));

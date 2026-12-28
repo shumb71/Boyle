@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=101r2',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=101r3',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -746,7 +746,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 })();
 </script>
-<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script></head>
+<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=1"></script>
+<style>
+#s-ciclo.trail-mode > :not(.ph,.trail-tabs,#trail-program),
+#s-ciclo.trail-mode > .ph span,
+#s-entreno.trail-mode > :not(.ph,.trail-only,#e-warmup-card),
+#s-entreno.trail-mode #e-warmup-card > :not(.trail-only),
+#s-entreno:not(.trail-mode) .trail-only,#s-ciclo:not(.trail-mode) #trail-program{display:none!important}
+.trail-tabs{display:flex;gap:8px;margin-bottom:12px}
+.trail-tabs button{flex:1}
+.trail-tabs [aria-pressed=true]{color:white;background:var(--blue,#2563eb)}
+.trail-only,#trail-program{font-size:15px;line-height:1.45}
+.trail-only .step{margin:12px 0;border-left:3px solid var(--green);padding-left:12px}
+.trail-only p,#trail-program p{margin:6px 0 12px}
+.trail-only summary{cursor:pointer;font-weight:700;color:var(--orange-text)}
+</style></head>
 <body><section id="boyle-auth-gate"><h1>Entreno_V101</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
@@ -925,7 +939,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     <div id="e-aviso-salto" style="display:none;margin-bottom:.75rem"></div>
     <div id="e-salto-vertical" style="display:none;margin-bottom:.75rem"></div>
     <!-- CALENTAMIENTO EXPANDIBLE -->
+    <section class="card trail-only">
+      <strong id="trail-title"></strong><p id="trail-goal"></p>
+      <p id="trail-readiness" aria-live="polite"></p>
+      <button class="bkbtn" onclick="navTo('ciclo','Programa')">Cambiar sesión</button>
+    </section>
     <div class="card" id="e-warmup-card">
+      <details class="trail-only" open><summary>🔥 Calentamiento · 8 min</summary><div id="trail-warm"></div></details>
       <div onclick="toggleSection('warmup')" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:.1rem 0">
         <div class="card-lbl" style="margin-bottom:0;color:var(--orange)">🔥 Calentamiento</div>
         <i class="ti ti-chevron-down" id="warmup-icon" style="color:var(--text3);transition:transform .2s"></i>
@@ -933,6 +953,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <div id="warmup-body" style="display:none;margin-top:.75rem"></div>
     </div>
 
+    <section class="card trail-only"><div class="card-lbl">Trabajo principal</div><div id="trail-work"></div></section>
+    <section class="card trail-only"><div class="card-lbl">Vuelta a la calma</div><p id="trail-cool"></p>
+      <button id="trail-mark" class="bkbtn bkimp" onclick="trailMark()"></button>
+      <button class="bkbtn" style="margin-top:8px" onclick="leaveTrail()">Volver a fuerza</button>
+    </section>
     <div class="card"><div class="card-lbl">Series de hoy</div><div id="e-list"></div></div>
     <!-- EDITOR SESION -->
     <div class="card" id="e-editor-card">
@@ -1012,15 +1037,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   </div>
   <!-- CICLO -->
   <div class="screen" id="s-ciclo">    <div class="ph"><h1>Programa</h1><span style="font-size:13px;color:var(--text2)">Boyle 4 dias</span><div id="fb-dot-ciclo" style="width:9px;height:9px;border-radius:50%;background:#adadad;flex-shrink:0;align-self:center;margin-left:auto" title="Firebase sync"></div></div>
+    <div class="trail-tabs">
+      <button class="bkbtn" id="tab-strength" aria-pressed="true" onclick="leaveTrail()">Fuerza</button>
+      <button class="bkbtn" id="tab-trail" aria-pressed="false" onclick="programTab(true)">Trail</button>
+    </div>
+    <section id="trail-program" class="card">
+      <label id="trail-label" for="trail-pick" class="card-lbl"></label>
+      <select id="trail-pick" onchange="trailPreview()" style="width:100%;margin:12px 0;padding:10px;font-size:16px;border-radius:10px;background:var(--bg);color:var(--text)"></select>
+      <strong id="trail-preview"></strong>
+      <p id="trail-progress"></p>
+      <button class="bkbtn bkimp" onclick="openTrailDay()">Abrir en Entreno</button>
+      <button class="bkbtn" style="margin-top:8px" onclick="navTo('trail','Trail PRO')">Consultar plan y cambiar microciclo</button>
+    </section>
     <button type="button" class="bkbtn" onclick="navTo('programa-completo','Programa completo')">Ver las 12 semanas</button>
 
-    <section class="card" style="margin-top:12px">
-  <label for="trail-pick" class="card-lbl" id="trail-label">Trail running</label>
-  <select id="trail-pick" style="width:100%;padding:10px;font-size:16px;border-radius:10px;background:var(--bg);color:var(--text)"></select>
-  <button class="bkbtn bkimp" style="margin-top:10px" onclick="openTrailDay()">Ver sesión y calentamiento</button>
-  <small id="trail-progress"></small>
-</section>
-<!-- CICLO DE TURNOS + DIA BOYLE -->
+    <!-- CICLO DE TURNOS + DIA BOYLE -->
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem">
         <div class="card-lbl" style="margin-bottom:0">Tu ciclo de 12 dias</div>
@@ -5155,29 +5186,83 @@ function closeDrawer(){
   document.getElementById('drawer').classList.remove('open');
   document.getElementById('drawer-overlay').classList.remove('open');
 }
+const trailKey='trail-pro-v1', trailSelection='trail-entreno-selected';
+const trEl=id=>document.getElementById(id);
+function trailState(){
+ const data=JSON.parse(localStorage.getItem(trailKey)||'null');
+ return data||{cycle:1,attempt:1,day:1,start:hoyLocal(),completed:{},logs:[]};
+}
+function activeTrail(){
+ try{
+  const a=JSON.parse(sessionStorage.getItem(trailSelection));
+  if(!a||a.date!==hoyLocal()||a.owner!==boyleOwner)return null;
+  const s=trailState();
+  if(s.cycle===a.cycle&&s.attempt===a.attempt)return a;
+ }catch{}
+ return null;
+}
+function programTab(trail){
+ trEl('s-ciclo').classList.toggle('trail-mode',trail);
+ trEl('tab-strength').setAttribute('aria-pressed',String(!trail));
+ trEl('tab-trail').setAttribute('aria-pressed',String(trail));
+ if(trail)refreshTrailPicker();
+}
 function refreshTrailPicker(){
-  let state;
-  try {state=JSON.parse(localStorage.getItem('trail-pro-v1'))} catch {}
-  const cycle=state?.cycle||1, attempt=state?.attempt||1;
-  const pick=document.getElementById('trail-pick');
-  const days=[2,4,9,12];
-  const done=d=>!!state?.completed?.[[cycle,attempt,d].join('-')];
-  const next=days.find(d=>!done(d));
-  document.getElementById('trail-label').textContent='Trail running · Microciclo '+cycle+' de 6';
-  pick.replaceChildren(...days.map((d,i)=>new Option(
-    'Día '+d+' · '+(i%2?'B · Cuestas':'A · Carrera')+(done(d)?' ✓':next===d?' · Siguiente':''),d)));
-  pick.value=next||12;
-  document.getElementById('trail-progress').textContent=next?
-    days.filter(done).length+' de 4 realizadas · Elige la que corresponda a tu turno.':
-    '4 de 4 realizadas · Revisa tu recuperación antes de cambiar de microciclo en Trail PRO.';
+ const s=trailState(), pick=trEl('trail-pick'), days=[2,4,9,12];
+ const done=d=>!!s.completed[[s.cycle,s.attempt,d].join('-')];
+ const next=days.find(d=>!done(d));
+ trEl('trail-label').textContent='Microciclo '+s.cycle+' de 6 · '+days.filter(done).length+' de 4 realizadas';
+ pick.replaceChildren(...days.map((d,i)=>new Option('Día '+d+' · '+(i%2?'B · Cuestas':'A · Carrera')+(done(d)?' ✓':next===d?' · Siguiente':''),d)));
+ pick.value=next||12;
+ trEl('trail-progress').textContent=next?'Primera sesión pendiente según tu registro. Puedes cambiarla según tu turno.':'Ciclo completo. Revisa tu recuperación antes de avanzar.';
+ trailPreview();
+}
+function trailPreview(){
+ const s=trailState(), d=+trEl('trail-pick').value;
+ const {plans,fmt}=window.TrailPlan,p=plans[s.cycle-1];
+ trEl('trail-preview').textContent=[2,9].includes(d)?p[0]+' × ('+fmt(p[1])+' de trote + '+fmt(p[2])+' andando)':p[3]+' × '+fmt(p[4])+' en subida '+(s.cycle<3?'andando':'al trote');
 }
 function openTrailDay(){
-  const day=Number(document.getElementById('trail-pick').value);
-  const frame=document.getElementById('trail-frame');
-  const select=()=>frame.contentWindow.selectTrailDay(day);
-  if(frame.contentWindow?.selectTrailDay) select();
-  else frame.addEventListener('load',select,{once:true});
-  navTo('trail','Trail PRO');
+ const s=trailState(),day=+trEl('trail-pick').value;
+ if(![2,4,9,12].includes(day))return;
+ sessionStorage.setItem(trailSelection,JSON.stringify({owner:boyleOwner,date:hoyLocal(),day,cycle:s.cycle,attempt:s.attempt}));
+ navTo('entreno','Entreno');
+}
+function leaveTrail(){
+ sessionStorage.removeItem(trailSelection);
+ programTab(false);
+ renders.entreno();
+}
+function trailMark(){
+ const a=activeTrail();
+ if(!a){renders.entreno();return}
+ const s=trailState(), k=[s.cycle,s.attempt,a.day].join('-');
+ if(s.completed[k])delete s.completed[k];
+ else s.completed[k]={date:hoyLocal(),type:[2,9].includes(a.day)?'A':'B'};
+ s.day=a.day;
+ try{localStorage.setItem(trailKey,JSON.stringify(s))}catch{alert('No se pudo guardar la sesión.');return}
+ renderTrailWorkout();
+}
+function renderTrailWorkout(){
+ const a=activeTrail();
+ trEl('s-entreno').classList.toggle('trail-mode',!!a);
+ if(!a)return false;
+ const {plans,goals,guide,blocks,fmt,trailWarmup}=window.TrailPlan;
+ const i=a.cycle-1,p=plans[i],flat=[2,9].includes(a.day);
+ const done=!!trailState().completed[[a.cycle,a.attempt,a.day].join('-')];
+ const work=flat?p[0]+' × ('+fmt(p[1])+' de trote suave + '+fmt(p[2])+' andando)':p[3]+' × '+fmt(p[4])+' cuesta arriba '+(i<2?'andando':'al trote');
+ let r;
+ try{if(boyleOwner)r=trailRecovery()}catch{}
+ const red=r&&(r.level==='low'||r.lumbar==='limited'), green=r&&r.level==='good'&&r.lumbar==='clear'&&r.confidence!=='Baja';
+ trEl('e-sem').textContent='Trail · MC '+a.cycle+' · Día '+a.day;
+ trEl('trail-title').textContent=(flat?'A · Carrera aeróbica':'B · Cuestas')+(done?' · ✓ Realizada':'');
+ trEl('trail-goal').textContent=goals[i];
+ trEl('trail-readiness').textContent=red?'🔴 Aplaza la sesión. Descansa o pasea si lo toleras.':green?'🟢 Sesión prevista si toleras el impacto sin síntomas.':'🟠 Precaución. Camina en terreno fácil y revisa Recuperación antes de trotar.';
+ trEl('trail-warm').innerHTML=trailWarmup(flat).replace(/<h3>.*?<\/h3>/,'');
+ trEl('trail-work').innerHTML='<strong>'+work+'</strong><p>'+(flat?'Camina también tras el último intervalo. Total con calentamiento y vuelta a la calma: '+(14+p[0]*(p[1]+p[2])/60)+' min.':'Baja andando y recupera la respiración antes de repetir.')+'</p>'+blocks(guide(flat,i));
+ trEl('trail-cool').textContent=(flat?6:5)+' minutos caminando a ritmo cómodo.';
+ trEl('trail-mark').textContent=done?'Desmarcar sesión realizada':'Marcar sesión realizada';
+ return true;
 }
 function navTo(id,title){
   if(id==='ciclo') setTimeout(renderPrograma,50);
@@ -5192,7 +5277,7 @@ function navTo(id,title){
   if(btn) btn.classList.add('active');
 }
 function goTo(id,btn,fromHoy){
-  if(id==='ciclo') refreshTrailPicker();
+  if(id==='ciclo') programTab(!!activeTrail());
   if(id==='cal'){
     calDiaSeleccionado=hoyLocal();
     calYear=Number(calDiaSeleccionado.slice(0,4));
@@ -5530,7 +5615,7 @@ function boyleOpenPanels(root){
 
 function trailRecovery(){const p=boyleRecovery();return {level:p.level,lumbar:p.lumbar,confidence:p.confidence,label:p.label};}
 const renders={
-  trail(){const f=document.getElementById("trail-frame");if(!f.getAttribute("src"))f.src="./trail.html?v=14";else try{f.contentWindow.recovery()}catch(e){}},
+  trail(){const f=document.getElementById("trail-frame");if(!f.getAttribute("src"))f.src="./trail.html?v=15";else try{f.contentWindow.reloadTrail();f.contentWindow.recovery()}catch(e){}},
   recup(){ renderRecup(); },
   hoy(){
     // Autocorregir el día del ciclo desde la fecha de anclaje SIEMPRE que se muestre Hoy —
@@ -5582,6 +5667,7 @@ const renders={
     try{renderBannerConflictos();}catch(e){}
     try{checkSalud();}catch(e){}  },
   entreno(){
+    if(renderTrailWorkout())return;
     restoreTimer();
     const recoveryPlan=boyleOwner?boyleRecovery():null;
     document.getElementById("boyle-training").innerHTML=recoveryPlan?boyleTrainingHtml(recoveryPlan):"";

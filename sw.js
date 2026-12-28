@@ -1,8 +1,8 @@
 // Cada versión conserva juntos el HTML y sus módulos locales.
-const CACHE='entreno-boyle-vEXT_101r2';
+const CACHE='entreno-boyle-vEXT_101r3';
 const CATALOG='./warmup_catalog.json?v=099r1';
-const TRAIL='./trail.html?v=14';
-const CORE=['./index.html','./manifest.json',CATALOG,'./sync-panel.js?v=092r1','./vault.js?v=089r2',
+const TRAIL='./trail.html?v=15';
+const CORE=['./index.html','./manifest.json',CATALOG,'./trail-plan.js?v=1','./sync-panel.js?v=092r1','./vault.js?v=089r2',
   './activity-manager.js?v=85r1','./activity-manager-ui.js?v=85r1','./recovery2.js?v=096r1',
   './warmup.js?v=099r1','./recovery-ui.js?v=096r1','./energy-balance.js?v=85r1','./body-composition.js?v=85r1'];
 

@@ -24,8 +24,8 @@ def decode_zip(raw):
     decoder = Decoder(Stream.from_byte_array(data))
     if not decoder.check_integrity():
         raise ValueError("invalid FIT integrity")
-    messages, errors = decoder.read(convert_datetimes_to_dates=False)
-    if errors:
+    messages, errors = Decoder(Stream.from_byte_array(data)).read(convert_datetimes_to_dates=False)
+    if errors or not messages:
         raise ValueError("invalid FIT decoding")
     return messages
 

@@ -1,0 +1,137 @@
+/* Trail Garmin Calendar beta: exact date/slot, explicit choice, no automatic progression. */
+const TrailLinkCore=(()=>{
+  const days=[2,4,9,12];
+  const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+  const validSlot=s=>s&&Number.isInteger(s.cycle)&&s.cycle>=1&&s.cycle<=6&&Number.isInteger(s.attempt)&&s.attempt>=1&&days.includes(s.day);
+  const slot=s=>[s.cycle,s.attempt,s.day].join('-');
+  const clone=v=>JSON.parse(JSON.stringify(v));
+  function candidates(plan,rows,plans){
+    if(!plan||plan.link||!validSlot(plan)||!validDate(plan.date))return [];
+    const used=new Set(Object.values(plans).map(x=>x.link?.key).filter(Boolean));
+    const walking=plan.cycle<=2&&[4,12].includes(plan.day);
+    return (rows||[]).filter(r=>r.src==='G'&&r.counted===true&&!r.provisional&&r.date===plan.date&&
+       /^G#\d+$/.test(r.key)&&(r.cat==='carrera'||walking&&['caminata','senderismo'].includes(r.cat))&&
+       !used.has(r.key)&&!(plan.declined||[]).includes(r.key))
+       .sort((a,b)=>(a.start||0)-(b.start||0)||a.key.localeCompare(b.key));
+  }
+  function apply(state,event,rows=[]){
+    if(!state||typeof state!=='object'||Array.isArray(state)||!validDate(event.date))throw Error('Plan inválido');
+    const next=clone(state), p=next[event.date];
+    if(event.type==='plan'){
+      if(!validSlot(event))throw Error('Sesión inválida');
+      if(p&&slot(p)!==slot(event))throw Error('Ya hay otra sesión en esa fecha');
+      if(Object.values(next).some(s=>s.date!==event.date&&slot(s)===slot(event)))throw Error('Esta sesión ya tiene otra fecha. Quita el plan anterior primero.');
+      if(!p)next[event.date]={date:event.date,cycle:event.cycle,attempt:event.attempt,day:event.day,declined:[]};
+      return next;
+    }
+    if(!p||!validSlot(p))throw Error('No existe una planificación para la fecha');
+    if(event.type==='remove'){
+      if(p.link)throw Error('Desvincula primero la actividad');
+      delete next[event.date];return next;
+    }
+    if(event.type==='undo'){if(p.link)delete p.link;return next;}
+    const r=candidates(p,rows,next).find(x=>x.key===event.key);
+    if(!r)throw Error('La actividad ya no es una candidata confirmada');
+    if(event.type==='decline'){p.declined=[...new Set([...(p.declined||[]),r.key])];return next;}
+    if(event.type!=='link'||!['complete','partial'].includes(event.completion))throw Error('Decisión inválida');
+    p.link={key:r.key,completion:event.completion,linkedAt:event.at};
+    return next;
+  }
+  function completed(plans,cycle,attempt,day){return Object.values(plans||{}).some(p=>p.cycle===cycle&&p.attempt===attempt&&p.day===day&&p.link?.completion==='complete');}
+  function linked(plans,cycle,attempt,day){return Object.values(plans||{}).find(p=>p.cycle===cycle&&p.attempt===attempt&&p.day===day&&p.link)||null;}
+  return {validDate,validSlot,candidates,apply,completed,linked};
+})();
+const TrailLinkUI=(()=>{
+  let owner=null,plans={},ready=false,busy=false,error='';
+  const node=(tag,text)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;return a;};
+  const get=id=>document.getElementById(id);
+  const label=p=>'MC '+p.cycle+' · Día '+p.day+' · '+([4,12].includes(p.day)?'B Cuestas':'A Carrera');
+  const isOwner=()=>owner&&owner===boyleOwner&&owner===fbUser?.uid;
+  const sensorsReady=()=>ActivityUI.isReady()&&r2Files.gar&&r2Files.fit&&!r2Files.gar.error&&!r2Files.fit.error&&!r2Errors.gar&&!r2Errors.fit;
+  function connect(uid){if(uid===owner)return;owner=uid;plans={};ready=false;busy=false;error='';refresh();}
+  function receive(value,confirmed){
+    if(!isOwner()||!confirmed){ready=false;refresh();return;}
+    if(value!=null&&(typeof value!=='object'||Array.isArray(value))){ready=false;error='Formato de planes no válido';refresh();return;}
+    plans=value||{};ready=true;error='';refresh();
+  }
+  function button(text,fn){const b=node('button',text);b.type='button';b.className='bkbtn';b.disabled=!ready||busy;b.onclick=fn;return b;}
+  async function mutate(event){
+    if(!isOwner()||!ready||busy||!navigator.onLine){error='Necesitas conexión y sesión confirmada.';refresh();return;}
+    const uid=owner;busy=true;error='';refresh();
+    try{
+      const ref=fbDb.collection(FB_COL_V2).doc(uid);
+      const result=await fbDb.runTransaction(async tx=>{
+        const snap=await tx.get(ref);
+        if(!snap.exists||uid!==owner||uid!==fbUser?.uid)throw Error('Sesión cambiada');
+        const actual=snap.data()||{};
+        let rows=[];
+        if(['link','decline'].includes(event.type)){
+          if(!sensorsReady())throw Error('Espera a que Garmin y Fitbit estén confirmados');
+          rows=ActivityManager.forward(r2Files.gar.dias,r2Files.fit.dias,actual.activityManager||{},ST.actividadesFitbitOcultas||[]).rows;
+        }
+        const next=TrailLinkCore.apply(actual.trailGarminPlanV1||{},event,rows);
+        tx.update(ref,{trailGarminPlanV1:next});
+        return next;
+      });
+      if(uid===owner){plans=result;refresh();}
+    }catch(e){if(uid===owner)error='No se ha cambiado el plan. '+(String(e.message||'').includes('actividad')?'Vuelve a sincronizar o resuelve duplicidades.':'Comprueba fecha, sesión y conexión.');}
+    finally{if(uid===owner){busy=false;refresh();}}
+  }
+  function planDate(){
+    const day=Number(get('trail-pick')?.value),s=trailState(),date=get('trail-link-date')?.value;
+    if(!TrailLinkCore.validDate(date)||!TrailLinkCore.validSlot({cycle:s.cycle,attempt:s.attempt,day})){error='Elige la fecha y la sesión.';refresh();return;}
+    if(!confirm('Planificar '+label({cycle:s.cycle,day})+' para '+date+'? No modifica las demás sesiones.'))return;
+    mutate({type:'plan',date,cycle:s.cycle,attempt:s.attempt,day});
+  }
+  function renderBox(box,onlyToday=false){
+    if(!box)return;box.replaceChildren();
+    if(!isOwner())return;
+    box.append(node('h3',onlyToday?'Trail · actividad Garmin':'Trail · calendario Garmin'));
+    if(!ready){box.append(node('p','Esperando planificación privada confirmada.'));return;}
+    if(error)box.append(node('p',error));
+    let entries=Object.values(plans).filter(p=>TrailLinkCore.validDate(p.date)&&TrailLinkCore.validSlot(p)).sort((a,b)=>a.date.localeCompare(b.date));
+    if(onlyToday)entries=entries.filter(p=>p.date===hoyLocal());
+    if(!entries.length){box.append(node('p',onlyToday?'No hay sesión Trail planificada para hoy.':'No hay sesiones Trail programadas.'));return;}
+    const rows=sensorsReady()?ActivityUI.data().rows:[];
+    for(const p of entries.slice(-32)){
+      const section=node('section');section.style.cssText='padding:10px 0;border-top:1px solid var(--border,#465063)';
+      section.append(node('strong',p.date+' · '+label(p)));
+      if(p.link){
+        section.append(node('p',p.link.completion==='complete'?'✅ Garmin vinculado · realizada':'🟠 Garmin vinculado · parcial'));
+        section.append(button('Desvincular',()=>{if(confirm('Desvincular sin borrar el original de Garmin?'))mutate({type:'undo',date:p.date});}));
+      }else{
+        const hits=TrailLinkCore.candidates(p,rows,plans);
+        if(!sensorsReady())section.append(node('p','Esperando Garmin, Fitbit y decisiones de duplicados.'));
+        else if(!hits.length)section.append(node('p','Sin actividad Garmin compatible confirmada.'));
+        else for(const r of hits){
+          const fmt=(v,u)=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:2})+' '+u:'—';
+          const hour=Number.isFinite(r.start)?new Date(r.start).toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'}):'';
+          section.append(node('p','Garmin · '+hour+' · '+fmt(r.km,'km')+' · '+fmt(r.min,'min')+' · '+fmt(r.hr,'lpm')));
+          for(const [text,completion] of [['Vincular completa','complete'],['Vincular parcial','partial']]){
+            section.append(button(text,()=>{if(confirm('Vincular esta actividad como '+(completion==='complete'?'realizada':'parcial')+'? No avanza el microciclo.'))mutate({type:'link',date:p.date,key:r.key,completion,at:Date.now()});}));
+          }
+          section.append(button('No corresponde',()=>mutate({type:'decline',date:p.date,key:r.key})));
+        }
+        if(!onlyToday)section.append(button('Quitar planificación',()=>{if(confirm('¿Quitar solo esta planificación?'))mutate({type:'remove',date:p.date});}));
+      }
+      box.append(section);
+    }
+  }
+  function refresh(){
+    if(typeof document==='undefined')return;
+    const date=get('trail-link-date');if(date&&!date.value&&typeof hoyLocal==='function')date.value=hoyLocal();
+    const b=get('trail-link-plan');if(b)b.disabled=!ready||busy;
+    renderBox(get('trail-links-program'));renderBox(get('trail-links-calendar'));renderBox(get('trail-links-today'),true);
+    if(document.getElementById('tab-trail')?.getAttribute('aria-pressed')==='true'&&typeof refreshTrailPicker==='function'){
+      // Do not change the manually selected day as a side effect of a sync.
+      const pick=get('trail-pick'),prior=pick?.value;
+      refreshTrailPicker();
+      if(prior&&Array.from(pick.options).some(o=>o.value===prior)){pick.value=prior;trailPreview();}
+    }
+    if(document.getElementById('s-entreno')?.classList.contains('trail-mode')&&typeof renderTrailWorkout==='function')renderTrailWorkout();
+  }
+  const done=(c,a,d)=>TrailLinkCore.completed(plans,c,a,d);
+  const linked=(c,a,d)=>TrailLinkCore.linked(plans,c,a,d);
+  return {connect,receive,refresh,planDate,done,linked};
+})();
+if(typeof module!=='undefined')module.exports=TrailLinkCore;

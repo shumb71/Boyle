@@ -46,3 +46,57 @@ const initial=()=>L.apply({},p());
  assert.equal(L.candidates(a[day],excluded.rows,a).length,0);
 }
 console.log('Trail Garmin calendar: 4 suites verified (dates, partial/complete, duplicate/undo, Activity Manager).');
+
+{
+ const manual={'1-1-4':{date:day,type:'B'},'1-1-2':{date:other,type:'A'},'1-1-9':{date:day,type:'A'},'9-1-4':{date:day},'1-1-7':{date:day},'<script>':{date:day}};
+ const plan=initial(), entries=L.calendarEntries(plan,manual,day);
+ assert.deepEqual(entries.map(e=>[e.day,e.status,e.source]),[[4,'complete','manual'],[9,'complete','manual']]);
+ assert.equal(entries[0].planned,true);
+ const partial=L.apply(plan,{type:'link',date:day,key:'G#1',completion:'partial',at:10},[r('G#1')]);
+ const p=L.calendarEntries(partial,manual,day);
+ assert.deepEqual([p[0].status,p[0].source,p[0].manual],['partial','garmin',true]);
+ let complete=L.apply(partial,{type:'undo',date:day});
+ assert.equal(L.calendarEntries(complete,{},day)[0].status,'planned');
+ complete=L.apply(complete,{type:'link',date:day,key:'G#1',completion:'complete',at:11},[r('G#1')]);
+ assert.equal(L.calendarEntries(complete,{},day)[0].status,'complete');
+ assert.equal(L.calendarEntries({},manual,other).length,1);
+ assert.equal(L.calendarEntries({},manual,'2026-02-31').length,0);
+ assert.equal(L.calendarEntries({}, {},day).length,0);
+ const badge=L.calendarBadges(p);
+ assert.match(badge,/MC1<br>D4 ◐/);assert.match(badge,/orange-bg/);
+ assert.match(L.calendarBadges(L.calendarEntries(complete,{},day)),/D4 ✓/);
+ assert.match(L.calendarBadges(L.calendarEntries(plan,{},day)),/D4 ○/);
+ assert.equal(L.calendarBadges([]),'');
+ assert.equal(L.calendarEntries({[day]:{...plan[day],date:other}}, {}, day).length,0);
+ console.log('Trail calendar V107: manual, available dates, planned/partial/complete, no inference, undo, and badges verified.');
+}
+
+{
+ // Ejecutar el mismo controlador de la app con un DOM mínimo y datos ficticios.
+ const vm=require('node:vm'),fs=require('node:fs');
+ class Node {
+   constructor(tag){this.tagName=tag;this.children=[];this.style={};this.hidden=false;this.dataset={};this.classList={contains:()=>false};}
+   append(...nodes){this.children.push(...nodes)}
+   replaceChildren(...nodes){this.children=nodes}
+   get textContent(){return (this.text||'')+this.children.map(n=>n.textContent||'').join(' ')}
+   set textContent(s){this.text=s}
+ }
+ const detail=new Node('div'), gridBadge=new Node('div'), cell=new Node('div'), cal=new Node('div'), calDetail=new Node('div');
+ cal.classList={contains:()=>true};cell.dataset.fecha=day;cell.querySelector=()=>gridBadge;
+ const elements={'cal-det-trail':detail,'s-cal':cal,'cal-detalle':calDetail};
+ const doc={createElement:tag=>new Node(tag),getElementById:id=>elements[id]||null,querySelectorAll:()=>[cell],querySelector:()=>cell};
+ const ctx={document:doc,window:{TrailPlan:{plans:[[6,30,90,8,30]],fmt:n=>n+' s'}},boyleOwner:'owner',fbUser:{uid:'owner'},trailState:()=>({completed:{'1-1-9':{date:other,type:'A'}}}),ActivityUI:{isReady:()=>false},r2Files:{},r2Errors:{}};
+ vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync(require.resolve('../trail-garmin-link.js'),'utf8')+';globalThis.UI=TrailLinkUI;',ctx);
+ ctx.UI.connect('owner');
+ ctx.UI.receive(initial(),true);
+ assert.match(gridBadge.innerHTML,/D4 ○/);assert.match(detail.textContent,/MC 1 · Día 4 · B · Cuestas/);assert.match(detail.textContent,/Trabajo previsto/);
+ const confirmed=L.apply(initial(),{type:'link',date:day,key:'G#1',completion:'complete',at:10},[r('G#1')]);
+ ctx.UI.receive(confirmed,true);
+ assert.match(gridBadge.innerHTML,/D4 ✓/);assert.match(detail.textContent,/Actividad Garmin vinculada/);
+ ctx.UI.renderCalendarDay(other);
+ assert.match(detail.textContent,/Día 9/);assert.match(detail.textContent,/manualmente/);
+ ctx.UI.renderCalendarDay('2026-01-05');assert.equal(detail.hidden,true);
+ ctx.boyleOwner=null;ctx.fbUser=null;ctx.UI.connect(null);assert.equal(gridBadge.innerHTML,'');assert.equal(detail.hidden,true);
+ console.log('Trail calendar V107 UI: real refresh, selected detail, manual source, and logout verified.');
+}

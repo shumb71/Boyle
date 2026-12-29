@@ -38,3 +38,17 @@ jobs:
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
         run: python -m sensors.ingest garmin
+      - name: Instalar decodificador FIT oficial (opcional)
+        if: ${{ vars.BOYLE_TRAIL_FIT_ENABLED == 'true' && vars.BOYLE_TRAIL_FIT_RULES_VERIFIED == 'true' }}
+        continue-on-error: true
+        run: python -m pip install garmin-fit-sdk==21.223.0
+      - name: Sincronizar resultados de tramos privados (opcional)
+        if: ${{ vars.BOYLE_TRAIL_FIT_ENABLED == 'true' && vars.BOYLE_TRAIL_FIT_RULES_VERIFIED == 'true' }}
+        continue-on-error: true
+        env:
+          BOYLE_PROJECT_ID: entreno-pro
+          BOYLE_TRAIL_FIT_ENABLED: 'true'
+          BOYLE_TRAIL_FIT_RULES_VERIFIED: 'true'
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: python -m sensors.garmin_trail_ingest

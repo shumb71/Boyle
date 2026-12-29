@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno_V101">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V101 · 22/12/2026</title>
+<title>Entreno_V103-GPS-beta.1 · 29/12/2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -22,7 +22,7 @@
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=096r1"></script>
 <script src="./warmup.js?v=099r1"></script>
-<script src="./recovery-ui.js?v=096r1"></script>
+<script src="./recovery-ui.js?v=fitbeta1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
 <style>
 .eb{font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--text);margin:14px 0}
@@ -746,7 +746,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 })();
 </script>
-<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=1"></script>
+<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=1"></script><script src="./trail-fit-ui.js?v=beta1"></script>
 <style>
 #s-ciclo.trail-mode > :not(.ph,.trail-tabs,#trail-program),
 #s-ciclo.trail-mode > .ph span,
@@ -1047,7 +1047,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <strong id="trail-preview"></strong>
       <p id="trail-progress"></p>
       <button class="bkbtn bkimp" onclick="openTrailDay()">Abrir en Entreno</button>
-      <button class="bkbtn" style="margin-top:8px" onclick="navTo('trail','Trail PRO')">Consultar plan y cambiar microciclo</button>
+      <button class="bkbtn" style="margin-top:8px" onclick="navTo('trail','Trail PRO')">Consultar plan y cambiar microciclo</button><hr><h3>Garmin · Comparar cuestas (beta)</h3><button class="bkbtn" onclick="TrailFitUI.open()">Consultar mis tramos</button> <button class="bkbtn" onclick="TrailFitUI.demo()">Ver ejemplo ficticio</button><div id="trail-fit-output" aria-live="polite"></div>
     </section>
     <button type="button" class="bkbtn" onclick="navTo('programa-completo','Programa completo')">Ver las 12 semanas</button>
 
@@ -5454,7 +5454,7 @@ function boyleConnectRecovery(user){
     if(typeof SyncPanel!=='undefined')SyncPanel.reset();
     delete r2Files.fit; delete r2Files.gar;delete r2Errors.fit;delete r2Errors.gar}
   boyleOwner = user?.uid || null;
-  ActivityUI.connect(boyleOwner);
+  ActivityUI.connect(boyleOwner);TrailFitUI.clear();
   Warmup.connect(boyleOwner);
   boyleViewedDate = null;
   boyleRemote = {};
@@ -11579,7 +11579,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V103', APP_RELEASE_DATE='24/12/2026';
+const APP_VERSION='Entreno_V103-GPS-beta.1', APP_RELEASE_DATE='29/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

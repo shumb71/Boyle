@@ -66,6 +66,7 @@ def process(client, refs, reports, selected):
 
 def write_both(client, refs_doc, reports_doc, refs_snap, reports_snap, refs, reports):
     batch=client.batch()
+    expected=[]
     now=datetime.now(timezone.utc).isoformat()
     for doc,snap,data in (
         (refs_doc,refs_snap,{"schema":SCHEMA,"segments":refs}),
@@ -75,7 +76,11 @@ def write_both(client, refs_doc, reports_doc, refs_snap, reports_snap, refs, rep
         if not snap.exists:
             raise ValueError("private document not seeded by owner")
         batch.update(doc,payload,option=client.write_option(last_update_time=snap.update_time))
+        expected.append((doc,payload['payload']))
     batch.commit()
+    for doc,body in expected:
+        if doc.get().get('payload')!=body:
+            raise ValueError('private write verification failed')
 
 
 def run():
@@ -108,7 +113,12 @@ def run():
         if ok:
             write_both(db,ref_doc,report_doc,sr,sp,refs,reports)
     # Logs contain status only (no activity identifiers or route data).
-    print("TRAIL_FIT_SYNC_OK" if not failed else "TRAIL_FIT_SYNC_PARTIAL")
+    print("TRAIL_FIT_WRITE_VERIFIED" if ok else "TRAIL_FIT_NO_NEW_DATA")
+    if ok and any(r.get("segments") for r in reports.values()):
+        print("TRAIL_FIT_MATCHED_SEGMENT_AVAILABLE")
+    if failed:
+        print("TRAIL_FIT_SYNC_PARTIAL")
+        raise RuntimeError("some FIT downloads pending")
 
 
 if __name__=="__main__":

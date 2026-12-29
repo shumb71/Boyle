@@ -1,0 +1,62 @@
+name: Garmin Trail FIT beta - pruebas sin escritura
+on:
+  push:
+    branches: ['beta/garmin-fit-tramos']
+    paths: ['.github/workflows/garmin_trail_beta_test.yml', 'sensors/garmin_trail_fit.py', 'sensors/garmin_trail_ingest.py', 'tests/garmin_trail_fit_test.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'shumb71/Boyle' && github.ref == 'refs/heads/beta/garmin-fit-tramos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install garminconnect==0.3.22 garmin-fit-sdk==21.223.0
+      - name: Pruebas sintéticas y sintaxis
+        run: |
+          python -m unittest discover -s tests -p garmin_trail_fit_test.py -v
+          node --check trail-fit-ui.js
+          node --check recovery-ui.js
+          node --check sw.js
+      - name: Probar FIT real en memoria sin guardar ni publicar datos
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import contextlib, io, logging, os, sys
+          from garminconnect import Garmin
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from sensors.garmin_trail_fit import decode_zip, compare_activity
+          phase='login'
+          try:
+              logging.disable(logging.CRITICAL)
+              with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+                  client=Garmin(email=os.environ['GARMIN_EMAIL'],password=os.environ['GARMIN_PASSWORD'])
+                  client.login()
+                  phase='list_today'
+                  day=datetime.now(ZoneInfo('Europe/Madrid')).date().isoformat()
+                  candidates=[a for a in client.get_activities_by_date(day,day) if a.get('activityId') and 'running' in a.get('activityType',{}).get('typeKey','').lower()]
+                  if not candidates:
+                      raise ValueError('no candidate')
+                  activity=max(candidates,key=lambda x:x.get('startTimeGMT') or '')
+                  phase='download'
+                  raw=client.download_activity(str(activity['activityId']),Garmin.ActivityDownloadFormat.ORIGINAL)
+                  phase='decode'
+                  messages=decode_zip(raw)
+                  phase='match'
+                  refs,report=compare_activity(messages,[])
+                  if not report['gps_samples'] or not any(len(s['reps'])>=2 for s in report['segments']):
+                      raise ValueError('no repeated directed segment')
+              print('FIT_TRAIL_BETA_REAL_OK')
+          except Exception:
+              print('FIT_TRAIL_BETA_FAILED_'+phase.upper())
+              sys.exit(1)
+          PY

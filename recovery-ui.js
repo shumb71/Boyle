@@ -1,5 +1,5 @@
 async function r21ReadSensor(owner,provider){
- if(!owner||owner!==boyleOwner||owner!==fbUser?.uid||!['garmin','fitbit'].includes(provider))throw Error('Sesión incorrecta')
+ if(!owner||owner!==boyleOwner||owner!==fbUser?.uid||!['garmin','fitbit','garmin_fit_report'].includes(provider))throw Error('Sesión incorrecta')
  const ref=fbDb.collection(FB_COL_V2).doc(owner).collection('sensores').doc(provider)
  let timer
  try{

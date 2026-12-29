@@ -80,22 +80,29 @@ class TrailTest(unittest.TestCase):
         class Snapshot:
             def __init__(self, exists):
                 self.exists=exists; self.update_time=42
+        class Doc:
+            def __init__(self): self.data={}
+            def get(self): return self.data
         class Batch:
             def __init__(self): self.ops=[]; self.committed=False
-            def update(self,ref,payload,option): self.ops.append((ref,option))
-            def commit(self): self.committed=True
+            def update(self,ref,payload,option): self.ops.append((ref,payload,option))
+            def commit(self):
+                self.committed=True
+                for ref,payload,_ in self.ops: ref.data=payload
         class DB:
             def __init__(self): self.b=Batch()
             def batch(self): return self.b
             def write_option(self,last_update_time): return last_update_time
         with self.assertRaises(ValueError): load(Snapshot(False),{})
-        db=DB()
-        with self.assertRaises(ValueError): write_both(db,'reference','report',Snapshot(True),Snapshot(False),[],{})
+        db=DB(); ref=Doc(); report=Doc()
+        with self.assertRaises(ValueError): write_both(db,ref,report,Snapshot(True),Snapshot(False),[],{})
         self.assertFalse(db.b.committed)
         db=DB()
-        write_both(db,'reference','report',Snapshot(True),Snapshot(True),[],{})
+        write_both(db,ref,report,Snapshot(True),Snapshot(True),[],{})
         self.assertTrue(db.b.committed)
-        self.assertEqual(db.b.ops,[('reference',42),('report',42)])
+        self.assertEqual([(r,opt) for r,_,opt in db.b.ops],[(ref,42),(report,42)])
+        self.assertIn('segments',ref.data['payload'])
+        self.assertIn('activities',report.data['payload'])
 
 if __name__=="__main__":
     unittest.main()

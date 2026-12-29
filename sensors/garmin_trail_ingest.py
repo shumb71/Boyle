@@ -1,0 +1,128 @@
+"""Optional private Trail FIT importer. Never writes the original FIT or full route."""
+import contextlib
+import io
+import json
+import logging
+import os
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from .garmin_trail_fit import compare_activity, decode_zip, SCHEMA
+
+MAX_PAYLOAD = 850000
+MAX_PER_RUN = 8
+
+
+def dumps(doc):
+    payload = json.dumps(doc, allow_nan=False, ensure_ascii=False, separators=(",",":"))
+    if len(payload.encode("utf-8")) > MAX_PAYLOAD:
+        raise ValueError("private storage capacity")
+    return {"payload":payload}
+
+
+def load(snapshot, default):
+    if not snapshot.exists:
+        raise ValueError("private document not seeded by owner")
+    value=json.loads(snapshot.get("payload"))
+    if value.get("schema")!=SCHEMA:
+        raise ValueError("unsupported schema")
+    return value
+
+
+def choose(client, existing, today):
+    """Recent running/walking only; no automatic historic backfill."""
+    selected={}
+    for ago in range(4):
+        day=(today-timedelta(days=ago)).isoformat()
+        for a in client.get_activities_by_date(day,day):
+            ident=str(a.get("activityId",""))
+            kind=a.get("activityType",{}).get("typeKey","").lower()
+            if re.fullmatch(r"[0-9]+",ident) and ident not in existing and (
+                "running" in kind or kind in ("walking","hiking")
+            ):
+                selected[ident]=(day,kind)
+    return list(selected.items())[:MAX_PER_RUN]
+
+
+def process(client, refs, reports, selected):
+    """Per activity atomic in-memory update. Failed downloads remain eligible for retry."""
+    ok=failed=0
+    for ident,(day,kind) in selected:
+        try:
+            raw=client.download_activity(ident,client.ActivityDownloadFormat.ORIGINAL)
+            next_refs,report=compare_activity(decode_zip(raw),refs)
+            new={"activity_id":ident,"date":day,"type":kind,**report}
+            next_reports={**reports,ident:new}
+            # Never replace previous reports with a partial payload.
+            dumps({"schema":SCHEMA,"segments":next_refs})
+            dumps({"schema":SCHEMA,"activities":next_reports})
+            refs,reports=next_refs,next_reports
+            ok+=1
+        except Exception:
+            failed+=1
+    return refs,reports,ok,failed
+
+
+def write_both(client, refs_doc, reports_doc, refs_snap, reports_snap, refs, reports):
+    batch=client.batch()
+    expected=[]
+    now=datetime.now(timezone.utc).isoformat()
+    for doc,snap,data in (
+        (refs_doc,refs_snap,{"schema":SCHEMA,"segments":refs}),
+        (reports_doc,reports_snap,{"schema":SCHEMA,"updated_at":now,"activities":reports}),
+    ):
+        payload=dumps(data)
+        if not snap.exists:
+            raise ValueError("private document not seeded by owner")
+        batch.update(doc,payload,option=client.write_option(last_update_time=snap.update_time))
+        expected.append((doc,payload['payload']))
+    batch.commit()
+    for doc,body in expected:
+        if doc.get().get('payload')!=body:
+            raise ValueError('private write verification failed')
+
+
+def run():
+    # Separate gate: requires explicit release and verification of deployed rules.
+    if os.getenv("BOYLE_TRAIL_FIT_ENABLED")!="true" or os.getenv("BOYLE_TRAIL_FIT_RULES_VERIFIED")!="true":
+        print("TRAIL_FIT_DISABLED")
+        return
+    from google.cloud import firestore
+    from garminconnect import Garmin
+    if os.getenv("GITHUB_ACTIONS")=="true":
+        uid,=re.findall(r"user\.uid !== '([A-Za-z0-9]{20,64})'",Path("index.html").read_text())
+    else:
+        uid=os.environ["BOYLE_OWNER_UID"]
+    if not re.fullmatch(r"[A-Za-z0-9]{20,64}",uid):
+        raise ValueError("invalid owner")
+    db=firestore.Client(project=os.environ["BOYLE_PROJECT_ID"])
+    # Private sensor documents: reference coordinates are never sent to the browser.
+    base=db.collection("usuarios_v2").document(uid).collection("sensores")
+    ref_doc=base.document("garmin_fit_ref")
+    report_doc=base.document("garmin_fit_report")
+    sr,sp=ref_doc.get(),report_doc.get()
+    refs=load(sr,{"schema":SCHEMA,"segments":[]})["segments"]
+    reports=load(sp,{"schema":SCHEMA,"activities":{}})["activities"]
+    logging.disable(logging.CRITICAL)
+    with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+        g=Garmin(email=os.environ["GARMIN_EMAIL"],password=os.environ["GARMIN_PASSWORD"])
+        g.login()
+        selected=choose(g,reports,datetime.now(ZoneInfo("Europe/Madrid")).date())
+        refs,reports,ok,failed=process(g,refs,reports,selected)
+        if ok:
+            write_both(db,ref_doc,report_doc,sr,sp,refs,reports)
+    # Logs contain status only (no activity identifiers or route data).
+    print("TRAIL_FIT_WRITE_VERIFIED" if ok else "TRAIL_FIT_NO_NEW_DATA")
+    if ok and any(r.get("segments") for r in reports.values()):
+        print("TRAIL_FIT_MATCHED_SEGMENT_AVAILABLE")
+    if failed:
+        print("TRAIL_FIT_SYNC_PARTIAL")
+        raise RuntimeError("some FIT downloads pending")
+
+
+if __name__=="__main__":
+    try:
+        run()
+    except Exception:
+        raise SystemExit("TRAIL_FIT_SYNC_FAILED") from None

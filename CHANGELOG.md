@@ -1,3 +1,11 @@
+## Entreno_V105 · 29/12/2026 · Garmin Trail Analytics
+
+- Descarga automática del FIT original y decodificación con Garmin FIT SDK. Conserva solo referencias compactas y resultados derivados en documentos privados separados; no publica GPX/FIT ni coordenadas.
+- Programa → Trail: compara pasadas ascendentes con vueltas registradas sobre puertas fijas. Los informes muestran tiempo, FC y potencia; reconoce dirección, rechaza cruces dudosos y no inventa datos ausentes.
+- Planificar Trail por fecha; Hoy y Calendario ofrecen candidatos Garmin tras confirmar las dos fuentes y resolver duplicidades. Vincular completa/parcial, rechazar y deshacer sin avanzar automáticamente el microciclo. El registro local anterior queda intacto.
+- Versión, título, manifiesto y caché coherentes. El sincronizador normal no depende del paso FIT opcional. V104 de evaluación funcional permanece separado.
+- Validación: pruebas sintéticas y descarga real de una actividad, con ocho pasadas reconocidas. Pendientes: verificación de la primera sincronización privada y comparación con una segunda fecha real.
+
 ## vEXT_085 · Boyle Energy Balance 1.0
 
 - Nutrición y Calendario muestran el gasto diario por fuente, la ingesta guardada y las sesiones reconciliadas. Garmin aporta el total y las activas. La parte no activa se estima por diferencia dentro del mismo dispositivo.

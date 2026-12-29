@@ -1,6 +1,6 @@
 {
-  "name": "Entreno_V103-GPS-beta.2",
-  "short_name": "Entreno_V103-GPS-beta.2",
+  "name": "Entreno_V105",
+  "short_name": "Entreno_V105",
   "description": "Programa de entrenamiento Boyle",
   "start_url": "./index.html",
   "display": "standalone",

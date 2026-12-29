@@ -1,6 +1,6 @@
 import unittest
 from datetime import date
-from sensors.garmin_trail_fit import compare_activity, match, interval_candidates, records, SEMICIRCLES
+from sensors.garmin_trail_fit import compare_activity, match, interval_candidates, records, SEMICIRCLES, lap_details
 from sensors.garmin_trail_ingest import choose, process, dumps, load, write_both
 from unittest.mock import patch
 
@@ -103,6 +103,40 @@ class TrailTest(unittest.TestCase):
         self.assertEqual([(r,opt) for r,_,opt in db.b.ops],[(ref,42),(report,42)])
         self.assertIn('segments',ref.data['payload'])
         self.assertIn('activities',report.data['payload'])
+
+    def test_full_lap_and_recovery(self):
+        msg={"lap_mesgs":[
+            {"start_time":100,"total_timer_time":30,"total_elapsed_time":30,"total_distance":100,"avg_running_cadence":85,"avg_fractional_cadence":.5,"intensity":"active","avg_power":350,"avg_heart_rate":135},
+            {"start_time":130,"total_timer_time":90,"total_elapsed_time":90,"intensity":"recovery"},
+            {"start_time":220,"total_timer_time":30,"total_elapsed_time":30,"intensity":"active","total_distance":95}],
+            "record_mesgs":[{"timestamp":130,"heart_rate":150},{"timestamp":190,"heart_rate":125}]}
+        result=lap_details(msg)
+        self.assertEqual(result["details_count"],2)
+        a,b=result["full_laps"]
+        self.assertEqual(a["seconds"],30)
+        self.assertEqual(a["cadence_spm"],171)
+        self.assertEqual(a["hr_drop_60"],25)
+        self.assertIsNone(b["hr_drop_60"])
+        self.assertIsNone(b["power_w"])
+        self.assertNotIn("position_lat",str(result))
+
+    def test_enrichment_preserves_previous_segment_aggregates(self):
+        class Fake:
+            class ActivityDownloadFormat: ORIGINAL=1
+            def get_activities_by_date(self,*_):return [{"activityId":1,"activityType":{"typeKey":"trail_running"}}]
+            def download_activity(self,i,fmt): return b"mock"
+        f=Fake(); old={"1":{"activity_id":"1","date":"2026-01-01","type":"trail_running","segments":[{"segment_id":"C0001","mean_s":17}],"gps_samples":50}}
+        refs=[{"id":"C0001"}]
+        selected=choose(f,old,date(2026,1,1))
+        self.assertEqual(len(selected),1)
+        with patch("sensors.garmin_trail_ingest.decode_zip",return_value=make_activity()):
+            next_ref,reports,ok,bad=process(f,refs,old,selected)
+        self.assertEqual((ok,bad),(1,0))
+        self.assertEqual(refs,next_ref)
+        self.assertEqual(reports["1"]["segments"],old["1"]["segments"])
+        self.assertEqual(reports["1"]["gps_samples"],50)
+        self.assertEqual(reports["1"]["details_version"],2)
+        self.assertEqual(choose(f,reports,date(2026,1,1)),[])
 
 if __name__=="__main__":
     unittest.main()

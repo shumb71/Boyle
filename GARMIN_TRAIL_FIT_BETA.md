@@ -1,6 +1,6 @@
-# Entreno PRO · Garmin Trail FIT beta.2 (29/12/2026)
+# Entreno PRO · Garmin Trail FIT V105 (29/12/2026)
 
-Rama de desarrollo, no desplegar en producción sin autorización y revisión de reglas.
+Publicación V105 autorizada por el propietario el 29/12/2026. V104 se reserva para la evaluación funcional que está en una rama independiente.
 Base: 545626869cb6ede5615c5131a1eb12cccae75874.
 
 ## Alcance
@@ -9,11 +9,11 @@ Base: 545626869cb6ede5615c5131a1eb12cccae75874.
 - Detecta repeticiones ascendentes dentro de vueltas activas registradas, 10–180 s, al menos 3 m de ascenso. No inventa vueltas ni divide automáticamente una actividad sin marcadores.
 - Repite la medición entre dos puertas fijas (60 m si la geometría lo permite); exige dirección, continuidad, al menos cinco muestras interiores y tolerancia provisional de 12 m. Una referencia nueva exige dos coincidencias. Una coincidencia ambigua no se asigna.
 - El informe compara tiempo, FC y potencia en el tramo común y conserva el historial por actividad. Los tiempos se interpolan entre muestras; el GPS y la altitud no son medidas topográficas ni cronometraje certificado.
-- La vista de Programa → Trail tiene consulta privada, ejemplo ficticio y planificación de fecha. Hoy/Calendario muestran candidatas Garmin confirmadas después de las dos sincronizaciones; respeta exclusiones y duplicados, permite elegir completa/parcial, rechazar y deshacer. El vínculo vive en trailGarminPlanV1 del documento privado del propietario; la transacción protege contra dobles asignaciones. No se toca el historial local existente ni se avanza automáticamente de microciclo. El completado confirmado aparece en Programa y Entreno principal; el visor Trail independiente todavía conserva su estado local anterior.
+- La vista de Programa → Trail tiene consulta privada y planificación de fecha. El ejemplo ficticio queda en el fichero de demostración. Hoy/Calendario muestran candidatas Garmin confirmadas después de las dos sincronizaciones; respeta exclusiones y duplicados, permite elegir completa/parcial, rechazar y deshacer. El vínculo vive en trailGarminPlanV1 del documento privado del propietario; la transacción protege contra dobles asignaciones. No se toca el historial local existente ni se avanza automáticamente de microciclo. El completado confirmado aparece en Programa y Entreno principal; el visor Trail independiente todavía conserva su estado local anterior.
 - No conserva FIT ni recorridos completos. Guarda una referencia geográfica compacta de la cuesta en un documento separado y los informes sin coordenadas.
 
 ## Puerta de seguridad (pendiente antes de habilitar)
-El sincronizador actual conserva sus pasos. El paso nuevo es opcional, con dos variables explícitas de repositorio desactivadas por defecto: BOYLE_TRAIL_FIT_ENABLED y BOYLE_TRAIL_FIT_RULES_VERIFIED. No activar todavía. No se toca la regla ni el estado de Firebase real desde esta rama.
+El sincronizador actual conserva sus pasos. Tras la revisión de las reglas y la preparación de ambos documentos por el propietario, el paso FIT se habilita en main con BOYLE_TRAIL_FIT_ENABLED y BOYLE_TRAIL_FIT_RULES_VERIFIED verdaderos. Es opcional y no impide la sincronización normal si falla. Los documentos se verificaron contra lecturas anónimas (HTTP 403). La lectura del informe con su usuario real y la persistencia se deben comprobar durante la publicación; no se ampliaron permisos IAM.
 
 Validar las reglas de Firestore **realmente desplegadas** antes de publicar:
 - usuarios_v2/{uid}/sensores/garmin_fit_ref: el cliente no debe poder leer ni escribir (solo servicio servidor autorizado).
@@ -30,4 +30,4 @@ La comparación no sustituye evaluación de esfuerzo ni autoriza entrenar.
 - python -m unittest discover -s tests -p garmin_trail_fit_test.py
 - La prueba real anterior descargó y reconoció ocho pasadas (run 52535836270); las pruebas actuales son solo sintéticas para no repetir accesos personales. node tests/trail-garmin-link.cjs verifica fechas, parciales, deduplicación, deshacer y no avance.
 - La validez entre fechas reales queda pendiente de una segunda salida comparable.
-- El visor ficticio no conecta a Firebase. No ejecutar el index de la rama con historial real sin la revisión de permisos y guardado.
+- El visor ficticio no conecta a Firebase. Al publicar, comprobar que el navegador muestra V105, que el usuario puede leer el informe y que no se ha modificado su historial.

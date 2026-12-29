@@ -207,7 +207,7 @@ dialog.fx::backdrop{background:rgba(8,21,31,.64)}
 dialog.fx .top{padding:9px 16px;position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--border)}
 .fx .chip{display:inline-block;background:var(--bg3);padding:4px 8px;border-radius:7px;font-size:12px;margin:0 0 7px}
 .fx .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
-.fx .tabs button{flex:1;padding:8px 6px;font-size:13px}
+.fx .tabs button{flex:1 1 43%;padding:8px 6px;font-size:13px}
 .fx .tabs [aria-pressed=true]{background:var(--green-bg);color:var(--green-text);border-color:currentColor}
 .fx .result{border-left:3px solid var(--border2);margin:12px 0;padding-left:13px}
 .fx .result small{margin:4px 0}
@@ -241,7 +241,7 @@ const actions={
  arms:['Deslizamiento de brazos','Tumbado con las rodillas flexionadas, desliza los brazos hacia arriba sin arquear la espalda. Haz 6 repeticiones cómodas.','floor_slide','Comprueba si las costillas se mantienen estables en la misma posición.']
 };
 const map={C01:['ankle','squat','squat'],C02:['hinge','hinge'],C03:['balance','balance'],H01:['arms','arms'],T01:['ankle','ankle']};
-const names={...Object.fromEntries(Object.entries(tests).map(([id,t])=>[id,t.nombre])),END:'Vuelta a la calma'};
+const names={...Object.fromEntries(Object.entries(tests).map(([id,t])=>[id,t.nombre])),END:'Vuelta a la calma',FLARE:'Episodio lumbar'};
 const observed=(id,k)=>['Cómodo y controlado',...(choices[id]||[]),'Molestia o dolor','No concluyente'][k]||'Sin dato';
 const reactions=['Mejor','Igual','Peor'];
 const safety='Si aparece dolor, hormigueo, inestabilidad o pérdida de fuerza, para. Ante debilidad nueva o progresiva pide atención médica urgente. Con dolor lumbar y pérdida de sensibilidad perineal, cambios de control urinario o intestinal o síntomas en ambas piernas, acude a urgencias.';
@@ -252,13 +252,207 @@ const key=()=>owner()?'boyle:assessment:1:'+encodeURIComponent(owner()):null;
 const fmt=d=>d.split('-').reverse().join('/');
 const plus=(day,n)=>fechaMasDias(day,n);
 let dialog,scope,day,tab='home',current='',fail=false,notice='',storageVersion='';
+// Esquemas de posición propios. La figura no mide ángulos ni representa una amplitud objetivo.
+const visuals={
+ C01:[
+ ['M77 46L77 80 78 109 78 138 97 138','M77 48L89 67 95 85',77,29],
+ ['M83 61L57 98 99 104 86 138 105 138','M83 62L109 64 132 64',92,46],
+ 'Apertura habitual','Baja sin carga','Mira si mantienes todo el pie apoyado sin desplazar la pelvis.'],
+ C02:[
+ ['M111 83L60 83 63 134 22 134','M111 83L113 110 114 138 127 138',129,81],
+ ['M94 93L36 111 64 134 22 134','M94 93L107 115 118 138 131 138',111,89],
+ 'Cuatro apoyos','Cadera atrás','Fija las manos. Termina el recorrido antes de perder el control de la espalda.'],
+ C03:[
+ ['M80 48L80 86M72 86H88M72 86L68 138 57 138M88 86L92 138 103 138','M80 49L57 63 43 84M80 49L103 63 117 84',80,30],
+ ['M72 48L72 86M64 86H80M64 86L68 138 57 138M80 86L102 106 103 123 114 123','M72 49L52 62 38 84M72 49L95 63 109 84',72,30],
+ 'Apoyo estable','Un pie libre','Ten una encimera al alcance. Si necesitas agarrarte, termina y anota el tiempo.'],
+ T01:[
+ ['M56 59L51 99 101 99 101 138 122 138M51 99L48 136 12 136','M56 60L85 72 109 68',61,41],
+ ['M95 60L83 101 135 104 101 138 122 138M83 101L62 136 22 136','M95 60L117 72 135 64',105,45],
+ 'Pie cerca de la pared','Rodilla hacia la pared','Mide del dedo gordo a la pared. El talón permanece apoyado y la rodilla sigue la línea del pie.'],
+ H01:[
+ ['M97 127L56 127 74 87 36 83','M97 127L96 78',114,124],
+ ['M97 127L56 127 74 87 36 83','M97 127L134 93',114,124],
+ 'Rodillas cómodas','Brazos hacia atrás','Mantén las costillas quietas y los codos extendidos. No intentes tocar el suelo a toda costa.']
+};
+function diagram(id){
+ const g=visuals[id];
+ if(!g)return '';
+ const pose=([body,arms,x,y],i)=>`<g transform="translate(${i*166+1} 0)">
+ <rect width="159" height="152" rx="13" fill="#ecf4f3"/>
+ <path d="M10 142H149" stroke="#90b3b0" stroke-width="2"/>
+ ${id==='T01'?'<path d="M140 18V142" stroke="#67818e" stroke-width="3"/><path d="M122 146H139M122 143v6m17-6v6" stroke="#087e6b" stroke-width="2"/>':''}
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${body}" stroke="#193d54" stroke-width="9"/>
+ <circle cx="${x}" cy="${y}" r="11" fill="#193d54"/><path d="${arms}" stroke="#087d6c" stroke-width="7"/></g>
+ </g>`;
+ return '<figure style="margin:12px 0"><svg viewBox="0 0 328 153" style="width:100%;display:block;max-height:210px" role="img" aria-label="'+esc(g.slice(2).join('. '))+'">'+pose(g[0],0)+pose(g[1],1)+'</svg><div class="row" style="text-align:center;margin:6px 0;font-size:12px"><b>1 · '+g[2]+'</b><b>2 · '+g[3]+'</b></div><figcaption class="muted">'+g[4]+'</figcaption></figure>';
+}
+const variations={
+ ankle:['Acerca el pie a la pared. Haz 3 avances cortos con apoyo por lado.','Separa un poco el pie y mantén el talón apoyado. Conserva las 5 repeticiones.'],
+ squat:['Usa una silla más alta y ayúdate con ambas manos. Haz 3 repeticiones.','Usa la misma silla y reduce la ayuda de las manos. Conserva las 5 repeticiones.'],
+ hinge:['Acércate a la pared y apoya una mano en una encimera. Haz 3 ensayos.','Aléjate ligeramente de la pared manteniendo el control. Repite 5 veces, sin peso.'],
+ balance:['Usa ambas manos y desplaza mínimamente el peso 3 veces por lado.','Mantén los dos pies apoyados y reduce a una mano el apoyo en la encimera. Repite 4 veces por lado.'],
+ arms:['Acorta el recorrido y realiza 3 deslizamientos sin elevar las costillas.','Amplía solo un poco el recorrido si controlas las costillas. Conserva las 6 repeticiones.']
+};
+function ladder(k){
+ const [easy,hard]=variations[k];
+ return '<details><summary>Cómo facilitarlo o progresar</summary><p><b>Más fácil</b> · '+easy+'</p><p><b>Progresión</b> · '+hard+'</p><small>Ensaya solo una variante. Progresa cuando sea cómoda y controlada, sin empeorar al día siguiente. Cambia una sola variable. Si hay dolor, detente y revisa la situación antes de repetir.</small></details>';
+}
+const triggers=['Sin relación clara','Sentadilla','Bisagra o peso muerto','Cargada o movimiento explosivo','Trabajo unilateral','Carrera o cuestas','Tiempo sentado','Otra actividad'];
+const timings=['Sin precisar','Antes de entrenar','Durante el esfuerzo','Al terminar','Al día siguiente','En reposo'];
+const shifts=['Sin dato','Mañana','Tarde','Noche','Libre'];
+function picker(key,label,values,selected=0){
+ return '<label>'+label+'<select name="'+key+'">'+values.map((x,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+x+'</option>').join('')+'</select></label>';
+}
+function flareLog(a){
+ const all=a.filter(r=>r.id==='FLARE');
+ const recentFlares=all.filter(r=>r.date>=plus(today(),-89)&&r.date<=today());
+ const days=new Set(recentFlares.map(r=>r.date)).size;
+ const ranking=triggers.map((name,i)=>[name,recentFlares.filter(r=>r.trigger===i).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+ const summary=days?'<div class="panel"><div class="kicker">Últimos 90 días</div><div class="metric">'+(days===1?'1 día con episodios':days+' días con episodios')+'</div>'+ranking.map(([t,n])=>'<div class="bar"><span>'+t+'</span><b>'+(n===1?'1 registro':n+' registros')+'</b></div>').join('')+'<small>Son coincidencias. Sin contar también los días sin molestias, no se puede estimar el riesgo de un ejercicio.</small></div>':'';
+ let shift=0,sleep='';
+ try{
+  const d=boyleRecovery().d;
+  shift=({Manana:1,'Mañana':1,Tarde:2,Noche:3,Libre:4})[d.turn]||0;
+  if(Number.isFinite(d.sueno_total_min)&&d.sueno_total_min>0&&d.sueno_total_min<=1440)sleep=d.sueno_total_min;
+ }catch{}
+ return '<h3>Episodios lumbares</h3>'+summary+
+  '<p>Registra el comienzo de un episodio, aunque no hayas entrenado. Para el día siguiente utiliza el seguimiento.</p>'+block(safety,'caution')+
+  '<form data-flare><label>Fecha de inicio<input type="date" name="date" required min="2000-01-01" max="'+today()+'" value="'+today()+'"></label>'+
+  picker('trigger','Actividad cercana al inicio',triggers)+picker('phase','Cuándo lo notaste',timings)+
+  '<div class="row"><label>Dolor de 0 a 10<input type="number" step="1" min="0" max="10" name="score" required></label><label>Carga en kg, opcional<input type="number" step="0.1" min="0" max="1000" name="kg"></label></div>'+
+  '<div class="row">'+picker('shift','Turno',shifts,shift)+'<label>Sueño en minutos<input name="sleep" type="number" min="0" step="1" max="1440" value="'+sleep+'"></label></div><small>Si están disponibles, se proponen el turno y el sueño de hoy. Comprueba los datos antes de guardar.</small>'+
+  '<label>Zona, ejercicio y qué lo alivió<input name="note" maxlength="150" placeholder="Lado, series, cambios o duración"></label>'+
+  '<button class="primary wide">Guardar episodio</button><small>Si empezó hoy, se priorizará la pausa en Recovery. El registro no determina una causa ni sustituye una valoración.</small></form><h3>Episodios registrados</h3>'+history(all);
+}
+function flareText(r){
+ return esc(triggers[r.trigger])+' · '+esc(timings[r.phase])+' · dolor '+r.score+'/10<small>'+[r.kg!=null?r.kg+' kg':'',r.shift?'Turno · '+shifts[r.shift]:'',r.sleep!=null?'Sueño · '+Math.floor(r.sleep/60)+' h '+r.sleep%60+' min':''].filter(Boolean).join(' · ')+'</small>';
+}
+function saveFlare(form){
+ const data=new FormData(form),num=k=>data.get(k)===''?null:Number(data.get(k));
+ const row={uid:newId(),date:data.get('date'),id:'FLARE',choice:0,values:[],pain:true,note:String(data.get('note')||'').trim().slice(0,150),
+ trigger:num('trigger'),phase:num('phase'),shift:num('shift'),score:num('score'),kg:num('kg'),sleep:num('sleep')};
+ if(!validRow(row)||row.date>today())return alert('Comprueba la fecha y las medidas del episodio.');
+ notice=row.date===today()?'Episodio guardado. Prioriza la pausa hoy.':'Episodio anterior guardado.';
+ update(a=>[row,...a]);
+}
+const newId=()=>Date.now().toString(36)+(globalThis.crypto?.randomUUID?.()||'');
+const idOK=s=>typeof s==='string'&&/^[a-z0-9-]{1,60}$/.test(s);
+const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+const range=(n,max)=>Number.isFinite(n)&&n>=0&&n<=max;
+const dateOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&plus(d,0)===d;
+function validRow(r){
+ if(!r||!Object.hasOwn(names,r.id)||!idOK(r.uid)||!dateOK(r.date)||!Array.isArray(r.values)||typeof r.pain!=='boolean'||(r.id!=='END'&&typeof r.note!=='string')||r.note?.length>150)return false;
+ if(r.review!=null?(!int(r.review,2)||r.reviewDate!==plus(r.date,1)):r.reviewDate!=null)return false;
+ if(r.id==='FLARE')return !r.values.length&&r.pain&&r.choice===0&&int(r.trigger,triggers.length-1)&&int(r.phase,timings.length-1)&&int(r.score,10)&&int(r.shift,4)&&(r.sleep==null||int(r.sleep,1440))&&(r.kg==null||range(r.kg,1000));
+ if(r.id==='END')return !r.values.length&&int(r.choice,2)&&r.pain===(r.choice===2);
+ if(!choices[r.id]||!int(r.choice,choices[r.id].length+2)||r.pain!==(r.choice===choices[r.id].length+1))return false;
+ const f=fields[r.id];
+ return (f&&r.choice<=choices[r.id].length)?r.values.length===f[1]&&r.values.every(v=>range(v,f[2])):!r.values.length;
+}
+function state(data){
+ if(Array.isArray(data))data={schema:2,rows:data,removed:[]};
+ if(!data||data.schema!==2||!Array.isArray(data.rows)||!Array.isArray(data.removed)||!data.removed.every(idOK)||!data.rows.every(validRow))throw Error('Datos incompatibles');
+ const unique=new Set([...data.rows.map(x=>x.uid),...data.removed]);
+ if(unique.size!==data.rows.length+data.removed.length)throw Error('Identificadores repetidos');
+ return data;
+}
+function local(raw){return state(JSON.parse(raw??'[]'))}
+function merged(a,b,restore=false){
+ const removed=new Set(restore?a.removed:[...a.removed,...b.removed]),rows=new Map();
+ for(const r of [...a.rows,...b.rows]){
+  if(removed.has(r.uid))continue;
+  const old=rows.get(r.uid);
+  if(!old){rows.set(r.uid,r);continue}
+  if(restore)continue;
+  const {review,reviewDate,...x}=old,{review:y,reviewDate:z,...other}=r;
+  if(JSON.stringify(x)!==JSON.stringify(other))throw Error('Conflicto de registros');
+  // Se conserva siempre la respuesta más prudente si dos dispositivos difieren.
+  if((y??-1)>(review??-1))rows.set(r.uid,r);
+ }
+ const sorted=Array.from(rows.values()).sort((x,y)=>y.date.localeCompare(x.date)||y.uid.localeCompare(x.uid));
+ return state({schema:2,rows:sorted,removed:Array.from(removed)});
+}
+function transfers(){
+ if(typeof Vault==='undefined')return '<small>En la demo se omiten las copias privadas y la conexión a Firebase.</small>';
+ return '<details><summary>Copias y sincronización</summary><p>Solo incluye evaluaciones, episodios y seguimientos. Usa la misma cuenta y clave en ambos dispositivos. Conserva la clave fuera de la app. Sin ella no podrás abrir los datos cifrados.</p>'+
+ '<label>Clave de al menos 12 caracteres<input type="password" id="fx-key" autocomplete="new-password"></label><label>Repetir clave<input type="password" id="fx-repeat" autocomplete="new-password"></label>'+
+ button('Descargar copia cifrada','backup','wide')+
+ '<label>Copia cifrada de evaluaciones<input type="file" accept=".json,application/json" id="fx-restore"></label>'+button('Restaurar solo datos que faltan','import','wide')+
+ '<p>La sincronización manual combina los registros con Firebase y propaga las eliminaciones. Púlsala también en el otro dispositivo. El historial local permanece en este navegador.</p>'+
+ button('Sincronizar ahora con mi cuenta','sync','wide')+'<p role="status" id="fx-state"></p></details>';
+}
+let busy=false;
+async function transfer(mode){
+ if(busy||!valid())return;
+ const initial=storageVersion,uid=owner(),k=scope;
+ const field=id=>dialog.querySelector('#fx-'+id),status=field('state');
+ const pass=field('key').value;
+ if(pass.length<12||pass!==field('repeat').value){status.textContent='Introduce dos veces la misma clave de al menos 12 caracteres.';return}
+ const file=field('restore').files?.[0];
+ const guard=()=>{
+  if(!valid()||scope!==k||uid!==owner()||localStorage.getItem(k)!==initial||!dialog.open||!status.isConnected)throw Error('Sesión o datos modificados. Vuelve a abrir el historial.');
+ };
+ const decrypt=async text=>state(await Vault.readAssessment(text,pass,uid));
+ const seal=async data=>{
+  const box=await Vault.writeAssessment(data,pass,uid);
+  if(JSON.stringify(await decrypt(box))!==JSON.stringify(data))throw Error('La verificación de la copia ha fallado.');
+  return box;
+ };
+ busy=true;status.textContent='Verificando…';
+ field('key').value='';field('repeat').value='';
+ try{
+  guard();
+  const a=local(initial);
+  if(mode==='backup'){
+   if(!a.rows.length)throw Error('No hay registros para guardar.');
+   const text=await seal(a);guard();
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+   link.download='Entreno_Evaluacion_'+day+'.json';
+   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+   status.textContent='Copia verificada. Comprueba el archivo en Descargas.';return;
+  }
+  let result;
+  if(mode==='import'){
+   if(!file||file.size>15000000)throw Error('Selecciona una copia válida de menos de 15 MB.');
+   const b=await decrypt(await file.text());guard();
+   result=merged(a,b,true);
+   const count=result.rows.length-a.rows.length;
+   if(!count){status.textContent='Sin registros nuevos. Se respetan los datos actuales y las eliminaciones.';return}
+   if(!confirm('¿Añadir '+count+' registros locales que faltan sin reemplazar los actuales?')){status.textContent='Restauración cancelada.';return}
+  }else if(mode==='sync'){
+   if(!navigator.onLine||!fbDb||fbAuth?.currentUser?.uid!==uid)throw Error('Comprueba la conexión y tu cuenta.');
+   if(!confirm('¿Combinar este historial privado con el de tu cuenta de Firebase? Se enviará cifrado. Los registros eliminados se quitarán en ambos dispositivos al sincronizar.')){status.textContent='Sincronización cancelada.';return}
+   const ref=fbDb.collection(FB_COL_V2).doc(uid).collection('evaluacion').doc('v1');
+   result=await fbDb.runTransaction(async tx=>{
+    guard();
+    const snap=await tx.get(ref);
+    const b=snap.exists?await decrypt(snap.data().box):state([]);
+    const joined=merged(a,b);
+    if(!joined.rows.length&&!joined.removed.length)return joined;
+    const box=await seal(joined);
+    if(box.length>940000)throw Error('El historial supera el tamaño de sincronización. Guarda una copia cifrada local.');
+    guard();
+    if(fbAuth.currentUser?.uid!==uid)throw Error('La cuenta ha cambiado.');
+    tx.set(ref,{box});return joined;
+   });
+  }else return;
+  guard();
+  localStorage.setItem(k,JSON.stringify(result));
+  notice=(mode==='import'?'Restauración local completada':'Sincronización completada')+' · '+result.rows.length+' registros.';
+  show();refresh();
+ }catch(e){
+  if(status.isConnected)status.textContent=e.code==='permission-denied'?'Firebase no permite sincronizar las evaluaciones. Usa la copia cifrada.':e.code?'No se pudo completar la operación. Revisa la conexión y el espacio disponible.':String(e.message||'Operación no completada.');
+ }finally{busy=false}
+}
+
 function read(){
  const k=key();
  if(!k)return [];
  try{
   const raw=localStorage.getItem(k);
-  const a=JSON.parse(raw||'[]');
-  if(!Array.isArray(a)||a.some(r=>!r||!Object.hasOwn(names,r.id)||typeof r.uid!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r.date)||!Array.isArray(r.values)))throw Error();
+  const a=local(raw).rows;
   fail=false;
   return a;
  }catch{fail=true;return []}
@@ -271,7 +465,10 @@ function update(change){
  try{
   if(storageVersion!==localStorage.getItem(scope)){notice='Los registros cambiaron. Revisa los datos antes de guardar.';return show()}
   const next=change(a);
-  localStorage.setItem(scope,JSON.stringify(next));
+  const gone=a.filter(r=>!next.some(x=>x.uid===r.uid)).map(r=>r.uid);
+  const old=local(storageVersion);
+  const packet=state({schema:2,rows:next,removed:[...old.removed,...gone]});
+  localStorage.setItem(scope,JSON.stringify(packet));
  }catch{return alert('No se pudo guardar. Comprueba el espacio disponible y los permisos del navegador.')}
  show();refresh();
 }
@@ -307,7 +504,7 @@ function feedback(r){
  if(r.choice>choices[id].length)return block('Resultado no concluyente. Revisa la postura y las condiciones. No se propone ninguna corrección.','caution');
  if(!home.includes(id))return block('Revisa el resultado con quien supervisó la prueba. Acordad qué práctica toleras, la dosis y cuándo repetirla. No se prescribe a partir de una marca aislada.','caution');
  const a=actions[map[id][r.choice-1]];
- return block('<b>Práctica opcional · '+a[0]+'</b><p>'+a[1]+'</p><p>'+a[3]+' Si empeoras, detente. Si es más cómodo, conserva esta variante sin aumentar la carga.</p>','caution');
+ return block('<b>Práctica opcional · '+a[0]+'</b><p>'+a[1]+'</p><p>'+a[3]+' Si empeoras, detente. Si es más cómodo, conserva esta variante sin aumentar la carga.</p>','caution')+ladder(map[id][r.choice-1]);
 }
 function ready(){
  if(!owner()||pause()||fail||Warmup.response(today()).active)return false;
@@ -323,11 +520,11 @@ function measure(r){
 }
 function history(a){
  return a.map((r,j)=>{
-  const prior=a.slice(j+1).find(p=>p.id===r.id&&p.values.length&&!p.pain);
-  const label=r.id==='END'?reactions[r.choice]:observed(r.id,r.choice);
+  const prior=r.values.length?a.slice(j+1).find(p=>p.id===r.id&&p.values.length&&!p.pain):null;
+  const label=r.id==='FLARE'?'':r.id==='END'?reactions[r.choice]:observed(r.id,r.choice);
   const delta=prior&&r.values.length&&!r.pain?r.values.map((v,i)=>{const d=v-prior.values[i];return (d>0?'+':'')+d.toLocaleString('es-ES',{maximumFractionDigits:2})}).join(' / '):'';
   const review=follow(r)?'<p><b>¿Cómo estás hoy respecto a ayer?</b></p><div class="bar">'+reactions.map((t,i)=>button(t,'review:'+r.uid+':'+i)).join('')+'</div>':r.review!=null?'<small>Día siguiente · '+esc(reactions[r.review])+'</small>':'';
-  return '<div class="result"><small>'+fmt(r.date)+' · '+esc(names[r.id])+'</small><b>'+esc(label)+'</b>'+measure(r)+(delta?'<small>Cambio desde '+fmt(prior.date)+' · '+delta+' '+fields[r.id][0]+' · solo comparable con el mismo montaje</small>':'')+(r.note?'<p>'+esc(r.note)+'</p>':'')+review+button('Eliminar','delete:'+r.uid,'link remove')+'</div>';
+  return '<div class="result"><small>'+fmt(r.date)+' · '+esc(names[r.id])+'</small><b>'+(r.id==='FLARE'?flareText(r):esc(label))+'</b>'+measure(r)+(delta?'<small>Cambio desde '+fmt(prior.date)+' · '+delta+' '+fields[r.id][0]+' · solo comparable con el mismo montaje</small>':'')+(r.note?'<p>'+esc(r.note)+'</p>':'')+review+button('Eliminar','delete:'+r.uid,'link remove')+'</div>';
  }).join('')||'<p>Aún no hay registros.</p>';
 }
 function list(ids,rows){
@@ -342,7 +539,7 @@ function detail(id,rows){
  const band='<span class="chip">'+id+' · '+t.acceso+'</span><h2>'+esc(t.nombre)+'</h2>';
  const info='<details><summary>Fuente y límites</summary><p>'+esc(t.fuente)+'</p><p>'+esc(t.limite)+'</p><p>'+esc(t.contraste)+'</p><small>RM · Rebuilding Milo. SB · The Squat Bible. UB · Ultimate Back Fitness and Performance. LD · Low Back Disorders. LF · Lombalgie. B26 · Boyle, 3.ª edición de 2026.</small></details>';
  if(restricted.includes(id))return band+block('Solo consulta. '+(id==='C10'?'Prueba de fuerza con carga para deportistas familiarizados. Requiere entrenador.':'Requiere valoración sanitaria. No la realices por tu cuenta.'),'caution')+'<h3>Qué se observa</h3><p>'+esc(t.registro)+'</p>'+info;
- let body=band+(!pro&&!ready()?block('Solo consulta · registra observaciones previas sin realizar ahora la prueba.','caution'):'')+(pro?block('Solo para anotar un resultado obtenido con supervisión. No realices esta prueba en casa.','caution'):'<p class="muted">'+esc(t.material)+'</p><p>'+esc(t.protocolo)+'</p>')+'<p><b>Observa</b> · '+esc(t.registro)+'</p><small>'+esc(t.fin)+'</small>'+info;
+ let body=band+diagram(id)+(!pro&&!ready()?block('Solo consulta · registra observaciones previas sin realizar ahora la prueba.','caution'):'')+(pro?block('Solo para anotar un resultado obtenido con supervisión. No realices esta prueba en casa.','caution'):'<p class="muted">'+esc(t.material)+'</p><p>'+esc(t.protocolo)+'</p>')+'<p><b>Observa</b> · '+esc(t.registro)+'</p><small>'+esc(t.fin)+'</small>'+info;
  if(r){
   body+='<h3>Último registro · '+fmt(r.date)+'</h3><b>'+esc(observed(id,r.choice))+'</b>'+measure(r);
   if(ready()||pro||r.pain||r.review===2)body+=due(r)?block('Han pasado cuatro semanas. Repite la observación antes de usar la pauta anterior.','caution'):feedback(r);
@@ -358,7 +555,7 @@ function detail(id,rows){
 }
 function overview(a){
  const latest=recent(a),q=priority(a),pending=a.filter(follow);
- const tabs=[['home','En casa'],['pro','Supervisión'],['log','Historial']];
+ const tabs=[['home','En casa'],['pro','Supervisión'],['flare','Lumbar'],['log','Historial']];
  let s='<div class="kicker">Evaluación funcional · '+fmt(today())+'</div><h2>¿Qué quieres comprobar?</h2><p>Elige una prueba relacionada con el movimiento que te interesa. Puedes omitir cualquiera.</p>';
  if(pause(today(),a))s+=block('Molestias registradas. Pausa las pruebas y la fuerza hoy.','stop');
  else if(!ready())s+=block('Modo consulta. Comprueba tu valoración de hoy, la conexión y las indicaciones de Recovery antes de probar movimientos.','caution');
@@ -367,13 +564,15 @@ function overview(a){
  if(tab==='home'){
   if(pending.length)s+=button('Valorar cómo sigues · '+pending.length+' pendientes','tab:log','wide');
   s+='<p><b>'+latest.length+' de 5</b> con registro · Observaciones sin carga</p><p class="muted">Hazlas solo si te encuentras bien, con apoyo estable y dentro de un recorrido cómodo. Si aparece dolor, para. Repite en las mismas condiciones tras una práctica tolerada o revisa a las cuatro semanas.</p>'+list(home,a);
+ }else if(tab==='flare'){s+=flareLog(a)
  }else if(tab==='pro'){
   s+='<p>Registra únicamente resultados obtenidos con supervisión. Las fichas clínicas y de rendimiento son de consulta.</p>'+list(guided,a)+'<h3>Solo consulta</h3>'+list(restricted,a);
  }else{
   s+='<p>Compara cada prueba consigo misma. El cambio entre lados no indica por sí solo un problema. La revisión de sensaciones aparece al día siguiente.</p>'+history(a);
-  if(a.length)s+=button('Descargar registros · JSON','export','wide');
+  s+=transfers();
+  if(a.length)s+=button('Exportar JSON sin cifrar','export','wide');
  }
- return s+'<div class="line"></div><small>Guardado local por cuenta en este navegador. Fuera de la sincronización y de las copias generales. Las prácticas y el plazo de revisión son propuestas de la aplicación.</small>';
+ return s+'<div class="line"></div><small>Guardado por cuenta en este navegador. Las copias cifradas y la sincronización manual se gestionan desde Historial, aparte de las copias generales. Las prácticas y el plazo de revisión son propuestas de la aplicación.</small>';
 }
 function show(){
  if(!valid()){dialog?.close();return}
@@ -386,11 +585,12 @@ function show(){
 function submit(e){
  e.preventDefault();
  if(!valid()){dialog.close();return}
+ if(e.target.hasAttribute?.('data-flare'))return saveFlare(e.target);
  if(!choices[current])return;
  const f=new FormData(e.target),choice=Number(f.get('choice')),values=f.getAll('v'),pain=choice===choices[current].length+1;
  const skip=choice>choices[current].length;
  if(!skip&&values.some(v=>!v.trim()))return alert('Completa las medidas o selecciona «No concluyente».');
- const r={uid:Date.now().toString(36),date:today(),id:current,choice,values:skip?[]:values.map(Number),pain,note:String(f.get('note')||'').trim().slice(0,150)};
+ const r={uid:newId(),date:today(),id:current,choice,values:skip?[]:values.map(Number),pain,note:String(f.get('note')||'').trim().slice(0,150)};
  notice=pain?'Registrado. Pausa las pruebas y la fuerza hoy.':'Resultado guardado. Mañana podrás anotar cómo sigues.';
  update(a=>[r,...a]);
 }
@@ -411,14 +611,16 @@ function click(e){
   notice='Seguimiento guardado.';
   return update(a=>a.map(r=>r.uid===arg&&follow(r)?{...r,review:+num,reviewDate:today()}:r));
  }
+ if(['backup','sync','import'].includes(cmd))return transfer(cmd);
  if(cmd==='export'){
+  if(!confirm('Este archivo contiene datos de salud sin cifrar. ¿Quieres continuar?'))return;
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,records:read()},null,2)],{type:'application/json'}));
   link.download='Evaluaciones-'+today()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);return;
  }
  if(cmd==='finish'){
   notice='Sensaciones guardadas. Mañana podrás registrar la evolución.';
-  return update(a=>[{uid:Date.now().toString(36),date:day,id:'END',values:[],choice:+arg,pain:+arg===2},...a]);
+  return update(a=>[{uid:newId(),date:day,id:'END',values:[],choice:+arg,pain:+arg===2},...a]);
  }
  show();
 }
@@ -426,6 +628,12 @@ function open(mode='home'){
  if(!owner())return;
  if(!dialog){
   dialog=document.createElement('dialog');dialog.className='fx';dialog.setAttribute('aria-label','Evaluación funcional');
+  dialog.addEventListener('change',e=>{
+   const form=e.target.form;
+   if(form?.hasAttribute('data-flare')&&e.target.name==='date'){
+    form.elements.namedItem('shift').value='0';form.elements.namedItem('sleep').value='';
+   }
+  });
   dialog.addEventListener('click',click);dialog.addEventListener('submit',submit);
   dialog.addEventListener('close',()=>{dialog.replaceChildren();scope=null;notice=''});
   document.body.append(dialog);
@@ -460,12 +668,12 @@ function focus(c){
  const ids=c.blocks.flatMap(b=>b[1]);
  const same={ankle1:['ankle1','ankle'],floor_slide:['floor_slide','slide','wallslide'],hinge:['hinge','kickstand'],squat:['squat'],balance:['balance']}[id];
  const match=same.find(i=>ids.includes(i));
- return {label,cue,match,reason:names[q.r.id]+' · '+observed(q.r.id,q.r.choice)};
+ return {label,cue,match,variant:map[q.r.id][q.r.choice-1],reason:names[q.r.id]+' · '+observed(q.r.id,q.r.choice)};
 }
 function warm(c){
  const q=focus(c);
  if(!q)return '';
- return '<div class="fx">'+block('<div class="kicker">Según tus tests</div><b>'+esc(q.reason)+'</b><p>'+(q.match?'Prioriza la ficha marcada «Test» sin repetirla.':esc(q.label)+' · '+esc(q.cue))+'</p><small>Solo si es cómodo. Repite la observación con el mismo montaje y registra el cambio.</small>')+'</div>';
+ return '<div class="fx">'+block('<div class="kicker">Según tus tests</div><b>'+esc(q.reason)+'</b><p>'+(q.match?'Prioriza la ficha marcada «Test» sin repetirla.':esc(q.label)+' · '+esc(q.cue))+'</p><small>Solo si es cómodo. Repite la observación con el mismo montaje y registra el cambio.</small>')+ladder(q.variant)+'</div>';
 }
 function cool(dayName){
  const p=boyleRecovery();

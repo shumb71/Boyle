@@ -17,7 +17,7 @@ vm.createContext(w);
 for(const f of ['functional.js','recovery-ui.js'])vm.runInContext(src(f),w);
 w.r2Model=()=>({evaluate:()=>({lumbar:'clear',level,confidence:'Alta',d:{}})});
 const F=w.Functional,button=k=>d.clickFn({target:{closest:()=>({dataset:{fx:k}})}}),html=()=>d.innerHTML;
-let seq=0;w.Date={now:()=>++seq};
+let seq=0;w.Date={parse:Date.parse,now:()=>++seq};
 function record(id,choice,v=[],note=''){button('test:'+id);d.submitFn({preventDefault(){},target:{choice,note,v}})}
 F.paint();F.open();assert.equal((html().match(/class="entry"/g)||[]).length,5);
 button('tab:pro');assert.equal((html().match(/class="entry"/g)||[]).length,11);

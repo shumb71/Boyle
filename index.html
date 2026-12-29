@@ -17,11 +17,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="./sync-panel.js?v=092r1"></script>
-<script src="./vault.js?v=089r2"></script>
+<script src="./vault.js?v=104r2"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=096r1"></script>
-<script src="./functional.js?v=104r1"></script>
+<script src="./functional.js?v=104r2"></script>
 <script src="./warmup.js?v=104r1"></script>
 <script src="./recovery-ui.js?v=104r1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
@@ -729,7 +729,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=104r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=104r2',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;

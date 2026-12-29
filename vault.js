@@ -30,14 +30,25 @@ const Vault = (() => {
       await key(password,salt),encoder.encode(JSON.stringify(data)));
     return JSON.stringify({format,salt:encode(salt),iv:encode(iv),cipher:encode(new Uint8Array(cipher))});
   }
-  async function open(text,password,uid){
+  async function unpack(text,password,uid){
     const box=JSON.parse(text);check(box.format===format);
     const salt=decode(box.salt),iv=decode(box.iv);check(salt.length===16&&iv.length===12);
     let bytes;
     try{bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:encoder.encode(format+uid)},
       await key(password,salt),decode(box.cipher))}
     catch{throw Error('Contraseña o cuenta distinta, o archivo alterado.')}
-    return validate(clean(JSON.parse(decoder.decode(bytes))));
+    return clean(JSON.parse(decoder.decode(bytes)));
+  }
+  async function open(text,password,uid){
+    return validate(await unpack(text,password,uid));
+  }
+  function writeAssessment(data,password,uid){
+    return seal(data,password,'assessment-v1:'+uid);
+  }
+  async function readAssessment(text,password,uid){
+    const value=await unpack(text,password,'assessment-v1:'+uid);
+    check(value?.schema===2 && Array.isArray(value.rows) && Array.isArray(value.removed));
+    return value;
   }
   function validate(data){
     check(plain(data)&&plain(data.root)&&plain(data.local)&&Number.isFinite(Date.parse(data.created)));
@@ -299,6 +310,6 @@ const Vault = (() => {
     }catch(e){status.textContent=e.code==='permission-denied'?'Firebase no permite leer o guardar uno de los apartados de la copia.':e.name==='SyntaxError'?'Archivo JSON no válido.':e.message}
     finally{busy=false;el('progress').hidden=true;el('recover').value='';el('pass').value='';el('repeat').value=''}
   }
-  return {action,batches,reset,clean,validate,seal,open,plan,capture,apply,additions};
+  return {readAssessment,writeAssessment,action,batches,reset,clean,validate,seal,open,plan,capture,apply,additions};
 })();
 if(typeof module!=='undefined')module.exports=Vault;

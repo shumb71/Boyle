@@ -1,0 +1,81 @@
+name: Garmin FIT - prueba aislada
+on:
+  push:
+    branches: ['test/garmin-fit-probe']
+    paths: ['.github/workflows/garmin_fit_probe.yml']
+permissions: {}
+concurrency:
+  group: boyle-garmin-fit-probe
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'shumb71/Boyle' && github.ref == 'refs/heads/test/garmin-fit-probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install garminconnect==0.3.22
+      - name: Descargar un FIT y verificarlo sin guardar ni publicar datos
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import contextlib
+          import io
+          import logging
+          import os
+          import sys
+          import zipfile
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from garminconnect import Garmin
+
+          def crc16(data):
+              crc = 0
+              for byte in data:
+                  crc ^= byte
+                  for _ in range(8):
+                      crc = (crc >> 1) ^ (0xA001 if crc & 1 else 0)
+              return crc
+
+          def probe():
+              phase = 'login'
+              try:
+                  logging.disable(logging.CRITICAL)
+                  # Suppress library output, including any account or activity metadata.
+                  with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                      client = Garmin(email=os.environ['GARMIN_EMAIL'], password=os.environ['GARMIN_PASSWORD'])
+                      client.login()
+                      phase = 'list_today'
+                      today = datetime.now(ZoneInfo('Europe/Madrid')).date().isoformat()
+                      activities = client.get_activities_by_date(today, today)
+                      candidates = [a for a in activities if a.get('activityId') and 'running' in a.get('activityType', {}).get('typeKey', '').lower()]
+                      if not candidates:
+                          return 'FIT_PROBE_NO_RUNNING_ACTIVITY_TODAY'
+                      a = max(candidates, key=lambda x: x.get('startTimeGMT') or '')
+                      phase = 'download'
+                      raw = client.download_activity(str(a['activityId']), Garmin.ActivityDownloadFormat.ORIGINAL)
+                      phase = 'validate'
+                      if not isinstance(raw, bytes) or len(raw)>32*1024*1024:
+                          return 'FIT_PROBE_INVALID_DOWNLOAD'
+                      with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                          fits = [x for x in archive.infolist() if x.filename.lower().endswith('.fit') and not x.is_dir()]
+                          if len(fits)!=1 or fits[0].file_size>64*1024*1024:
+                              return 'FIT_PROBE_INVALID_ARCHIVE'
+                          data=archive.read(fits[0])
+                      if len(data)<14 or data[0] not in (12,14) or data[8:12]!=b'.FIT':
+                          return 'FIT_PROBE_INVALID_HEADER'
+                      size=data[0]+int.from_bytes(data[4:8], 'little')
+                      if len(data)!=size+2 or crc16(data)!=0:
+                          return 'FIT_PROBE_INVALID_CRC'
+                      return 'FIT_PROBE_OK'
+              except Exception:
+                  return 'FIT_PROBE_FAILED_' + phase.upper()
+
+          result=probe()
+          print(result)
+          sys.exit(0 if result=='FIT_PROBE_OK' else 1)
+          PY

@@ -160,5 +160,5 @@ const ActivityUI=(()=>{
   const value=button.dataset.remove?{date:day||hoyLocal(),label:button.getAttribute('aria-label').slice(7)}:false
   write({removed:{[key]:value}})
  })
- return {data,connect,receive,render,rows,list,removeButton}
+ return {data,connect,receive,render,rows,list,removeButton,isReady:()=>ready}
 })()

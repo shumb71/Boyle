@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 from sensors.garmin_trail_fit import compare_activity, match, interval_candidates, records, SEMICIRCLES
-from sensors.garmin_trail_ingest import choose, process, dumps
+from sensors.garmin_trail_ingest import choose, process, dumps, load, write_both
 from unittest.mock import patch
 
 def make_activity(offset=0, backwards=False, sparse=False, y=0, timings=(30,32,31)):
@@ -75,6 +75,27 @@ class TrailTest(unittest.TestCase):
         self.assertEqual(set(reports),{"1"})
         self.assertEqual([i for i,_ in choose(f,reports,date(2026,1,1))],["2"])
         self.assertNotIn("nodes",dumps({"activities":reports})["payload"])
+
+    def test_seed_required_and_update_only(self):
+        class Snapshot:
+            def __init__(self, exists):
+                self.exists=exists; self.update_time=42
+        class Batch:
+            def __init__(self): self.ops=[]; self.committed=False
+            def update(self,ref,payload,option): self.ops.append((ref,option))
+            def commit(self): self.committed=True
+        class DB:
+            def __init__(self): self.b=Batch()
+            def batch(self): return self.b
+            def write_option(self,last_update_time): return last_update_time
+        with self.assertRaises(ValueError): load(Snapshot(False),{})
+        db=DB()
+        with self.assertRaises(ValueError): write_both(db,'reference','report',Snapshot(True),Snapshot(False),[],{})
+        self.assertFalse(db.b.committed)
+        db=DB()
+        write_both(db,'reference','report',Snapshot(True),Snapshot(True),[],{})
+        self.assertTrue(db.b.committed)
+        self.assertEqual(db.b.ops,[('reference',42),('report',42)])
 
 if __name__=="__main__":
     unittest.main()

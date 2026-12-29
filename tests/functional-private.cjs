@@ -19,7 +19,7 @@ function browser(){
   navigator:{onLine:true},Vault,fbDb:mock,fbAuth:{currentUser:{uid}},FB_COL_V2:'users',fbUser:{uid},boyleOwner:uid,
   boylePending:{},boyleDraft:null,boyleSyncError:false,addEventListener(){},crypto:context.crypto,
   hoyLocal:()=>day,fechaMasDias:(s,n)=>{let t=new Date(s+'T12:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)},
-  localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)},FormData:class{constructor(el){this.get=k=>el[k]??''}},
+  localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)},
   Warmup:{response:()=>({})},boyleRecovery:()=>({lumbar:'clear',level:'good',d:{turn:'Noche',sueno_total_min:416}}),
   confirm:()=>true,alert:m=>{throw Error(m)},boyleRecoveryUI(){}};
  w.window=w;vm.createContext(w);vm.runInContext(src('functional.js'),w);
@@ -28,7 +28,7 @@ function browser(){
  const click=k=>modal.clickFn({target:{closest:()=>({dataset:{fx:k}})}});
  function flare(text){
   click('tab:flare');
-  modal.submitFn({preventDefault(){},target:{hasAttribute:()=>true,date:day,score:'3',trigger:'2',phase:'3',note:text,kg:'46',shift:'3',sleep:'416'}});
+  assert.equal(require('./functional-click.js')(modal,{date:day,score:'3',trigger:'2',phase:'3',note:text,kg:'46',shift:'3',sleep:'416'},'flare'),'');
   assert(F.pause());assert(modal.innerHTML.includes('1 días')||modal.innerHTML.includes('1 día'));
  }
  async function run(mode,password=phrase,file=null){

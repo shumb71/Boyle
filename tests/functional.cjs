@@ -9,7 +9,6 @@ const w={navigator:{onLine:true},document:{head:{append(){}},body:{append(el){d=
  get boyleOwner(){return uid},get fbUser(){return {uid}},boylePending:{},boyleDraft:null,boyleSyncError:false,addEventListener(){},
  hoyLocal:()=>day,fechaMasDias:add,boyleActiveRecoveryDate:()=>day,
  localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)},sessionStorage:{getItem:()=>null},
- FormData:class {constructor(o){this.get=k=>o[k];this.getAll=k=>o[k].map(String)}},
  getEjs:()=>['Bench Press'],getVarianteActual:x=>x,Warmup:{response:()=>({}),halted:()=>false},
  confirm:()=>true,alert:m=>{throw Error(m)},boyleRecoveryUI:()=>w.Functional.paint()};
 w.window=w;
@@ -17,11 +16,17 @@ vm.createContext(w);
 for(const f of ['functional.js','recovery-ui.js'])vm.runInContext(src(f),w);
 w.r2Model=()=>({evaluate:()=>({lumbar:'clear',level,confidence:'Alta',d:{}})});
 const F=w.Functional,button=k=>d.clickFn({target:{closest:()=>({dataset:{fx:k}})}}),html=()=>d.innerHTML;
+const save=require('./functional-click.js');
 let seq=0;w.Date={parse:Date.parse,now:()=>++seq};
-function record(id,choice,v=[],note=''){button('test:'+id);d.submitFn({preventDefault(){},target:{choice,note,v}})}
+function record(id,choice,v=[],note=''){button('test:'+id);assert.equal(save(d,{choice,note,v,supervised:['L02','L03'].includes(id)}),'')}
 F.paint();F.open();assert.equal((html().match(/class="entry"/g)||[]).length,5);
 button('tab:pro');assert.equal((html().match(/class="entry"/g)||[]).length,11);
-for(const id of ['C07','C08','C10','L04']){button('test:'+id);assert(!html().includes('<form>'))}
+for(const id of ['C07','C08','C10','L04']){button('test:'+id);assert(!html().includes('data-entry'))}
+button('test:T01');
+assert.match(save(d,{choice:'',v:['','']}),/Elige/);
+assert.match(save(d,{choice:2,v:[8,'']}),/derecha/);
+assert.equal(db.size,0);
+button('test:L02');assert.match(save(d,{choice:1,v:[30],supervised:false}),/supervisión/);
 record('T01',2,[9,7],'<img src=test>');assert(html().includes('&lt;img'));assert(!html().includes('<img src=test>'));
 const c={blocks:[['mov',['ankle1']]]};
 assert.equal(F.focus(c).match,'ankle1');assert.equal(F.focus({...c,easy:true}),null);

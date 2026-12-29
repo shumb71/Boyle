@@ -202,6 +202,13 @@ styles.textContent=`.fx{font:14px/1.48 system-ui,sans-serif;color:var(--text);ov
 .fx .wide{width:100%;margin:5px 0}
 .fx .muted{color:var(--text2);font-size:13px}
 .fx .sheet{padding:16px 18px 26px}
+.fx [hidden]{display:none!important}
+.fx [aria-invalid=true]{outline:2px solid #c33b36}
+.fx [data-error]{font-size:13px;font-weight:600;line-height:1.4;padding:9px}
+.fx [data-saved]{border:1px solid currentColor}
+.fx [data-saved] .bar{margin-top:12px}
+.fx [data-saved] .bar button{flex:1}
+.fx [data-entry] input{scroll-margin:90px}
 dialog.fx{position:fixed;inset:0;width:min(94vw,570px);height:auto;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--border);background:var(--bg);margin:auto;border-radius:20px;padding:0}
 dialog.fx::backdrop{background:rgba(8,21,31,.64)}
 dialog.fx .top{padding:9px 16px;position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--border)}
@@ -318,23 +325,27 @@ function flareLog(a){
  }catch{}
  return '<h3>Episodios lumbares</h3>'+summary+
   '<p>Registra el comienzo de un episodio, aunque no hayas entrenado. Para el día siguiente utiliza el seguimiento.</p>'+block(safety,'caution')+
-  '<form data-flare><label>Fecha de inicio<input type="date" name="date" required min="2000-01-01" max="'+today()+'" value="'+today()+'"></label>'+
+  '<div data-entry="flare" role="group" aria-label="Registrar episodio lumbar"><label>Fecha de inicio<input type="date" name="date" required min="2000-01-01" max="'+today()+'" value="'+today()+'"></label>'+
   picker('trigger','Actividad cercana al inicio',triggers)+picker('phase','Cuándo lo notaste',timings)+
-  '<div class="row"><label>Dolor de 0 a 10<input type="number" step="1" min="0" max="10" name="score" required></label><label>Carga en kg, opcional<input type="number" step="0.1" min="0" max="1000" name="kg"></label></div>'+
+  '<div class="row"><label>Dolor de 0 a 10<input type="number" step="1" min="0" max="10" name="score" required placeholder="Obligatorio"></label><label>Carga en kg, opcional<input type="number" step="0.1" min="0" max="1000" name="kg"></label></div>'+
   '<div class="row">'+picker('shift','Turno',shifts,shift)+'<label>Sueño en minutos<input name="sleep" type="number" min="0" step="1" max="1440" value="'+sleep+'"></label></div><small>Si están disponibles, se proponen el turno y el sueño de hoy. Comprueba los datos antes de guardar.</small>'+
   '<label>Zona, ejercicio y qué lo alivió<input name="note" maxlength="150" placeholder="Lado, series, cambios o duración"></label>'+
-  '<button class="primary wide">Guardar episodio</button><small>Si empezó hoy, se priorizará la pausa en Recovery. El registro no determina una causa ni sustituye una valoración.</small></form><h3>Episodios registrados</h3>'+history(all);
+  '<div data-error id="fx-save-error" class="flag stop" hidden role="alert"></div><button type="button" class="primary wide" data-fx="save">Guardar episodio</button><small>Si empezó hoy, se priorizará la pausa en Recovery. El registro no determina una causa ni sustituye una valoración.</small></div><h3>Episodios registrados</h3>'+history(all);
 }
 function flareText(r){
  return esc(triggers[r.trigger])+' · '+esc(timings[r.phase])+' · dolor '+r.score+'/10<small>'+[r.kg!=null?r.kg+' kg':'',r.shift?'Turno · '+shifts[r.shift]:'',r.sleep!=null?'Sueño · '+Math.floor(r.sleep/60)+' h '+r.sleep%60+' min':''].filter(Boolean).join(' · ')+'</small>';
 }
-function saveFlare(form){
- const data=new FormData(form),num=k=>data.get(k)===''?null:Number(data.get(k));
+function saveFlare(data){
+ const num=k=>data.get(k)===''?null:Number(data.get(k));
+ if(!data.get('date')||!dateOK(data.get('date'))||data.get('date')<'2000-01-01'||data.get('date')>today())return problem('Elige una fecha válida de hoy o anterior.','date');
+ if(!int(num('score'),10))return problem('Indica el dolor con un número entero de 0 a 10.','score');
+ if(num('kg')!==null&&!range(num('kg'),1000))return problem('La carga debe estar entre 0 y 1000 kg. También puedes dejarla en blanco.','kg');
+ if(num('sleep')!==null&&!int(num('sleep'),1440))return problem('Indica los minutos de sueño entre 0 y 1440 o deja el campo en blanco.','sleep');
  const row={uid:newId(),date:data.get('date'),id:'FLARE',choice:0,values:[],pain:true,note:String(data.get('note')||'').trim().slice(0,150),
  trigger:num('trigger'),phase:num('phase'),shift:num('shift'),score:num('score'),kg:num('kg'),sleep:num('sleep')};
- if(!validRow(row)||row.date>today())return alert('Comprueba la fecha y las medidas del episodio.');
+ if(!validRow(row)||row.date>today())return problem('Comprueba la fecha y las medidas del episodio.');
  notice=row.date===today()?'Episodio guardado. Prioriza la pausa hoy.':'Episodio anterior guardado.';
- update(a=>[row,...a]);
+ update(a=>[row,...a],row);
 }
 const newId=()=>Date.now().toString(36)+(globalThis.crypto?.randomUUID?.()||'');
 const idOK=s=>typeof s==='string'&&/^[a-z0-9-]{1,60}$/.test(s);
@@ -458,19 +469,44 @@ function read(){
  }catch{fail=true;return []}
 }
 function valid(){return !!scope&&scope===key()&&today()===day}
-function update(change){
+function problem(message,field,index=0){
+ notice='';
+ const panel=dialog.querySelector?.('[data-entry]');
+ const box=panel?.querySelector('[data-error]')||dialog.querySelector?.('[data-feedback]');
+ if(!box)return;
+ box.hidden=false;
+ box.textContent=message;
+ const input=field?panel?.querySelectorAll('[name="'+field+'"]')[index]:null;
+ if(input){
+  input.setAttribute('aria-invalid','true');
+  input.setAttribute('aria-describedby','fx-save-error');
+  input.focus({preventScroll:true});
+  // En pantallas pequeñas, mantener el aviso junto al control.
+  const label=input.closest('label');
+  if(label)label.append(box);
+ }
+ (input||box).scrollIntoView?.({block:'center'});
+}
+function savedCard(row){
+ const title=row.id==='FLARE'?'Episodio guardado':row.id==='END'?'Sensaciones guardadas':'Resultado guardado';
+ const summary=row.id==='FLARE'?flareText(row):row.id==='END'?esc(reactions[row.choice]):esc(observed(row.id,row.choice))+measure(row);
+ return '<div class="flag" role="status" tabindex="-1" data-saved><h2>✓ '+title+'</h2><b>'+esc(names[row.id])+' · '+fmt(row.date)+'</b><div>'+summary+'</div><p>'+(row.pain&&row.date===today()?'Pausa las pruebas y la fuerza.':row.date===today()?'Mañana podrás registrar cómo sigues.':'Registro añadido al historial.')+'</p><small>Guardado en este navegador.</small><div class="bar">'+button('Ver historial','tab:log','primary')+button('Cerrar','close')+'</div></div>';
+}
+function update(change,saved){
  if(!valid()){dialog?.close();return}
  const a=read();
- if(fail)return alert('No se puede leer el historial. No se sobrescribió nada.');
+ if(fail)return problem('No se puede leer el historial. No se sobrescribió nada.');
  try{
-  if(storageVersion!==localStorage.getItem(scope)){notice='Los registros cambiaron. Revisa los datos antes de guardar.';return show()}
+  if(storageVersion!==localStorage.getItem(scope))return problem('El historial cambió en otra ventana. Vuelve a abrir la ficha y revisa los registros antes de guardar.');
   const next=change(a);
   const gone=a.filter(r=>!next.some(x=>x.uid===r.uid)).map(r=>r.uid);
   const old=local(storageVersion);
   const packet=state({schema:2,rows:next,removed:[...old.removed,...gone]});
-  localStorage.setItem(scope,JSON.stringify(packet));
- }catch{return alert('No se pudo guardar. Comprueba el espacio disponible y los permisos del navegador.')}
- show();refresh();
+  const raw=JSON.stringify(packet);
+  localStorage.setItem(scope,raw);
+  if(localStorage.getItem(scope)!==raw)return problem('No se pudo verificar el guardado. Revisa el historial antes de repetir.');
+ }catch{return problem('No se pudo guardar. Comprueba el espacio disponible y los permisos de almacenamiento del navegador.')}
+ show(saved);refresh();
 }
 function pause(date=today(),rows=read()){
  return rows.some(r=>r.date===date&&r.pain||r.reviewDate===date&&r.review===2);
@@ -548,9 +584,9 @@ function detail(id,rows){
  if(!pro)body+='<details><summary>Cuándo parar</summary><p>'+safety+'</p></details>';
  if(!ready()&&!pro)body+=block('Hoy solo puedes consultar o anotar una observación que ya hiciste. Revisa Recovery y cualquier molestia antes de practicar.','caution');
  const f=fields[id];
- const nums=f?'<div class="row">'+Array.from({length:f[1]},(_,j)=>'<label>'+(f[1]===1?'Tiempo':j?'Derecha':'Izquierda')+' ('+f[0]+')<input inputmode="decimal" type="number" step="0.1" min="0" max="'+f[2]+'" name="v"></label>').join('')+'</div>':'';
+ const nums=f?'<div class="row">'+Array.from({length:f[1]},(_,j)=>'<label>'+(f[1]===1?'Tiempo':j?'Derecha':'Izquierda')+' ('+f[0]+')<input inputmode="decimal" type="number" step="0.1" min="0" max="'+f[2]+'" name="v" placeholder="Medida"></label>').join('')+'</div>':'';
  const options=['Cómodo y controlado',...choices[id],'Molestia o dolor','No concluyente'];
- body+='<form><h3>'+ (pro?'Anotar informe de hoy':r?'Nuevo registro de hoy':'Registrar hoy')+'</h3><label>Qué has observado<select name="choice" required><option value="">Elige una opción</option>'+options.map((v,k)=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+nums+'<label>Condiciones y lado observado<input maxlength="150" name="note" placeholder="Apoyo, postura, altura o variante"></label>'+(pro?'<label><input style="width:auto;min-height:0" type="checkbox" required> Resultado obtenido con supervisión</label>':'')+'<button class="primary wide">Guardar resultado</button><small>Las medidas se omiten si hubo dolor o el resultado fue dudoso.</small></form>';
+ body+='<div data-entry="test" role="group" aria-label="Registrar resultado"><h3>'+ (pro?'Anotar informe de hoy':r?'Nuevo registro de hoy':'Registrar hoy')+'</h3><label>Qué has observado<select name="choice" required><option value="">Elige una opción</option>'+options.map((v,k)=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+nums+'<label>Condiciones y lado observado<input maxlength="150" name="note" placeholder="Apoyo, postura, altura o variante"></label>'+(pro?'<label><input style="width:auto;min-height:0" type="checkbox" name="supervised" required> Resultado obtenido con supervisión</label>':'')+'<div data-error id="fx-save-error" class="flag stop" hidden role="alert"></div><button type="button" class="primary wide" data-fx="save">Guardar resultado</button><small>Las medidas se omiten si hubo dolor o el resultado fue dudoso.</small></div>';
  return body+(a.length?'<h3>Historial</h3>'+history(a):'');
 }
 function overview(a){
@@ -574,31 +610,55 @@ function overview(a){
  }
  return s+'<div class="line"></div><small>Guardado por cuenta en este navegador. Las copias cifradas y la sincronización manual se gestionan desde Historial, aparte de las copias generales. Las prácticas y el plazo de revisión son propuestas de la aplicación.</small>';
 }
-function show(){
+function show(saved){
  if(!valid()){dialog?.close();return}
  const a=read();
  try{storageVersion=localStorage.getItem(scope)}catch{fail=true}
  const body=fail?block('Historial no disponible. Revisa los permisos de almacenamiento.','stop'):current?detail(current,a):overview(a);
- dialog.innerHTML='<header class="bar top">'+(current?button('‹ Volver','back','link'):'<b>Evaluación</b>')+button('Cerrar','close')+'</header><div class="sheet">'+(notice?'<p role="status" class="flag">'+notice+'</p>':'')+body+'<details><summary>Cuándo parar y pedir ayuda</summary><p>'+safety+'</p><small>NHS · Back pain</small></details></div>';
+ dialog.innerHTML='<header class="bar top">'+(current?button('‹ Volver','back','link'):'<b>Evaluación</b>')+button('Cerrar','close')+'</header><div class="sheet"><div class="flag stop" data-feedback role="alert" hidden></div>'+(saved&&!fail?savedCard(saved):notice?'<p role="status" class="flag">'+notice+'</p>':'')+body+'<details><summary>Cuándo parar y pedir ayuda</summary><p>'+safety+'</p><small>NHS · Back pain</small></details></div>';
  notice='';dialog.scrollTop=0;
+ if(saved)dialog.querySelector?.('[data-saved]')?.focus?.({preventScroll:true});
 }
-function submit(e){
- e.preventDefault();
- if(!valid()){dialog.close();return}
- if(e.target.hasAttribute?.('data-flare'))return saveFlare(e.target);
- if(!choices[current])return;
- const f=new FormData(e.target),choice=Number(f.get('choice')),values=f.getAll('v'),pain=choice===choices[current].length+1;
+function saveEntry(panel){
+ if(!panel||!valid())return;
+ const controls=Array.from(panel.querySelectorAll('[name]'));
+ const getAll=name=>controls.filter(x=>x.name===name).map(x=>x.value.trim());
+ const get=name=>getAll(name)[0]??'';
+ const error=panel.querySelector('[data-error]');
+ if(error){error.hidden=true;panel.append(error)}
+ for(const x of controls){
+  x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby');
+ }
+ if(panel.dataset.entry==='flare'){
+  const bad=controls.find(x=>x.validity?.badInput);
+  if(bad)return problem('Completa el valor del campo indicado o corrige el formato.',bad.name);
+  return saveFlare({get});
+ }
+ if(!choices[current])return problem('Vuelve a elegir la prueba.');
+ if(get('choice')==='')return problem('Elige qué has observado antes de guardar.','choice');
+ const choice=Number(get('choice')),values=getAll('v'),pain=choice===choices[current].length+1;
  const skip=choice>choices[current].length;
- if(!skip&&values.some(v=>!v.trim()))return alert('Completa las medidas o selecciona «No concluyente».');
- const r={uid:newId(),date:today(),id:current,choice,values:skip?[]:values.map(Number),pain,note:String(f.get('note')||'').trim().slice(0,150)};
- notice=pain?'Registrado. Pausa las pruebas y la fuerza hoy.':'Resultado guardado. Mañana podrás anotar cómo sigues.';
- update(a=>[r,...a]);
+ const spec=fields[current];
+ if(!skip&&spec){
+  for(let i=0;i<spec[1];i++){
+   const where=spec[1]===1?'el tiempo':i===0?'la medida izquierda':'la medida derecha';
+   if(!values[i]||!range(Number(values[i]),spec[2]))return problem('Introduce '+where+' entre 0 y '+spec[2]+' '+spec[0]+' o selecciona «No concluyente».','v',i);
+  }
+ }
+ if(guided.includes(current)&&!controls.find(x=>x.name==='supervised')?.checked)return problem('Confirma que el resultado se obtuvo con supervisión.','supervised');
+ const r={uid:newId(),date:today(),id:current,choice,values:skip?[]:values.map(Number),pain,note:get('note').slice(0,150)};
+ if(!validRow(r))return problem('Comprueba los datos antes de guardar.');
+ update(a=>[r,...a],r);
 }
 function click(e){
  const action=e.target.closest('[data-fx]')?.dataset.fx;
  if(!action)return;
  if(!valid()){dialog.close();paint();return}
  const [cmd,arg,num]=action.split(':');
+ if(cmd==='save'){
+  e.preventDefault();
+  return saveEntry(e.target.closest('[data-entry]'));
+ }
  if(cmd==='close')return dialog.close();
  if(cmd==='tab'){tab=arg;current=''}
  if(cmd==='test')current=arg;
@@ -619,8 +679,8 @@ function click(e){
   link.download='Evaluaciones-'+today()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);return;
  }
  if(cmd==='finish'){
-  notice='Sensaciones guardadas. Mañana podrás registrar la evolución.';
-  return update(a=>[{uid:newId(),date:day,id:'END',values:[],choice:+arg,pain:+arg===2},...a]);
+  const row={uid:newId(),date:day,id:'END',values:[],choice:+arg,pain:+arg===2};
+  return update(a=>[row,...a],row);
  }
  show();
 }
@@ -629,13 +689,19 @@ function open(mode='home'){
  if(!dialog){
   dialog=document.createElement('dialog');dialog.className='fx';dialog.setAttribute('aria-label','Evaluación funcional');
   dialog.addEventListener('change',e=>{
-   const form=e.target.form;
-   if(form?.hasAttribute('data-flare')&&e.target.name==='date'){
-    form.elements.namedItem('shift').value='0';form.elements.namedItem('sleep').value='';
+   const panel=e.target.closest('[data-entry="flare"]');
+   if(panel&&e.target.name==='date'){
+    panel.querySelector('[name="shift"]').value='0';panel.querySelector('[name="sleep"]').value='';
    }
   });
-  dialog.addEventListener('click',click);dialog.addEventListener('submit',submit);
-  dialog.addEventListener('close',()=>{dialog.replaceChildren();scope=null;notice=''});
+  dialog.addEventListener('click',click);
+  dialog.addEventListener('keydown',e=>{
+   if(e.key==='Enter'&&!e.repeat&&!e.isComposing&&e.target.matches('input:not([type="checkbox"])')){
+    const panel=e.target.closest('[data-entry]');
+    if(panel){e.preventDefault();saveEntry(panel)}
+   }
+  });
+  dialog.addEventListener('close',()=>{if(!dialog.open){dialog.replaceChildren();scope=null;notice=''}});
   document.body.append(dialog);
  }
  scope=key();day=today();current='';tab=mode;

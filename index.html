@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno_V101">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V103-GPS-beta.2 · 29/12/2026</title>
+<title>Entreno_V105 · 29/12/2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -19,10 +19,10 @@
 <script src="./sync-panel.js?v=092r1"></script>
 <script src="./vault.js?v=089r2"></script>
 <script src="./activity-manager.js?v=85r1"></script>
-<script src="./activity-manager-ui.js?v=linkbeta2"></script>
+<script src="./activity-manager-ui.js?v=105r1"></script>
 <script src="./recovery2.js?v=096r1"></script>
 <script src="./warmup.js?v=099r1"></script>
-<script src="./recovery-ui.js?v=fitbeta1"></script>
+<script src="./recovery-ui.js?v=105r1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
 <style>
 .eb{font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--text);margin:14px 0}
@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=fitbeta2',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=105r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -746,7 +746,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 })();
 </script>
-<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=1"></script><script src="./trail-fit-ui.js?v=beta1"></script><script src="./trail-garmin-link.js?v=beta2"></script>
+<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=1"></script><script src="./trail-fit-ui.js?v=105r1"></script><script src="./trail-garmin-link.js?v=105r1"></script>
 <style>
 #s-ciclo.trail-mode > :not(.ph,.trail-tabs,#trail-program),
 #s-ciclo.trail-mode > .ph span,
@@ -775,7 +775,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V101 · 22/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V105 · 29/12/2026</div>
       </div>
     </div>
     <style>
@@ -1047,7 +1047,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <strong id="trail-preview"></strong>
       <p id="trail-progress"></p>
       <button class="bkbtn bkimp" onclick="openTrailDay()">Abrir en Entreno</button><hr><label for="trail-link-date">Fecha prevista</label> <input type="date" id="trail-link-date"><button class="bkbtn" id="trail-link-plan" disabled onclick="TrailLinkUI.planDate()">Planificar en calendario</button><div id="trail-links-program" aria-live="polite"></div>
-      <button class="bkbtn" style="margin-top:8px" onclick="navTo('trail','Trail PRO')">Consultar plan y cambiar microciclo</button><hr><h3>Garmin · Comparar cuestas (beta)</h3><button class="bkbtn" onclick="TrailFitUI.open()">Consultar mis tramos</button> <button class="bkbtn" onclick="TrailFitUI.demo()">Ver ejemplo ficticio</button><div id="trail-fit-output" aria-live="polite"></div>
+      <button class="bkbtn" style="margin-top:8px" onclick="navTo('trail','Trail PRO')">Consultar plan y cambiar microciclo</button><hr><h3>Garmin · Comparar cuestas</h3><button class="bkbtn" onclick="TrailFitUI.open()">Consultar mis tramos</button><div id="trail-fit-output" aria-live="polite"></div>
     </section>
     <button type="button" class="bkbtn" onclick="navTo('programa-completo','Programa completo')">Ver las 12 semanas</button>
 

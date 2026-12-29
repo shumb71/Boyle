@@ -23,7 +23,7 @@ def dumps(doc):
 
 def load(snapshot, default):
     if not snapshot.exists:
-        return default
+        raise ValueError("private document not seeded by owner")
     value=json.loads(snapshot.get("payload"))
     if value.get("schema")!=SCHEMA:
         raise ValueError("unsupported schema")
@@ -72,10 +72,9 @@ def write_both(client, refs_doc, reports_doc, refs_snap, reports_snap, refs, rep
         (reports_doc,reports_snap,{"schema":SCHEMA,"updated_at":now,"activities":reports}),
     ):
         payload=dumps(data)
-        if snap.exists:
-            batch.update(doc,payload,option=client.write_option(last_update_time=snap.update_time))
-        else:
-            batch.create(doc,payload)
+        if not snap.exists:
+            raise ValueError("private document not seeded by owner")
+        batch.update(doc,payload,option=client.write_option(last_update_time=snap.update_time))
     batch.commit()
 
 

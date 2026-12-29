@@ -85,13 +85,15 @@ const TrailLinkUI=(()=>{
   }
   function renderBox(box,onlyToday=false){
     if(!box)return;box.replaceChildren();
+    if(onlyToday)box.hidden=true;
     if(!isOwner())return;
     box.append(node('h3',onlyToday?'Trail · actividad Garmin':'Trail · calendario Garmin'));
     if(!ready){box.append(node('p','Esperando planificación privada confirmada.'));return;}
     if(error)box.append(node('p',error));
     let entries=Object.values(plans).filter(p=>TrailLinkCore.validDate(p.date)&&TrailLinkCore.validSlot(p)).sort((a,b)=>a.date.localeCompare(b.date));
     if(onlyToday)entries=entries.filter(p=>p.date===hoyLocal());
-    if(!entries.length){box.append(node('p',onlyToday?'No hay sesión Trail planificada para hoy.':'No hay sesiones Trail programadas.'));return;}
+    if(!entries.length){if(!onlyToday)box.append(node('p','No hay sesiones Trail programadas.'));return;}
+    if(onlyToday)box.hidden=false;
     const rows=sensorsReady()?ActivityUI.data().rows:[];
     for(const p of entries.slice(-32)){
       const section=node('section');section.style.cssText='padding:10px 0;border-top:1px solid var(--border,#465063)';

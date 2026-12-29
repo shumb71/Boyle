@@ -206,3 +206,47 @@ def compare_activity(messages, refs):
                     "mean_hr":avg([r["hr"] for r in reps]),"mean_power":avg([r["power"] for r in reps])})
     return refs, {"gps_samples":len(pts),"recorded_intervals":len(laps),
                   "ambiguous":ambiguous,"segments":out}
+
+def lap_details(messages):
+    """Aggregates for complete recorded work laps; no coordinates, no raw time series."""
+    laps=sorted(messages.get("lap_mesgs",[]),key=lambda x:x.get("start_time",0) or 0)
+    hr_samples=sorted((r["timestamp"],r["heart_rate"]) for r in messages.get("record_mesgs",[])
+                      if number(r.get("timestamp")) and number(r.get("heart_rate")))
+    def near(t):
+        if not hr_samples or not number(t):return None
+        a=min(hr_samples,key=lambda x:abs(x[0]-t))
+        return round(a[1],1) if abs(a[0]-t)<=2 else None
+    def val(row,k):
+        v=row.get(k)
+        return round(v,1) if number(v) else None
+    out=[]
+    for i,lap in enumerate(laps):
+        start,elapsed,timer=(lap.get(k) for k in ("start_time","total_elapsed_time","total_timer_time"))
+        if lap.get("intensity") not in ("active",0) or not (
+            all(number(x) for x in (start,elapsed,timer)) and 10<=timer<=180 and elapsed<=timer+5
+        ):
+            continue
+        cadence=lap.get("avg_running_cadence")
+        frac=lap.get("avg_fractional_cadence")
+        steps=round(2*(cadence+(frac if number(frac) else 0)),1) if number(cadence) else None
+        recovery=hr_end=hr_after=drop=None
+        if i+1<len(laps):
+            nxt=laps[i+1]; ns=nxt.get("start_time"); nt=nxt.get("total_timer_time"); ne=nxt.get("total_elapsed_time")
+            if nxt.get("intensity") in ("recovery","rest",4,1) and all(number(x) for x in (ns,nt,ne)) and abs(ns-(start+elapsed))<=3:
+                recovery=round(nt,1)
+                # Compare end of work and 60 s after recovery starts, only in a continuous recovery lap.
+                if nt>=60 and ne<=nt+3:
+                    hr_end=near(start+elapsed)
+                    hr_after=near(ns+60)
+                    if hr_end is not None and hr_after is not None:
+                        drop=round(hr_end-hr_after,1)
+        out.append({"lap":i+1,"seconds":round(timer,1),"distance_m":val(lap,"total_distance"),
+          "ascent_m":val(lap,"total_ascent"),"power_w":val(lap,"avg_power"),
+          "hr_avg":val(lap,"avg_heart_rate"),"hr_max":val(lap,"max_heart_rate"),
+          "cadence_spm":steps,"recovery_s":recovery,"hr_end":hr_end,
+          "hr_after_60":hr_after,"hr_drop_60":drop})
+    # Limit storage; mark truncated instead of claiming complete history.
+    session=(messages.get("session_mesgs") or [{}])[0]
+    return {"details_version":2,"full_laps":out[:64],"details_count":len(out),
+            "details_truncated":len(out)>64,
+            "device_temp_c":val(session,"avg_temperature")}

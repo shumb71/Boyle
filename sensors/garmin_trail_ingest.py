@@ -8,7 +8,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from .garmin_trail_fit import compare_activity, decode_zip, SCHEMA
+from .garmin_trail_fit import compare_activity, decode_zip, lap_details, SCHEMA
 
 MAX_PAYLOAD = 850000
 MAX_PER_RUN = 8
@@ -38,7 +38,7 @@ def choose(client, existing, today):
         for a in client.get_activities_by_date(day,day):
             ident=str(a.get("activityId",""))
             kind=a.get("activityType",{}).get("typeKey","").lower()
-            if re.fullmatch(r"[0-9]+",ident) and ident not in existing and (
+            if re.fullmatch(r"[0-9]+",ident) and existing.get(ident,{}).get('details_version',0)<2 and (
                 "running" in kind or kind in ("walking","hiking")
             ):
                 selected[ident]=(day,kind)
@@ -51,8 +51,15 @@ def process(client, refs, reports, selected):
     for ident,(day,kind) in selected:
         try:
             raw=client.download_activity(ident,client.ActivityDownloadFormat.ORIGINAL)
-            next_refs,report=compare_activity(decode_zip(raw),refs)
-            new={"activity_id":ident,"date":day,"type":kind,**report}
+            messages=decode_zip(raw)
+            details=lap_details(messages)
+            if ident in reports:
+                # Enrich only the existing record. Keep its references and segment times unchanged.
+                next_refs=refs
+                new={**reports[ident],**details}
+            else:
+                next_refs,report=compare_activity(messages,refs)
+                new={"activity_id":ident,"date":day,"type":kind,**report,**details}
             next_reports={**reports,ident:new}
             # Never replace previous reports with a partial payload.
             dumps({"schema":SCHEMA,"segments":next_refs})

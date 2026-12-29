@@ -2,7 +2,7 @@ name: Garmin Sync
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/garmin_sync.yml']
+    paths: ['.github/workflows/garmin_sync.yml', 'sensors/garmin_trail_ingest.py', 'sensors/garmin_trail_fit.py']
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch: {}

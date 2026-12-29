@@ -1,6 +1,6 @@
-# Entreno V106 beta.1 — Trail visual (29/12/2026)
+# Entreno V106 — Trail visual (29/12/2026)
 
-Base: Entreno V105 (19d6b0364a1e42f7d9859f8498b4fe07c75ceb2a). No publicada. El flujo de vinculación Garmin, calendario, recuperación y almacenamiento privado de V105 se conserva.
+Base: Entreno V105 (19d6b0364a1e42f7d9859f8498b4fe07c75ceb2a). Publicación autorizada el 29/12/2026. El flujo de vinculación Garmin, calendario, recuperación y almacenamiento privado de V105 se conserva.
 
 ## Pantalla
 - **A · Trabajo completo:** distancia, tiempo real de cada vuelta activa registrada, ascenso, FC media/máxima, potencia estimada, cadencia de carrera (pasos/min, a partir de strides/min), y tiempo de la recuperación contigua. Si hay 60 s de recuperación continua, muestra FC al final y a los 60 s, sin inventar el valor faltante. Barras seleccionables y detalle por serie.
@@ -15,7 +15,7 @@ Base: Entreno V105 (19d6b0364a1e42f7d9859f8498b4fe07c75ceb2a). No publicada. El 
 4. Dos sesiones más rápidas sin mayor esfuerzo claro: posible mejora. Mismo tiempo con menor FC y sin más potencia: posible eficiencia. Más rápido con mayor esfuerzo: no inferimos mejora. Dos sesiones más lentas sin menor esfuerzo: revisar contexto. Si los resultados discrepan, sin conclusión. No se modifica la recomendación de Recovery ni microciclos.
 
 ## Compatibilidad y privacidad
-El informe mantiene esquema 1 y añade details_version=2 y full_laps por actividad. Al sincronizar la ventana reciente (cuatro días), una actividad existente sin detalle se enriquece sin cambiar sus tiempos de tramo ni referenciar de nuevo el GPS. Si falla la descarga no se sobrescribe. No se guarda FIT, ruta completa, ni muestras de FC originales. Los cambios solo se aplicarán tras autorización de producción. Las dos rutas de Firestore e IAM quedan intactas.
+El informe mantiene esquema 1 y añade details_version=2 y full_laps por actividad. Al sincronizar la ventana reciente (cuatro días), una actividad existente sin detalle se enriquece sin cambiar sus tiempos de tramo ni referenciar de nuevo el GPS. Si falla la descarga no se sobrescribe. No se guarda FIT, ruta completa, ni muestras de FC originales. Activación en producción autorizada. Las dos rutas de Firestore e IAM quedan intactas.
 
 ## Validación
-Pruebas sintéticas de compatibilidad, enriquecimiento idempotente, recuperación/ausencias, tendencia y manejo de fechas/duplicados. El FIT proporcionado se procesa localmente; el historial y la referencia real de V105 no se tocan. Los márgenes deben reevaluarse al disponer de varios entrenamientos reales.
+Pruebas sintéticas de compatibilidad, enriquecimiento idempotente, recuperación/ausencias, tendencia y manejo de fechas/duplicados. El FIT de prueba se procesó localmente; el historial y la referencia real de V105 se conservan. Los márgenes deben reevaluarse al disponer de varios entrenamientos reales.

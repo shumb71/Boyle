@@ -7,7 +7,7 @@ const TrailLinkCore=(()=>{
   const clone=v=>JSON.parse(JSON.stringify(v));
   function candidates(plan,rows,plans){
     if(!plan||plan.link||!validSlot(plan)||!validDate(plan.date))return [];
-    const used=new Set(Object.values(plans).map(x=>x.link?.key).filter(Boolean));
+    const used=new Set(Object.values(plans).map(x=>x?.link?.key).filter(Boolean));
     const walking=plan.cycle<=2&&[4,12].includes(plan.day);
     return (rows||[]).filter(r=>r.src==='G'&&r.counted===true&&!r.provisional&&r.date===plan.date&&
        /^G#\d+$/.test(r.key)&&(r.cat==='carrera'||walking&&['caminata','senderismo'].includes(r.cat))&&
@@ -37,8 +37,8 @@ const TrailLinkCore=(()=>{
     p.link={key:r.key,completion:event.completion,linkedAt:event.at};
     return next;
   }
-  function completed(plans,cycle,attempt,day){return Object.values(plans||{}).some(p=>p.cycle===cycle&&p.attempt===attempt&&p.day===day&&p.link?.completion==='complete');}
-  function linked(plans,cycle,attempt,day){return Object.values(plans||{}).find(p=>p.cycle===cycle&&p.attempt===attempt&&p.day===day&&p.link)||null;}
+  function completed(plans,cycle,attempt,day){return Object.values(plans||{}).some(p=>p&&p.cycle===cycle&&p.attempt===attempt&&p.day===day&&p.link?.completion==='complete');}
+  function linked(plans,cycle,attempt,day){return Object.values(plans||{}).find(p=>p&&p.cycle===cycle&&p.attempt===attempt&&p.day===day&&p.link)||null;}
   return {validDate,validSlot,candidates,apply,completed,linked};
 })();
 const TrailLinkUI=(()=>{
@@ -48,6 +48,7 @@ const TrailLinkUI=(()=>{
   const label=p=>'MC '+p.cycle+' · Día '+p.day+' · '+([4,12].includes(p.day)?'B Cuestas':'A Carrera');
   const isOwner=()=>owner&&owner===boyleOwner&&owner===fbUser?.uid;
   const sensorsReady=()=>ActivityUI.isReady()&&r2Files.gar&&r2Files.fit&&!r2Files.gar.error&&!r2Files.fit.error&&!r2Errors.gar&&!r2Errors.fit;
+  const afterBoth=rows=>rows.filter(r=>Number.isFinite(r.end)&&Date.parse(r2Files.gar?.dias?.[r.date]?._sync?.actividades)>=r.end&&Date.parse(r2Files.fit?.dias?.[r.date]?._sync?.actividadesFitbit)>=r.end);
   function connect(uid){if(uid===owner)return;owner=uid;plans={};ready=false;busy=false;error='';refresh();}
   function receive(value,confirmed){
     if(!isOwner()||!confirmed){ready=false;refresh();return;}
@@ -67,7 +68,7 @@ const TrailLinkUI=(()=>{
         let rows=[];
         if(['link','decline'].includes(event.type)){
           if(!sensorsReady())throw Error('Espera a que Garmin y Fitbit estén confirmados');
-          rows=ActivityManager.forward(r2Files.gar.dias,r2Files.fit.dias,actual.activityManager||{},ST.actividadesFitbitOcultas||[]).rows;
+          rows=afterBoth(ActivityManager.forward(r2Files.gar.dias,r2Files.fit.dias,actual.activityManager||{},ST.actividadesFitbitOcultas||[]).rows);
         }
         const next=TrailLinkCore.apply(actual.trailGarminPlanV1||{},event,rows);
         tx.update(ref,{trailGarminPlanV1:next});
@@ -90,11 +91,11 @@ const TrailLinkUI=(()=>{
     box.append(node('h3',onlyToday?'Trail · actividad Garmin':'Trail · calendario Garmin'));
     if(!ready){box.append(node('p','Esperando planificación privada confirmada.'));return;}
     if(error)box.append(node('p',error));
-    let entries=Object.values(plans).filter(p=>TrailLinkCore.validDate(p.date)&&TrailLinkCore.validSlot(p)).sort((a,b)=>a.date.localeCompare(b.date));
+    let entries=Object.values(plans).filter(p=>p&&TrailLinkCore.validDate(p.date)&&TrailLinkCore.validSlot(p)).sort((a,b)=>a.date.localeCompare(b.date));
     if(onlyToday)entries=entries.filter(p=>p.date===hoyLocal());
     if(!entries.length){if(!onlyToday)box.append(node('p','No hay sesiones Trail programadas.'));return;}
     if(onlyToday)box.hidden=false;
-    const rows=sensorsReady()?ActivityUI.data().rows:[];
+    const rows=sensorsReady()?afterBoth(ActivityUI.data().rows):[];
     for(const p of entries.slice(-32)){
       const section=node('section');section.style.cssText='padding:10px 0;border-top:1px solid var(--border,#465063)';
       section.append(node('strong',p.date+' · '+label(p)));
@@ -104,7 +105,7 @@ const TrailLinkUI=(()=>{
       }else{
         const hits=TrailLinkCore.candidates(p,rows,plans);
         if(!sensorsReady())section.append(node('p','Esperando Garmin, Fitbit y decisiones de duplicados.'));
-        else if(!hits.length)section.append(node('p','Sin actividad Garmin compatible confirmada.'));
+        else if(!hits.length)section.append(node('p','Sin actividad Garmin compatible confirmada. Es posible que Fitbit aún no haya actualizado este día.'));
         else for(const r of hits){
           const fmt=(v,u)=>Number.isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:2})+' '+u:'—';
           const hour=Number.isFinite(r.start)?new Date(r.start).toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'}):'';

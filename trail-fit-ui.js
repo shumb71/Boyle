@@ -91,6 +91,7 @@ const TrailFitUI = (() => {
    const b=el('button',undefined,'tv-li');b.type='button';b.setAttribute('aria-pressed',String(i===selected));b.setAttribute('aria-label','Serie '+(i+1)+': '+num(r[metricKey],unit));
    const track=el('span',undefined,'tv-track'),bar=el('span',undefined,'tv-bar');
    const v=r[metricKey];bar.style.width=Number.isFinite(v)?(Math.abs(v)/max*100)+'%':'0';bar.style.background=color;
+   if(Number.isFinite(v)&&v<0)bar.style.background='#f3c879';
    track.append(bar);b.append(el('span',String(i+1)),track,el('b',num(v,unit)));
    b.onclick=()=>{selected=i;buttons.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));detail(i);};
    buttons.push(b);list.append(b);
@@ -121,7 +122,7 @@ const TrailFitUI = (() => {
   box.append(grid);
   if(activity.details_truncated)box.append(el('small','Mostrando las primeras 64 series.'));
   const bararea=el('div'),detail=el('div',undefined,'tv-box');let selected=0;
-  const meta={distance_m:['Distancia',' m',palette.distance],power_w:['Potencia',' W',palette.power],hr_avg:['FC media',' lpm',palette.hr],cadence_spm:['Cadencia',' ppm',palette.cadence],hr_drop_60:['FC a los 60 s',' lpm',palette.recovery]};
+  const meta={distance_m:['Distancia',' m',palette.distance],power_w:['Potencia',' W',palette.power],hr_avg:['FC media',' lpm',palette.hr],cadence_spm:['Cadencia',' ppm',palette.cadence],hr_drop_60:['Descenso FC 60 s',' lpm',palette.recovery]};
   function details(i){
    selected=i;const r=rows[i],m=segment.reps.find(q=>q.lap===r.lap);detail.replaceChildren(el('strong','Serie '+(i+1)+' · '+num(r.seconds,' s')));
    const d=el('div',undefined,'tv-grid');
@@ -163,10 +164,12 @@ const TrailFitUI = (() => {
   if(result.stats){const grid=el('div',undefined,'tv-grid');grid.append(metric('Tiempo de referencia',num(result.stats.time.mid,' s')),metric('Cambio actual',num(result.delta,' s')),metric('Margen propio (tiempo)',num(result.stats.time.margin,' s')));box.append(grid);}
   const area=el('div');const axes={time:['Tiempo del tramo',' s',palette.time],hr:['FC del tramo',' lpm',palette.hr],power:['Potencia del tramo',' W',palette.power]};
   function draw(k){
-    const same=scored.filter(s=>TrailFitTrend.compatible(s,target)&&s.date<=target.date);
+    const confirmed=scored.filter(s=>TrailFitTrend.compatible(s,target)&&s.date<=target.date);
+    const same=confirmed.length?confirmed:scored.filter(s=>s.date<=target.date);
     const perDay=new Map();for(const s of same)perDay.set(s.date,(perDay.get(s.date)||0)+1);
     const values=same.filter(s=>perDay.get(s.date)===1).sort((a,b)=>a.date.localeCompare(b.date)).map(s=>({date:s.date,v:s[k]}));
     const [label,unit,color]=axes[k];area.replaceChildren(el('p',label),lineChart(values,label,unit,color));
+    if(!confirmed.length)area.append(el('small','Historial descriptivo; todavía no está verificada la comparabilidad de las series completas.'));
     if(!values.length)area.append(el('p','Faltan datos de series completas para comparar este grupo.'));
     for(const v of values.slice(-7).reverse()){const row=el('div',undefined,'tv-history');row.append(el('span',dateText(v.date)),el('span',num(v.v,unit)));area.append(row);}
   }

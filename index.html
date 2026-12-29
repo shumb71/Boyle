@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V101">
+<meta name="apple-mobile-web-app-title" content="Entreno_V104">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V101 · 22/12/2026</title>
+<title>Entreno_V104 · 29/12/2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -21,8 +21,9 @@
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=85r1"></script>
 <script src="./recovery2.js?v=096r1"></script>
-<script src="./warmup.js?v=099r1"></script>
-<script src="./recovery-ui.js?v=096r1"></script>
+<script src="./functional.js?v=104r1"></script>
+<script src="./warmup.js?v=104r1"></script>
+<script src="./recovery-ui.js?v=104r1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
 <style>
 .eb{font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--text);margin:14px 0}
@@ -728,7 +729,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=101r3',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=104r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -761,7 +762,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .trail-only p,#trail-program p{margin:6px 0 12px}
 .trail-only summary{cursor:pointer;font-weight:700;color:var(--orange-text)}
 </style></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V101</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V104</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -775,7 +776,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V101 · 22/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V104 · 29/12/2026</div>
       </div>
     </div>
     <style>
@@ -823,6 +824,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     #am-threshold{width:75px}
     </style>
     <dialog id="am-dialog" aria-label="Gestión de actividades"><header><b>Gestión de actividades</b><button onclick="this.closest('dialog').close()">Cerrar</button></header><div id="am-body"></div></dialog>
+    <section hidden id="fx-today" class="fx card" aria-label="Evaluación funcional"></section>
     <div id="boyle-hoy"></div>
     <div id="backup-ok" style="display:none;background:var(--green-bg);border:.5px solid rgba(99,153,34,.25);border-radius:var(--rs);padding:6px 12px;margin-bottom:.75rem;font-size:12px;color:var(--green-text);font-weight:600;text-align:center">Backup guardado correctamente</div>
     <!-- BANNER CONFLICTOS SYNC -->
@@ -5422,6 +5424,7 @@ function boyleHistoricalCheckin(date){
 
 function boyleRecoveryUI(){
   ActivityUI.render();
+  Functional.paint();
   Warmup.refresh();
   const card = document.getElementById('boyle-hoy');
   const {today,first} = boyleRecoveryDateBounds();
@@ -5439,6 +5442,7 @@ function boyleRecoveryUI(){
     if(details) details.innerHTML = boyleRecoveryHtml(false,recovery,boyleOpenPanels(details));
   } else {card?.replaceChildren();details?.replaceChildren();}
   const training = document.getElementById('boyle-training');
+  if(boyleOwner && document.getElementById('e-enf')?.style.display==='block')renderEnfBody();
   if(training) training.innerHTML = boyleOwner?boyleTrainingHtml(boyleRecovery()):"";
 }
 
@@ -10047,7 +10051,7 @@ function protoElegido(tipo,numDia){
 }
 function protoOpciones(tipo){
   if(tipo==='cal')return [{k:'adaptive',n:'Adaptativo · Recovery'}];
-  var o=[{k:'auto',n:tipo==='enf'&&modo3d()?'Automático (movilidad adaptada)':'Automático (el de Boyle)'}];
+  var o=[{k:'auto',n:'Automático · Recovery y tests'},{k:'classic',n:'Rutina anterior'}];
   getProtocolosExt(PROTO_CFG[tipo].largo).forEach(function(p){ o.push({k:p.id,n:p.nombre}); });
   o.push({k:'mob',n:'Daily Mobility'});
   o.push({k:'ninguno',n:'Ninguno'});
@@ -10085,13 +10089,19 @@ function cardio3dHtml(dB){
 function protoResolver(tipo,dB){
   var k=protoElegido(tipo);
   var fases=[],etiqueta='Automático';
-  if(k==='ninguno'){ etiqueta='Ninguno'; }
+  if(tipo==='enf' && k==='auto' && esHoyActual() && boyleOwner && dB!=='Descanso'){
+    const plan=Functional.cool(dB);
+    etiqueta=plan.label;
+    if(plan.items.length) fases=[{fase:etiqueta,tiempo:'',items:plan.items.map(e=>({n:e.n,d:e.t,t:e.tm}))}];
+  }
+  else if(k==='ninguno'){ etiqueta='Ninguno'; }
   else if(k==='mob'){
     etiqueta='Daily Mobility';
     fases=DAILY_MOB.map(function(z){return {fase:z.zona,tiempo:z.tiempo,items:z.items};});
   } else {
     var p=null;
-    if(k!=='auto'){
+    if(k==='classic') etiqueta='Rutina anterior';
+    else if(k!=='auto'){
       p=getProtocolosExt(PROTO_CFG[tipo].largo).filter(function(x){return x.id===k;})[0]||null;
       if(!p) k='auto';
     }
@@ -10198,6 +10208,11 @@ function renderProtoSeccion(tipo){
   var out=[];
   out.push('<div style="display:flex;align-items:center;gap:8px;margin-bottom:.6rem"><span style="font-size:11px;font-weight:700;color:var(--text2);white-space:nowrap">Protocolo · día '+ST.dia+'</span>'
     +protoSelectHtml(tipo,ST.dia,'protoSet('+T+',this.value)')+'</div>');
+  const fxToday=tipo==='enf' && esHoyActual() && boyleOwner && dB!=='Descanso';
+  if(fxToday && (boyleRecovery().level==='low'||boyleRecovery().lumbar==='limited')){
+    body.innerHTML='<div class="fx"><div class="flag stop">Pausa hoy. Respeta las indicaciones de Recovery y evita los gestos que molesten.</div></div>'+Functional.footer();
+    return;
+  }
   if(tipo==='enf'&&modo3d()&&dB!=='Descanso') out.push(cardio3dHtml(dB));
   out.push(pdfFilaHtml(tipo));
   out.push('<div style="background:'+bgTipo+';border-radius:var(--rs);padding:.4rem .75rem;margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:'+colorTipo+'">'+banner+'</span><span style="font-size:11px;color:'+colorTipo+';font-weight:700">'+n.done+'/'+n.total+'</span></div>');
@@ -10280,6 +10295,7 @@ function renderProtoSeccion(tipo){
   out.push('<button onclick="protoBorrarAnteriores('+T+')" style="flex:1;padding:8px;border:none;background:var(--bg3);color:var(--text3);border-radius:var(--rs);font-size:12px;cursor:pointer">🗑 Borrar anteriores</button>');
   if(removed.length) out.push('<button onclick="protoRestaurar('+T+')" style="flex:1;padding:8px;border:none;background:var(--bg3);color:var(--text3);border-radius:var(--rs);font-size:12px;cursor:pointer">Restaurar protocolo</button>');
   out.push('</div>');
+  if(fxToday)out.push(Functional.footer());
   body.innerHTML=out.join('');
 }
 
@@ -11579,7 +11595,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V103', APP_RELEASE_DATE='24/12/2026';
+const APP_VERSION='Entreno_V104', APP_RELEASE_DATE='29/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

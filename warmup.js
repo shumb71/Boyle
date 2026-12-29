@@ -235,7 +235,7 @@ const Warmup = (()=>{
   dialog.showModal()
  }
  const esc=x=>boyleEscape(String(x))
- let remote={},owner=null,timer=null,notice='',kg='',scope='',progress={}
+ let remote={},owner=null,timer=null,notice='',kg='',scope='',progress={},rampSets=3
  function connect(uid,records={},state={}){
   if(uid!==owner){document.getElementById('warmup-body')?.removeAttribute('data-scope');document.querySelector('dialog.wu-view')?.close();bookMode=false;onlyToday=false;preview=null;owner=uid;syncWarning='';timer=null;scope='';progress={};notice='';kg=''}
   const changed=JSON.stringify(remote)!==JSON.stringify(records||{})||JSON.stringify(state)!==JSON.stringify(cycle)
@@ -342,7 +342,7 @@ const Warmup = (()=>{
   if(!uid||uid!==fbUser?.uid||!esHoyActual())return {reason:'Abre el día actual con tu cuenta para preparar la sesión.'}
   const names=day?(getEjs(day)||[]).map(n=>getVarianteActual(n.replace(/&#39;/g,"'"))):[]
   const key=date+'_'+(day||'daily'),id=JSON.stringify([uid,key,names])
-  if(scope!==id){onlyToday=false;scope=id;progress={};timer=null;notice='';kg=''}
+  if(scope!==id){onlyToday=false;scope=id;progress={};timer=null;notice='';kg='';rampSets=3}
   const p=boyleRecovery(date),record=remote[key]||{}
   const result=plan(day,names,p,halted(date)?{...record,halt:true}:record,date)
   if(boyleSyncError||boyleDraft?.date===date||boylePending[date]||!navigator.onLine){
@@ -365,7 +365,13 @@ const Warmup = (()=>{
  }
  function ramp(){
   const n=Number(kg)
-  return n>0&&n<=500?[.4,.6,.8].map((v,i)=>[5,3,2][i]+' × '+(n*v).toLocaleString('es-ES',{maximumFractionDigits:1})+' kg').join(' · '):'Indica un peso válido si usas carga externa.'
+  const steps=[
+    [[60,'6–10']],
+    [[50,'6–10'],[70,'4–6']],
+    [[45,'6–10'],[65,'4–6'],[85,'3–4']],
+    [[45,'6–10'],[60,'4–6'],[75,'3–5'],[85,'2–4']]
+  ][rampSets-1]
+  return n>0&&n<=500?steps.map(([pct,reps])=>reps+' × '+(Math.floor(n*pct/10)/10).toLocaleString('es-ES',{maximumFractionDigits:1})+' kg').join(' · '):'Indica un peso válido si usas carga externa.'
  }
  let onlyToday=false
  const sections=[
@@ -385,6 +391,8 @@ const Warmup = (()=>{
   const days=c.blocks&&!c.easy&&!c.daily
   const out=[]
   const focus=new Set()
+  const testPick=globalThis.Functional?.focus(contextData)?.match
+  if(testPick)focus.add(testPick)
   const target=items=>items.forEach(id=>focus.add(id))
   if(days){
    const names=c.focus||''
@@ -398,7 +406,7 @@ const Warmup = (()=>{
    if(todayOnly&&!active)return ''
    const name=x?.nameEs||catalog[id][0]
    const fig=x?.source.figure
-   const tag=done?'✓ Hecho':chosen?'Incluido':active?(focus.has(id)?'★ Hoy':'Hoy'):optional?'Opcional':!x||!available(x)?'Consulta':x.id.startsWith('ham_')&&c.blocks&&!c.amber?'Alternativa':'Consulta'
+   const tag=done?'✓ Hecho':chosen?'Incluido':active?(id===testPick?'★ Test':focus.has(id)?'★ Hoy':'Hoy'):optional?'Opcional':!x||!available(x)?'Consulta':x.id.startsWith('ham_')&&c.blocks&&!c.amber?'Alternativa':'Consulta'
    const open=el.querySelector('#wu-card-'+id)?.open
    const text=x?x.cue:catalog[id][2]
    const action=active&&!readOnly?'<div class="wu-actions"><button type="button" data-done="'+id+'" aria-pressed="'+!!done+'">'+(done?'✓ Hecho':'Marcar hecho')+'</button><button type="button" data-time="'+id+'">'+(catalog[id][1]?'Iniciar':'Cronómetro')+'</button><button type="button" data-pain="'+id+'">Molesta</button></div>':''
@@ -509,6 +517,10 @@ const Warmup = (()=>{
     }
     if(!c.daily&&!c.easy&&c.actual==='A'&&!ids.some(id=>entries.get(id)?.block==='lateral'))html+='<p>Dirección lateral · los gestos disponibles son opcionales. Abre una ficha en «Todos» para incluirla si la toleras.</p>'
    }
+   if(blocks&&!c.daily){
+    html+=globalThis.Functional?.warm(c)||''
+    if(!c.easy)html+='<details><summary>Movilidad lumbar opcional · McGill</summary><p>Si ya lo toleras, realiza 6–10 ciclos suaves de gato–camello a cuatro apoyos antes de la activación. Mueve la espalda sin buscar un estiramiento final. Omite si molesta o ya lo hiciste.</p><small>Ultimate Back Fitness and Performance · pp. 46 y 196.</small></details>'
+   }
    html+=outline(el,c)
    if(blocks){
     html+='<div id="wu-block-end"></div>'
@@ -517,7 +529,7 @@ const Warmup = (()=>{
      if(r.after!=null)html+='<p>Daily Mobility · valoración final registrada</p>'
     }else if(r.after==null)html+='<p>Vuelve a valorar la zona lumbar antes de la aproximación.</p>'
     else if(c.easy||!c.first)html+='<p>Sin propuesta automática de kilos. Mantén solo movimientos cómodos.</p>'
-    else html+=`<p>Adaptación personal · aproximación opcional solo para ${esc(c.first)}, justo antes de ese ejercicio. Usa el peso de trabajo previsto, no tu máximo. Redondea hacia abajo según tu material.</p><input aria-label="Peso previsto en kg" type="number" min="0" max="500" step="any" value="${esc(kg)}"> kg<p id="wu-ramp">${ramp()}</p>`
+    else html+=`<p>Nippard · The Muscle Ladder, caps. 2 y 15. Aproximación opcional para ${esc(c.first)}, justo antes de ese ejercicio. Usa el peso de trabajo previsto, no tu máximo. Redondea hacia abajo según tu material.</p><label>Series de aproximación <select data-ramp-count>${[1,2,3,4].map(i=>'<option '+(rampSets===i?'selected':'')+'>'+i+'</option>').join('')}</select></label><p>Usa 2–4 si el ejercicio es pesado. Evita la fatiga. Introduce los kg previstos.</p><input aria-label="Peso previsto en kg" type="number" min="0" max="500" step="any" value="${esc(kg)}"> kg<p id="wu-ramp">${ramp()}</p>`
    }
    if(r.after!=null||r.stop||r.halt)html+='<p>'+esc(describe(r))+'</p><p>'+esc(p?.plan?.[0]||'')+'</p>'
    if(r.stop&&Object.hasOwn(catalog,r.stop))html+='<p>Molestia registrada · '+catalog[r.stop][0]+'</p>'
@@ -528,6 +540,7 @@ const Warmup = (()=>{
   el.innerHTML=html
   const painInput=el.querySelector('fieldset [data-lumbar]')
   if(painInput&&sameScope&&draftPain)painInput.value=draftPain
+  el.onchange=e=>{if(e.target.matches('[data-ramp-count]')){rampSets=Number(e.target.value);document.getElementById('wu-ramp').textContent=ramp()}}
   el.oninput=e=>{if(e.target.type==='number'){kg=e.target.value;document.getElementById('wu-ramp').textContent=ramp()}}
   el.onclick=async e=>{
    const b=e.target.closest('button')

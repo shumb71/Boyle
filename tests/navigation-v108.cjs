@@ -20,7 +20,7 @@ function element(){
       toggle:(c,on)=>on?classes.add(c):classes.delete(c)},
     addEventListener:noop,querySelectorAll:()=>[],querySelector:()=>null};
 }
-function boot(){
+function boot(useFixture=true){
   const ids=new Map(Array.from(html.matchAll(/\bid="([\w-]+)"/g),m=>[m[1],element()]));
   const el=id=>ids.get(id)||null;
   const document={getElementById:el,createElement:element,querySelectorAll:()=>[],querySelector:()=>null,addEventListener:noop,documentElement:element(),body:element()};
@@ -35,10 +35,31 @@ function boot(){
   run(read('recovery-ui.js'));
   run(main);
   run(scripts.find(s=>s.includes('function rdRefsBtnHtml(')));
+  if(!useFixture)return run;
   run(`ST.programaActivo='2026'; ST.diasProg2026='3'; ST.dia=2; ST.sem=4; ST.planDia={[hoyLocal()]:'D1'};
     aplicarProgramaActivo(); renders.entreno();`);
   return run;
 }
+// La pantalla de configuración no debe cambiar la rutina que ya esté guardada.
+const config=html.slice(html.indexOf('id="s-config"'),html.indexOf('id="s-biblio"'));
+assert.deepEqual(Array.from(config.matchAll(/class="card cfg-group" id="cfg-([a-z]+)"/g),m=>m[1]),
+  ['training','data','personal','advanced']);
+assert.doesNotMatch(config,/Mi Excel|[Pp]rograma activo|[Pp]rograma externo|[Aa]nalytics|Borrar todos los datos/);
+assert.doesNotMatch(html,/analytics-sync|syncAnalytics|boyleAnalytics|selector-programa|fetch(?:Programa|Ejercicios|Protocolos)Externo|renderProgramaExtStatus|repo-programa-input|drive_link/);
+for(const control of ['cfg-anclaje-fecha','vault-pass','vault-file','backup-verify-now','backup-simulate',
+  'boyle-diag-open','input-restore-json','drawer-settings-options','cfg-rd-token','cfg-check-user']){
+  assert.equal(config.split('id="'+control+'"').length,2,control);
+}
+assert.ok(config.includes('onclick="exportar()"'));
+const fresh=boot(false);
+assert.equal(fresh('progKeyActual()'),'2026-3');
+for(const [programaActivo,diasProg2026,expected] of [['2016','4','2016'],['2026','4','2026-4'],['2026','3','2026-3']]){
+  localStorage.setItem('jose_v9',JSON.stringify({programaActivo,diasProg2026,sem:6}));
+  const saved=boot(false);
+  assert.equal(saved('renders.config();progKeyActual()'),expected);
+  assert.equal(saved('ST.sem'),6);
+}
+localStorage.removeItem('jose_v9');
 const run=boot();
 run(`
   const exercises=getBloquesHoy('D1').flatMap(b=>b.ejs);
@@ -151,3 +172,26 @@ installation.then(()=>{
   assert.ok(cached.includes('./trail.html?v=15'));
   console.log('Instalación simulada del caché con '+cached.length+' recursos correctos.');
 }).catch(err=>{console.error(err);process.exitCode=1;});
+
+
+// Simular una copia de Drive ya verificada. La comparación debe funcionar sin Analytics.
+async function testConfig(){
+  const init=scripts.find(code=>code.includes("getElementById('backup-simulate')"));
+  const elements=new Map(Array.from(config.matchAll(/id="([\w-]+)"/g),m=>[m[1],element()]));
+  const get=id=>elements.get(id);
+  const localStorage=storage(),history={'2026-12-01':{completado:true,ejerciciosRealizados:[]}};
+  const ST={historialFechas:history,sets:{}},before=JSON.stringify(ST);
+  const document={getElementById:get,addEventListener:(event,fn)=>{if(event==='DOMContentLoaded')fn()}};
+  vm.runInNewContext(init,{document,localStorage,ST,fbReady:true,fbUser:{uid:'demo',providerData:[]},
+    getGdriveToken:async()=>'simulado',fetch:async()=>({ok:true,json:async()=>JSON.parse(before)}),
+    backupJSONDrive:async()=>{localStorage.setItem('boyleBackupVerified',JSON.stringify({id:'demo',fecha:'2026-12-01',sesiones:1}));return true;}});
+  get('cfg-check-user').onclick();
+  assert.match(get('cfg-account').textContent,/demo/);
+  await get('backup-verify-now').onclick();
+  assert.match(get('backup-verified-status').textContent,/1 sesiones/);
+  await get('backup-simulate').onclick();
+  assert.match(get('backup-simulation-report').textContent,/coincidente/);
+  assert.equal(JSON.stringify(ST),before);
+  console.log('Config correcta. Verificación y simulación de copia independientes de Analytics.');
+}
+testConfig().catch(err=>{console.error(err);process.exitCode=1;});

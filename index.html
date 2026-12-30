@@ -753,9 +753,23 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #s-entreno.trail-mode > :not(.ph,.trail-only,#e-dia-picker,#e-warmup-card),
 #s-entreno.trail-mode #e-warmup-card > :not(.trail-only),
 #s-entreno:not(.trail-mode) .trail-only,#s-ciclo:not(.trail-mode) #trail-program{display:none!important}
-.config-help dl{font-size:14px;line-height:1.45}
-.config-help dt{font-weight:650;margin-top:12px}
-.config-help dd{margin:4px 0;color:var(--text2)}
+.cfg-group{padding:0;overflow-wrap:anywhere}
+.cfg-group>summary{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none}
+.cfg-group>summary::-webkit-details-marker{display:none}
+.cfg-group>summary>.ti{font-size:21px;color:var(--blue-text)}
+.cfg-group>summary strong{display:block;font-size:16px;line-height:1.3}
+.cfg-group>summary small{display:block;font-size:12px;line-height:1.45;margin-top:3px;color:var(--text2)}
+.cfg-group>summary::after{content:"";width:8px;height:8px;flex-shrink:0;margin:0 4px 4px auto;transform:rotate(45deg);border:solid var(--text2);border-width:0 2px 2px 0}
+.cfg-group[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.cfg-group>section,.cfg-group>details{padding:15px 0;margin:0 16px;border-top:1px solid var(--border)}
+.cfg-group .card-lbl,.cfg-group h3{margin:0 0 8px;text-transform:none;font-size:14px;letter-spacing:0;color:var(--text)}
+.cfg-group details>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue-text)}
+.cfg-group p,.cfg-group label,.cfg-group .info-box{font-size:13px;line-height:1.5;color:var(--text2)}
+.cfg-group p{margin:6px 0 10px}
+.cfg-group label:not(.drawer-settings-option){display:block;margin:10px 0}
+.cfg-group input:not([type=checkbox]){box-sizing:border-box;max-width:100%;margin-top:5px;font-size:16px}
+.cfg-group .bkbtn{min-height:44px;margin-top:8px}
+.cfg-group [hidden]{display:none!important}
 .trail-tabs{display:flex;gap:8px;margin-bottom:12px}
 .trail-tabs button{flex:1}
 .trail-tabs [aria-pressed=true]{color:white;background:var(--blue,#2563eb)}
@@ -885,7 +899,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
         <span id="f-garmin-fecha" style="font-size:11px;color:var(--text3)"></span>
       </div>
       <div id="f-garmin-data">
-        <div class="empty" style="padding:.5rem 0">Sin datos Garmin. Importa el JSON desde Config.</div>
+        <div class="empty" style="padding:.5rem 0">Sin datos de Garmin. Puedes importar el JSON en la sección Garmin.</div>
       </div>
     </div>
   </div>
@@ -1455,7 +1469,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     </div>
     <div class="card">
       <div class="card-lbl">Resumen del dia</div>
-      <div id="g-resumen"><div class="empty">Importa el JSON desde Config → Importar Garmin</div></div>
+      <div id="g-resumen"><div class="empty">Puedes importar el JSON más abajo en esta pantalla.</div></div>
     </div>
     <div class="card" id="g-fuerza-card" style="display:none">
       <div class="card-lbl">💪 Sesion de fuerza</div>
@@ -1513,145 +1527,140 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   <div class="screen" id="s-config">
     <div class="ph"><h1>Config</h1><div id="fb-dot-config" style="width:9px;height:9px;border-radius:50%;background:#adadad;flex-shrink:0;align-self:center;margin-left:auto" title="Firebase sync"></div></div>
-    <details class="card config-help">
-      <summary style="cursor:pointer;font-weight:650">Qué hace cada opción y cuándo usarla</summary>
-      <dl>
-        <dt>Opciones del menú</dt><dd>Oculta o muestra accesos en este navegador. Hoy y Config siempre quedan disponibles. Trail está en Programa.</dd>
-        <dt>Sync en tiempo real</dt><dd>Entrar con Google conecta la cuenta de Firebase. Cerrar sesión desconecta el acceso. Comprobar identidad muestra el identificador de cuenta y el proveedor.</dd>
-        <dt>Consultar diagnóstico</dt><dd>Compara las sesiones locales y remotas disponibles al iniciar y muestra la última actualización de los sensores. Solo lectura.</dd>
-        <dt>Copia cifrada · recomendada para recuperar</dt><dd>Prepara y descarga el archivo y conserva la contraseña aparte. Revisar comprueba el contenido. Recuperar o reanudar añade lo que falte con la misma cuenta. No sobrescribe registros existentes.</dd>
-        <dt>Copias verificadas en Drive</dt><dd>Sube y comprueba un JSON del estado local sin cifrar. Simular recuperación compara la copia con las sesiones actuales sin restaurar nada.</dd>
-        <dt>JSON anterior</dt><dd>Exportar descarga el estado local sin cifrar. Importar sirve para recuperar sesiones y series ausentes de un archivo antiguo.</dd>
-        <dt>Excel y Boyle Analytics</dt><dd>Exportar a Excel descarga un informe. Mi Excel abre un enlace fijo. Analytics crea o actualiza otra hoja de Google con sesiones, ejercicios y sensores. Una vez activado, intenta actualizarla si hay cambios y permiso de Drive.</dd>
-        <dt>Ciclo de turnos</dt><dd>Guarda la fecha de tu primer turno de mañana. Calcular aplica el día correspondiente del ciclo de 12 días. Se recalcula al abrir Hoy.</dd>
-        <dt>Biblioteca</dt><dd>Opcional. Guardar y probar enlaza Raindrop en este navegador. Actualizar vuelve a descargar marcadores para consultar referencias.</dd>
-        <dt>Recuperar historial</dt><dd>Reconstruye marcas del calendario desde el índice de fechas y las series disponibles. Úsalo solo si faltan días. Puede faltar el desglose original.</dd>
-        <dt>Programa activo</dt><dd>Cambia la edición y la distribución de fuerza. Boyle 2026 permite 3 o 4 días. También puedes activar la edición 2016. Con 3 días eliges las sesiones a mano.</dd>
-        <dt>Nuevo ciclo</dt><dd>Archiva el ciclo y vuelve a la semana 1 de fuerza desde hoy. Conserva los entrenamientos anteriores.</dd>
-        <dt>Programa externo · experimental</dt><dd>El repositorio determina de dónde se descargan programa, catálogo y protocolos. El programa externo se aplica a 2016. Exportar genera un archivo y el editor permite prepararlo por separado. Ninguno publica cambios por sí solo.</dd>
-      </dl>
+    <details class="card cfg-group" id="cfg-training" open>
+      <summary>
+        <i class="ti ti-barbell" aria-hidden="true"></i>
+        <span><strong>Entrenamiento</strong><small>Turnos y nuevo ciclo de fuerza</small></span>
+      </summary>
+      <section>
+        <h2 class="card-lbl">Ciclo de turnos</h2>
+        <p>Elige la fecha de tu primera mañana. El día del ciclo de 12 días se recalcula al abrir Hoy.</p>
+        <div style="margin-bottom:.6rem">
+          <label for="cfg-anclaje-fecha">Fecha de inicio del ciclo (día 1)</label>
+          <input type="date" id="cfg-anclaje-fecha" style="width:100%;padding:10px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:14px" onchange="guardarAnclaje()">
+        </div>
+        <div id="cfg-anclaje-info" style="font-size:12px;color:var(--text2);margin-bottom:.5rem"></div>
+        <button class="bkbtn" style="background:var(--blue);color:#fff;border:none" onclick="aplicarAnclaje()"><i class="ti ti-calendar-check"></i> Calcular día actual automáticamente</button>
+      </section>
+      <section>
+        <h2 class="card-lbl">Nuevo ciclo</h2>
+        <p>Vuelve a la fase 1, semana 1, desde hoy. Se conservan las sesiones anteriores, los pesos y las series.</p>
+        <div id="ciclos-completados-lista" style="margin-bottom:.6rem"></div>
+        <button class="bkbtn bkimp" onclick="iniciarNuevoCiclo()"><i class="ti ti-refresh"></i> Empezar nuevo ciclo</button>
+      </section>
     </details>
-    <section class="card" aria-labelledby="drawer-settings-title">
-      <h2 class="card-lbl" id="drawer-settings-title">Opciones del menú</h2>
-      <p style="font-size:12px;color:var(--text2)">Marca las secciones que quieres ver en el menú de este navegador.</p>
-      <div id="drawer-settings-options"></div>
-      <p id="drawer-settings-status" role="status" style="font-size:12px;color:var(--text2);margin:0"></p>
-    </section>
-    <!-- FIREBASE SYNC PANEL -->
-    <div class="card" style="border:.5px solid rgba(99,153,34,.3)">
-      <div class="card-lbl" style="color:var(--green)">☁️ Sync en tiempo real</div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem">
-        <span id="fb-dot" style="width:10px;height:10px;border-radius:50%;background:#adadad;flex-shrink:0;display:inline-block"></span>
-        <span id="fb-lbl" style="font-size:13px;color:var(--text2);flex:1">Iniciando…</span>
-      </div>
-      <button id="fb-btn-login" onclick="loginFirebase()" class="bkbtn bkimp" style="display:none;margin-bottom:.5rem"><i class="ti ti-brand-google" aria-hidden="true"></i> Entrar con Google para activar sync</button>
-      <button id="fb-btn-logout" onclick="logoutFirebase()" class="bkbtn" style="display:none;margin-bottom:.5rem;background:var(--bg2);color:var(--text2)"><i class="ti ti-logout" aria-hidden="true"></i> Cerrar sesión de sync</button>
-      <div class="info-box ib" style="font-size:12px;margin-top:.25rem"><i class="ti ti-info-circle" aria-hidden="true"></i> Comprueba el estado antes de cambiar de dispositivo. Las preferencias de menú y las marcas manuales de Trail se guardan en este navegador.</div>
-    </div>
-    <details class="card">
-      <summary class="card-lbl" style="cursor:pointer">Datos y copias</summary>
-      <button id="boyle-diag-open" class="bkbtn" type="button">Consultar diagnóstico</button>
-      <div id="boyle-verified-backups"></div>
-      <button class="bkbtn bkexp" onclick="exportar()"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Exportar a Excel (.xlsx)</button>
-      <section style="margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px">
-        <h3>1 · Crear una copia cifrada</h3>
-        <p>Incluye historial local, sesiones y series de Firebase, Recovery, composición corporal, calentamientos, actividades y sensores. Descarga privada, sin envío a Drive.</p>
-        <p>Guarda la contraseña fuera de Entreno. Necesitarás la misma cuenta y contraseña para recuperar el archivo.</p>
-        <label>Contraseña (mínimo 12 caracteres)<input type="password" id="vault-pass" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('vault-repeat').focus()}" autocomplete="new-password" style="width:100%"></label>
-        <label>Repítela solo para crear una copia<input type="password" id="vault-repeat" onkeydown="if(event.key==='Enter'){event.preventDefault();runBackupUI('save')}" autocomplete="new-password" style="width:100%"></label>
-        <button type="button" class="bkbtn bkexp" onclick="runBackupUI('save')">Preparar copia cifrada</button>
-        <div id="vault-save-area"></div>
-        <div id="vault-feedback">
-        <progress hidden id="vault-progress" aria-label="Documentos confirmados" style="width:100%"></progress>
-        <div id="vault-status" role="status" aria-live="polite" style="white-space:pre-line;overflow-wrap:anywhere;margin:10px 0;color:var(--text);font-weight:600"></div>
-        <div id="vault-options" hidden>
-          <button type="button" class="bkbtn" id="vault-picker">Guardar como…</button>
-          <a class="bkbtn" id="vault-direct" download>Descargar JSON directamente</a>
-          <div id="vault-before" hidden>
-            <label>Selecciona la copia previa que acabas de guardar para verificarla antes de continuar.
-              <input id="vault-verify" type="file" accept=".json" style="max-width:100%">
-            </label>
-            <button type="button" class="bkbtn" id="vault-cancel">Cancelar restauración</button>
+    <details class="card cfg-group" id="cfg-data">
+      <summary>
+        <i class="ti ti-shield-lock" aria-hidden="true"></i>
+        <span><strong>Datos y seguridad</strong><small>Sincronización, copias y exportación</small></span>
+      </summary>
+      <section>
+        <h2 class="card-lbl">Sincronización con Google</h2>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem">
+          <span id="fb-dot" style="width:10px;height:10px;border-radius:50%;background:#adadad;flex-shrink:0;display:inline-block"></span>
+          <span id="fb-lbl" style="font-size:13px;color:var(--text2);flex:1">Iniciando…</span>
+        </div>
+        <button id="fb-btn-login" onclick="loginFirebase()" class="bkbtn bkimp" style="display:none;margin-bottom:.5rem"><i class="ti ti-brand-google" aria-hidden="true"></i> Entrar con Google para sincronizar</button>
+        <button id="fb-btn-logout" onclick="logoutFirebase()" class="bkbtn" style="display:none;margin-bottom:.5rem;background:var(--bg2);color:var(--text2)"><i class="ti ti-logout" aria-hidden="true"></i> Cerrar sesión</button>
+        <div class="info-box ib" style="font-size:12px;margin-top:.25rem"><i class="ti ti-info-circle" aria-hidden="true"></i> Comprueba el estado antes de cambiar de dispositivo. Las preferencias de menú y las marcas manuales de Trail se guardan en este navegador.</div>
+      </section>
+      <details>
+        <summary>Copia cifrada y restauración</summary>
+        <section style="margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px">
+          <h3>1 · Crear una copia cifrada</h3>
+          <p>Incluye historial local, sesiones y series de Firebase, Recovery, composición corporal, calentamientos, actividades y sensores. Descarga privada, sin envío a Drive.</p>
+          <p>Guarda la contraseña fuera de Entreno. Necesitarás la misma cuenta y contraseña para recuperar el archivo.</p>
+          <label>Contraseña (mínimo 12 caracteres)<input type="password" id="vault-pass" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('vault-repeat').focus()}" autocomplete="new-password" style="width:100%"></label>
+          <label>Repítela solo para crear una copia<input type="password" id="vault-repeat" onkeydown="if(event.key==='Enter'){event.preventDefault();runBackupUI('save')}" autocomplete="new-password" style="width:100%"></label>
+          <button type="button" class="bkbtn bkexp" onclick="runBackupUI('save')">Preparar copia cifrada</button>
+          <div id="vault-save-area"></div>
+          <div id="vault-feedback">
+          <progress hidden id="vault-progress" aria-label="Documentos confirmados" style="width:100%"></progress>
+          <div id="vault-status" role="status" aria-live="polite" style="white-space:pre-line;overflow-wrap:anywhere;margin:10px 0;color:var(--text);font-weight:600"></div>
+          <div id="vault-options" hidden>
+            <button type="button" class="bkbtn" id="vault-picker">Guardar como…</button>
+            <a class="bkbtn" id="vault-direct" download>Descargar JSON directamente</a>
+            <div id="vault-before" hidden>
+              <label>Selecciona la copia previa que acabas de guardar para verificarla antes de continuar.
+                <input id="vault-verify" type="file" accept=".json" style="max-width:100%">
+              </label>
+              <button type="button" class="bkbtn" id="vault-cancel">Cancelar restauración</button>
+            </div>
           </div>
-        </div>
-        </div>
-      </section>
-      <section style="margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px">
-        <h3>2 · Revisar o recuperar una copia</h3>
-        <p>Selecciona el JSON cifrado y escribe su contraseña. Revisar no guarda cambios. Vuelve a introducir la contraseña para recuperar.</p>
-        <input type="file" id="vault-file" accept=".json" aria-label="Copia cifrada" style="max-width:100%">
-        <label>Contraseña del archivo<input type="password" id="vault-recover" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter'){event.preventDefault();runBackupUI('review')}"></label>
-        <button type="button" class="bkbtn" onclick="runBackupUI('review')">Revisar sin restaurar</button>
-        <button type="button" class="bkbtn" onclick="runBackupUI('restore')">Recuperar o reanudar</button>
-        <div id="vault-recover-area"></div>
-        <p>Solo se añaden registros ausentes. Si se interrumpe, conserva la copia previa y selecciona de nuevo el archivo original. Se calculará lo que falta.</p>
+          </div>
+        </section>
+        <section style="margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px">
+          <h3>2 · Revisar o recuperar una copia</h3>
+          <p>Selecciona el JSON cifrado y escribe su contraseña. Revisar comprueba el contenido sin modificar tus registros. Vuelve a introducir la contraseña para recuperar.</p>
+          <input type="file" id="vault-file" accept=".json" aria-label="Copia cifrada" style="max-width:100%">
+          <label>Contraseña del archivo<input type="password" id="vault-recover" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter'){event.preventDefault();runBackupUI('review')}"></label>
+          <button type="button" class="bkbtn" onclick="runBackupUI('review')">Revisar sin restaurar</button>
+          <button type="button" class="bkbtn" onclick="runBackupUI('restore')">Recuperar o reanudar</button>
+          <div id="vault-recover-area"></div>
+          <p>Solo se añaden registros ausentes. Si se interrumpe, conserva la copia previa y selecciona de nuevo el archivo original. Se calculará lo que falta.</p>
 
+        </section>
+      </details>
+      <section id="boyle-verified-backups">
+        <h2 class="card-lbl">Copias verificadas en Drive</h2>
+        <p>Guarda y comprueba un JSON sin cifrar del estado local. La simulación compara las sesiones de la copia con las actuales sin modificar nada.</p>
+        <p id="backup-verified-status" role="status"></p>
+        <button type="button" class="bkbtn" id="backup-verify-now">Crear y verificar copia en Drive</button>
+        <button type="button" class="bkbtn" id="backup-simulate">Simular recuperación</button>
+        <p id="backup-simulation-report" role="status" style="white-space:pre-wrap"></p>
       </section>
-      <b>Formato anterior · sin cifrar</b>
-      <button class="bkbtn" style="margin-top:.5rem;background:var(--green-bg);color:var(--green-text);border:.5px solid rgba(99,153,34,.3)" onclick="exportarJSON()"><i class="ti ti-download" aria-hidden="true"></i> Exportar estado local (JSON)</button>
-      <button class="bkbtn" style="margin-top:.5rem;background:var(--orange-bg);color:var(--orange-text);border:.5px solid rgba(200,120,0,.3)" onclick="document.getElementById('input-restore-json').click()"><i class="ti ti-upload" aria-hidden="true"></i> Importar historial local anterior</button>
-      <input type="file" id="input-restore-json" accept=".json" style="display:none" onchange="restaurarDesdeJSON(this)">
-      <div style="font-size:11px;color:var(--text3);margin-top:.4rem">El JSON antiguo y las copias automáticas de Drive solo incluyen el estado local. Para recuperar módulos usa la copia cifrada.</div>
+      <section>
+        <h2 class="card-lbl">Informe de entrenamiento</h2>
+        <p>Descarga tus series, progresión e historial en un archivo para consultar.</p>
+        <button class="bkbtn bkexp" onclick="exportar()"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Exportar a Excel (.xlsx)</button>
+      </section>
     </details>
-    <div class="card">
-      <div class="card-lbl">Ciclo de turnos</div>
-      <div class="info-box ib"><i class="ti ti-info-circle"></i> Ancla el ciclo de 12 días a una fecha real para que la app calcule automáticamente el día actual.</div>
-      <div style="margin-bottom:.6rem">
-        <div style="font-size:12px;color:var(--text2);margin-bottom:.3rem">Fecha de inicio del ciclo (Día 1):</div>
-        <input type="date" id="cfg-anclaje-fecha" style="width:100%;padding:10px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:14px" onchange="guardarAnclaje()">
-      </div>
-      <div id="cfg-anclaje-info" style="font-size:12px;color:var(--text2);margin-bottom:.5rem"></div>
-      <button class="bkbtn" style="background:var(--blue);color:#fff;border:none" onclick="aplicarAnclaje()"><i class="ti ti-calendar-check"></i> Calcular día actual automáticamente</button>
-    </div>
-
-    <div class="card" style="border:.5px solid rgba(24,95,165,.3)">
-      <div class="card-lbl" style="color:var(--blue)">&#128206; Biblioteca (Raindrop)</div>
-      <div class="info-box ib" style="font-size:12px"><i class="ti ti-info-circle"></i> Pega tu <b>Test token</b> de Raindrop (app.raindrop.io &rarr; Settings &rarr; Integrations &rarr; crea una app &rarr; copia el Test token). Se guarda solo en este dispositivo.</div>
-      <input id="cfg-rd-token" type="password" placeholder="Test token" autocomplete="off" style="width:100%;padding:10px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px;margin:.5rem 0">
-      <button class="bkbtn" style="background:var(--blue);color:#fff;border:none;margin-bottom:.4rem" onclick="rdGuardarToken()"><i class="ti ti-plug-connected"></i> Guardar y probar</button>
-      <button class="bkbtn" onclick="rdSync(true,this)"><i class="ti ti-refresh"></i> Actualizar biblioteca ahora</button>
-      <div id="cfg-rd-status" style="font-size:12px;color:var(--text2);margin-top:.5rem"></div>
-    </div>
-
-    <div class="card" style="border:.5px solid rgba(99,153,34,.3)">
-      <div class="card-lbl" style="color:var(--green)">&#128202; Mi Excel (Drive)</div>
-      <div class="info-box ib" style="font-size:12px"><i class="ti ti-info-circle"></i> Abre tu hoja de cálculo guardada en Google Drive.</div>
-      <button class="bkbtn" onclick="window.open('https://docs.google.com/spreadsheets/d/1NA_T-076Z9VVhv2TznTj9ij5FR_Q0-Xo/edit?usp=drive_link','_blank')"><i class="ti ti-table"></i> Abrir mi Excel</button>
-    </div>
-
-    <div class="card">
-      <div class="card-lbl">&#128197; Recuperar historial</div>
-      <div class="info-box ib" style="font-size:12px"><i class="ti ti-info-circle"></i> Marca en el calendario los días pasados que entrenaste (según el índice guardado). No toca los que ya están registrados; los antiguos saldrán sin desglose de ejercicios.</div>
-      <button class="bkbtn" onclick="recuperarEntrenosPasados()"><i class="ti ti-calendar-plus"></i> Recuperar entrenos pasados</button>
-    </div>
-
-    <div class="card" style="border:.5px solid rgba(91,143,255,.3)">
-      <div class="card-lbl" style="color:var(--blue)">📘 Programa activo</div>
-      <div class="info-box ib" style="font-size:12px"><i class="ti ti-info-circle"></i> Elige con qué programa entrenas. Cambiar no borra nada: el historial se conserva y el otro programa sigue disponible para consultarlo en Programa completo.</div>
-      <div id="selector-programa"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-lbl">🔄 Nuevo ciclo</div>
-      <div class="info-box ib" style="font-size:12px"><i class="ti ti-info-circle"></i> Vuelve a F1 · Semana 1 para empezar el programa desde cero. Tu historial de entrenos, pesos y series se conserva íntegro — no se borra nada, solo se abre un ciclo nuevo a partir de hoy.</div>
-      <div id="ciclos-completados-lista" style="margin-bottom:.6rem"></div>
-      <button class="bkbtn bkimp" onclick="iniciarNuevoCiclo()"><i class="ti ti-refresh"></i> Empezar nuevo ciclo</button>
-    </div>
-
-    <div class="card" style="border:.5px solid rgba(91,143,255,.3)">
-      <div class="card-lbl" style="color:var(--blue)">📋 Programa externo (experimental)</div>
-      <div class="info-box ib">En Boyle, programa.json y ejercicios.json no están incluidos. protocolos.json contiene ejemplos. Cambia la ruta solo si tienes otros archivos preparados.</div>
-      <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px">Repo de GitHub Pages (ruta en shumb71.github.io)</label>
-      <input type="text" id="repo-programa-input" value="" placeholder="Boyle"
-        style="width:100%;padding:8px 10px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px;margin-bottom:.6rem"
-        oninput="ST.repoPrograma=this.value;save();renderProgramaExtStatus();">
-      <div id="programa-ext-status" style="font-size:12px;color:var(--text2);margin-bottom:.6rem"></div>
-      <button class="bkbtn bkimp" onclick="fetchProgramaExterno(true)" style="margin-bottom:.5rem"><i class="ti ti-refresh"></i> Actualizar programa desde GitHub</button>
-      <button class="bkbtn bkimp" onclick="fetchEjerciciosExterno(true)" style="margin-bottom:.5rem"><i class="ti ti-refresh"></i> Actualizar catálogo de ejercicios</button>
-      <button class="bkbtn bkimp" onclick="fetchProtocolosExterno(true)" style="margin-bottom:.5rem"><i class="ti ti-refresh"></i> Actualizar protocolos (calentamiento/enfriamiento)</button>
-      <button class="bkbtn" onclick="exportarProgramaActual()" style="margin-bottom:.5rem"><i class="ti ti-download"></i> ⬇ Exportar programa actual (programa.json)</button>
-      <button class="bkbtn" onclick="abrirEditorPrograma()"><i class="ti ti-external-link"></i> 🛠 Abrir editor de programa</button>
-    </div>
+    <details class="card cfg-group" id="cfg-personal">
+      <summary>
+        <i class="ti ti-adjustments" aria-hidden="true"></i>
+        <span><strong>Personalización</strong><small>Menú y biblioteca de Raindrop</small></span>
+      </summary>
+      <section aria-labelledby="drawer-settings-title">
+        <h2 class="card-lbl" id="drawer-settings-title">Opciones del menú</h2>
+        <p style="font-size:12px;color:var(--text2)">Marca las secciones que quieres ver en el menú de este navegador. Hoy y Config siempre quedan disponibles. Trail está en Programa.</p>
+        <div id="drawer-settings-options"></div>
+        <p id="drawer-settings-status" role="status" style="font-size:12px;color:var(--text2);margin:0"></p>
+      </section>
+      <section>
+        <h2 class="card-lbl">Biblioteca de Raindrop</h2>
+        <p>Conecta tus marcadores para consultar referencias de ejercicios.</p>
+        <div class="info-box ib" style="font-size:12px"><i class="ti ti-info-circle"></i> Pega tu <b>Test token</b> de Raindrop (app.raindrop.io &rarr; Settings &rarr; Integrations &rarr; crea una app &rarr; copia el Test token). Se guarda solo en este dispositivo.</div>
+        <input id="cfg-rd-token" aria-label="Token de Raindrop" type="password" placeholder="Test token" autocomplete="off" style="width:100%;padding:10px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px;margin:.5rem 0">
+        <button class="bkbtn" style="background:var(--blue);color:#fff;border:none;margin-bottom:.4rem" onclick="rdGuardarToken()"><i class="ti ti-plug-connected"></i> Guardar y probar</button>
+        <button class="bkbtn" onclick="rdSync(true,this)"><i class="ti ti-refresh"></i> Actualizar biblioteca ahora</button>
+        <div id="cfg-rd-status" style="font-size:12px;color:var(--text2);margin-top:.5rem"></div>
+      </section>
+    </details>
+    <details class="card cfg-group" id="cfg-advanced">
+      <summary>
+        <i class="ti ti-tools" aria-hidden="true"></i>
+        <span><strong>Avanzado</strong><small>Diagnóstico, historial y archivos anteriores</small></span>
+      </summary>
+      <section>
+        <h2 class="card-lbl">Diagnóstico y cuenta</h2>
+        <p>Consulta la comparación inicial entre las sesiones locales y Firebase, y las últimas actualizaciones de los sensores.</p>
+        <button id="boyle-diag-open" class="bkbtn" type="button">Consultar diagnóstico</button>
+        <button type="button" class="bkbtn" id="cfg-check-user">Comprobar identidad Firebase</button>
+        <p id="cfg-account" role="status"></p>
+      </section>
+      <section>
+        <h2 class="card-lbl">Recuperar historial</h2>
+        <p>Reconstruye los días que faltan en Calendario a partir de las fechas guardadas. Algunas sesiones antiguas pueden quedar sin desglose.</p>
+        <button class="bkbtn" onclick="recuperarEntrenosPasados()"><i class="ti ti-calendar-plus"></i> Recuperar entrenos pasados</button>
+      </section>
+      <section>
+        <h2 class="card-lbl">JSON anterior · sin cifrar</h2>
+        <p>Importa sesiones y series ausentes desde una copia antigua. Para recuperar los demás módulos utiliza la copia cifrada en Datos y seguridad.</p>
+        <button class="bkbtn" style="margin-top:.5rem;background:var(--green-bg);color:var(--green-text);border:.5px solid rgba(99,153,34,.3)" onclick="exportarJSON()"><i class="ti ti-download" aria-hidden="true"></i> Exportar estado local (JSON)</button>
+        <button class="bkbtn" style="margin-top:.5rem;background:var(--orange-bg);color:var(--orange-text);border:.5px solid rgba(200,120,0,.3)" onclick="document.getElementById('input-restore-json').click()"><i class="ti ti-upload" aria-hidden="true"></i> Importar historial local anterior</button>
+        <input type="file" id="input-restore-json" accept=".json" style="display:none" onchange="restaurarDesdeJSON(this)">
+      </section>
+    </details>
   </div>
 
   <div class="screen" id="s-biblio">
@@ -3353,7 +3362,7 @@ const PROG=[
 // PROGRAMA BOYLE 2026 [vEXT_039] — 3.ª edición, tablas 13.4-13.6 (programa de 4 días)
 // ══════════════════════════════════════════════════════════
 // Convive con el programa de siempre ("Boyle 2016", el de las tablas 11.2-11.5). Cuál está
-// activo lo decide ST.programaActivo ('2016' por defecto | '2026'), desde Config.
+// Usar la elección guardada. Sin una elección previa, comenzar con Boyle 2026 de tres días.
 //
 // Cómo funciona: el resto de la app lee EJS_FASES / REPS_FASE / GRUPOS_DIA_FASE / PROG por
 // referencia, así que cambiar de programa = volver a dejar esos objetos "de fábrica" y, si
@@ -4075,75 +4084,6 @@ function conProgramaTemporal(id,fn){
   finally{ ST.programaActivo=actP; ST.diasProg2026=actD; aplicarProgramaActivo(); }
   return res;
 }
-// Cambiar el programa activo (desde Config). El historial no se toca.
-function setProgramaActivo(id){
-  if(!PROG_NOMBRES[id]) return;
-  var act=ST.programaActivo||'2016';
-  if(act===id) return;
-  var msg='¿Poner '+PROG_NOMBRES[id]+' como programa activo?\n\n'
-    +'Tu historial de entrenos, pesos y series NO se toca. Lo normal es cambiar al empezar un ciclo nuevo '
-    +'(más abajo, "Nuevo ciclo"); si cambias a mitad, la semana en curso seguirá siendo la '+(ST.sem||1)+'.\n\n'
-    +'Los cambios que hayas hecho a mano en sesiones de '+PROG_NOMBRES[act]+' se guardan aparte y vuelven si regresas a él.';
-  if(!confirm(msg)) return;
-  if(!ST.progGuardado) ST.progGuardado={};
-  ST.progGuardado[act]={sesionCustom:ST.sesionCustom||{},programaCustom:ST.programaCustom||{}};
-  var g=ST.progGuardado[id]||{};
-  ST.sesionCustom=g.sesionCustom||{};
-  ST.programaCustom=g.programaCustom||{};
-  ST.programaActivo=id;
-  _pcVista=null;
-  aplicarProgramaActivo();
-  save();
-  try{ renders.hoy(); }catch(e){}
-  try{ renders.entreno(); }catch(e){}
-  try{ renderSelectorPrograma(); }catch(e){}
-  try{ renderProgramaExtStatus(); }catch(e){}
-  var t=document.getElementById('fb-toast');
-  if(t){t.textContent='✅ Programa activo: '+PROG_NOMBRES[id];t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},3000);}
-}
-// [vEXT_040] 3 o 4 días por semana (solo Boyle 2026). El historial no se toca.
-function setDiasProg2026(n){
-  n=String(n);
-  if(n!=='3'&&n!=='4') return;
-  if((ST.diasProg2026||'4')===n) return;
-  var msg='¿Pasar Boyle 2026 a '+n+' días por semana?\n\n'
-    +'Tu historial NO se toca. '+(n==='3'
-      ?'Con 3 días no hay reparto automático: los días los pones tú desde "Cambiar día", y la semana sube al hacer el día 3. Lo normal es cambiar al empezar un ciclo nuevo ("Nuevo ciclo").'
-      :'Vuelve el programa de 4 días (tablas 13.4-13.6) con su reparto de siempre.');
-  if(!confirm(msg)) return;
-  ST.diasProg2026=n;
-  _pcVista=null;
-  aplicarProgramaActivo();
-  save();
-  try{ renders.hoy(); }catch(e){}
-  try{ renders.entreno(); }catch(e){}
-  try{ renderSelectorPrograma(); }catch(e){}
-  try{ renderProgramaExtStatus(); }catch(e){}
-  var t=document.getElementById('fb-toast');
-  if(t){t.textContent='✅ Boyle 2026 · '+n+' días';t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},3000);}
-}
-function renderSelectorPrograma(){
-  var el=document.getElementById('selector-programa');
-  if(!el) return;
-  var act=ST.programaActivo||'2016';
-  var desc={'2016':'El de siempre: 2.ª edición, tablas 11.2-11.5. Potencia y pierna en D1/D3, empuje en D2/D4.',
-            '2026':'3.ª edición. Elige 3 días (tablas 13.8-13.10) o 4 días (tablas 13.4-13.6).'};
-  el.innerHTML=['2016','2026'].map(function(id){
-    var on=id===act;
-    return '<div onclick="setProgramaActivo(\''+id+'\')" style="cursor:pointer;padding:.6rem .75rem;margin-bottom:.4rem;border-radius:var(--rs);border:1px solid '+(on?'var(--blue)':'var(--border2)')+';background:'+(on?'var(--blue-bg)':'var(--bg2)')+'">'
-      +'<div style="display:flex;align-items:center;justify-content:space-between">'
-      +'<span style="font-size:13px;font-weight:700;color:'+(on?'var(--blue-text)':'var(--text)')+'">'+PROG_NOMBRES[id]+'</span>'
-      +(on?'<span style="font-size:10px;font-weight:700;color:#fff;background:var(--blue);border-radius:20px;padding:2px 8px">ACTIVO</span>':'<span style="font-size:11px;color:var(--text3)">Tocar para activar</span>')
-      +'</div><div style="font-size:11px;color:var(--text3);line-height:1.4;margin-top:3px">'+desc[id]+'</div></div>';
-  }).join('')+(act==='2026'?(function(){
-    var n=ST.diasProg2026==='3'?'3':'4';
-    function b(v){ var on=v===n; return '<button onclick="setDiasProg2026(\''+v+'\')" style="flex:1;border:none;border-radius:20px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;background:'+(on?'var(--blue)':'var(--bg3)')+';color:'+(on?'#fff':'var(--text2)')+'">'+v+' días</button>'; }
-    return '<div style="margin-top:.2rem"><div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:.3rem">Días por semana (Boyle 2026)</div>'
-      +'<div style="display:flex;gap:6px">'+b('3')+b('4')+'</div>'
-      +'<div style="font-size:11px;color:var(--text3);line-height:1.4;margin-top:4px">'+(n==='3'?'Tablas 13.8-13.10: 3 días de cuerpo completo. Sin reparto automático: los días los pones tú.':'Tablas 13.4-13.6: 4 días (pierna/tirón y empuje).')+'</div></div>';
-  })():'');
-}
-
 // --- Objetivo de series/reps de un ejercicio (lo usan la sesión de hoy y la tabla de consulta) ---
 function getRepsExplicito(ej,fase,semEnFase,diaKey){
   if(esProg2026()&&modo3d()&&(ej==='Hang Clean ligero (sin salto añadido)'||getVarianteActual(ej)==='Hang Clean ligero (sin salto añadido)')) return {r:'5,5,5'};
@@ -4466,7 +4406,7 @@ function toggleMobility(){
 
 function tnom(t){return{Manana:'Manana (7-15h)',Tarde:'Tarde (15-23h)',Noche:'Noche (23-7h)',Libre:'Dia libre'}[t]||t;}
 function tcls(e){return{Alta:'tg',Media:'to',Baja:'tr'}[e]||'tb';}
-let ST={dia:1,sem:1,sets:{},nut:{},sliders:{d:0,f:1,s:3},cicloAnclaje:null,programaInicio:'2026-06-12',ejs:{D1:[...EJS_DEF.D1],D2:[...EJS_DEF.D2],D3:[...EJS_DEF.D3],D4:[...EJS_DEF.D4]},eval:[],cfgSes:'D1',diaBoyle:{},sesionCustom:{},restTimes:{},nutTipo:"auto",ejsCustom:{},ejsImgs:{},historialFechas:{},warmupCheck:{},warmupCustom:{},warmupRemoved:{},planDia:{},notaDia:{},programaCustom:{},notasGenerales:[],alimentosCustom:{},nutricionExtra:{},nutricionComidaAlimentos:{},boxeoBloque:'B1',boxeoChecklist:{},boxeoSesiones:[],boxeoLibreItems:[],espacioReducido:false,githubToken:'',actividadesFitbitOcultas:[],ultimoBackupLocal:null,programaExternoCache:null,ejerciciosExternoCache:null,programaExternoActualizado:null,ejerciciosExternoActualizado:null,ciclosCompletados:[],repoPrograma:'Boyle',protocoloDia:{},enfCheck:{},enfCustom:{},enfRemoved:{},protocolosExtCache:null,protocolosExtActualizado:null,circuitos:[],circuitosSesiones:{},programaActivo:'2016',diasProg2026:'4',progGuardado:{},saltoVertical:{}};
+let ST={dia:1,sem:1,sets:{},nut:{},sliders:{d:0,f:1,s:3},cicloAnclaje:null,programaInicio:'2026-06-12',ejs:{D1:[...EJS_DEF.D1],D2:[...EJS_DEF.D2],D3:[...EJS_DEF.D3],D4:[...EJS_DEF.D4]},eval:[],cfgSes:'D1',diaBoyle:{},sesionCustom:{},restTimes:{},nutTipo:"auto",ejsCustom:{},ejsImgs:{},historialFechas:{},warmupCheck:{},warmupCustom:{},warmupRemoved:{},planDia:{},notaDia:{},programaCustom:{},notasGenerales:[],alimentosCustom:{},nutricionExtra:{},nutricionComidaAlimentos:{},boxeoBloque:'B1',boxeoChecklist:{},boxeoSesiones:[],boxeoLibreItems:[],espacioReducido:false,githubToken:'',actividadesFitbitOcultas:[],ultimoBackupLocal:null,programaExternoCache:null,ejerciciosExternoCache:null,programaExternoActualizado:null,ejerciciosExternoActualizado:null,ciclosCompletados:[],repoPrograma:'Boyle',protocoloDia:{},enfCheck:{},enfCustom:{},enfRemoved:{},protocolosExtCache:null,protocolosExtActualizado:null,circuitos:[],circuitosSesiones:{},programaActivo:'2026',diasProg2026:'3',progGuardado:{},saltoVertical:{}};
 function fmtFechaLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function hoyLocal(){return fmtFechaLocal(new Date());}
 
@@ -4679,7 +4619,7 @@ function parseSetKey(key){
 var _fbLoadReady=false; // bloquea save() hasta que Firebase haya cargado
 let mEj=null,mSer=null;
 
-function load(){try{const x=localStorage.getItem('jose_v9');if(x){const p=JSON.parse(x);ST=Object.assign(ST,p);if(!ST.ejs||!ST.ejs.D1)ST.ejs={D1:[...EJS_DEF.D1],D2:[...EJS_DEF.D2],D3:[...EJS_DEF.D3],D4:[...EJS_DEF.D4]};if(!ST.eval)ST.eval=[];if(!ST.diaBoyle)ST.diaBoyle={};if(!ST.sesionCustom)ST.sesionCustom={};if(!ST.restTimes)ST.restTimes={};if(!ST.nutTipo)ST.nutTipo="auto";if(!ST.ejsCustom)ST.ejsCustom={};if(!ST.ejsImgs)ST.ejsImgs={};if(!ST.variantesCustom)ST.variantesCustom={};if(!ST.historialFechas)ST.historialFechas={};if(!ST.warmupCheck)ST.warmupCheck={};if(!ST.warmupCustom)ST.warmupCustom={};if(!ST.warmupRemoved)ST.warmupRemoved={};if(!ST.protocoloDia)ST.protocoloDia={};if(!ST.enfCheck)ST.enfCheck={};if(!ST.enfCustom)ST.enfCustom={};if(!ST.enfRemoved)ST.enfRemoved={};if(!ST.repoPrograma||ST.repoPrograma==='entreno-pro')ST.repoPrograma='Boyle';if(!ST.planDia)ST.planDia={};if(!ST.notaDia)ST.notaDia={};if(!ST.cicloAnclaje)ST.cicloAnclaje=null;if(!ST.programaInicio)ST.programaInicio='2026-06-12';if(!ST.programaCustom)ST.programaCustom={};if(!ST.notasGenerales)ST.notasGenerales=[];if(!ST.alimentosCustom)ST.alimentosCustom={};if(!ST.nutricionExtra)ST.nutricionExtra={};if(!ST.nutricionComidaAlimentos)ST.nutricionComidaAlimentos={};if(!ST.boxeoBloque)ST.boxeoBloque='B1';if(!ST.boxeoChecklist)ST.boxeoChecklist={};if(!ST.boxeoSesiones)ST.boxeoSesiones=[];if(!ST.boxeoLibreItems)ST.boxeoLibreItems=[];if(ST.espacioReducido===undefined)ST.espacioReducido=false;if(ST.githubToken===undefined)ST.githubToken='';if(!ST.actividadesFitbitOcultas)ST.actividadesFitbitOcultas=[];if(ST.ultimoBackupLocal===undefined)ST.ultimoBackupLocal=null;if(ST.programaExternoCache===undefined)ST.programaExternoCache=null;if(ST.ejerciciosExternoCache===undefined)ST.ejerciciosExternoCache=null;if(ST.programaExternoActualizado===undefined)ST.programaExternoActualizado=null;if(ST.ejerciciosExternoActualizado===undefined)ST.ejerciciosExternoActualizado=null;if(!ST.ciclosCompletados)ST.ciclosCompletados=[];if(!ST.repoPrograma)ST.repoPrograma='entreno-pro';if(!ST.circuitos)ST.circuitos=[];if(!ST.circuitosSesiones)ST.circuitosSesiones={};if(ST.programaActivo!=='2026')ST.programaActivo='2016';if(ST.diasProg2026!=='3')ST.diasProg2026='4';if(!ST.progGuardado)ST.progGuardado={};if(!ST.saltoVertical)ST.saltoVertical={};try{aplicarCacheProgramaExternoSiExiste();}catch(e){}
+function load(){try{const x=localStorage.getItem('jose_v9');if(x){const p=JSON.parse(x);ST=Object.assign(ST,{programaActivo:'2016',diasProg2026:'4'},p);if(!ST.ejs||!ST.ejs.D1)ST.ejs={D1:[...EJS_DEF.D1],D2:[...EJS_DEF.D2],D3:[...EJS_DEF.D3],D4:[...EJS_DEF.D4]};if(!ST.eval)ST.eval=[];if(!ST.diaBoyle)ST.diaBoyle={};if(!ST.sesionCustom)ST.sesionCustom={};if(!ST.restTimes)ST.restTimes={};if(!ST.nutTipo)ST.nutTipo="auto";if(!ST.ejsCustom)ST.ejsCustom={};if(!ST.ejsImgs)ST.ejsImgs={};if(!ST.variantesCustom)ST.variantesCustom={};if(!ST.historialFechas)ST.historialFechas={};if(!ST.warmupCheck)ST.warmupCheck={};if(!ST.warmupCustom)ST.warmupCustom={};if(!ST.warmupRemoved)ST.warmupRemoved={};if(!ST.protocoloDia)ST.protocoloDia={};if(!ST.enfCheck)ST.enfCheck={};if(!ST.enfCustom)ST.enfCustom={};if(!ST.enfRemoved)ST.enfRemoved={};if(!ST.repoPrograma||ST.repoPrograma==='entreno-pro')ST.repoPrograma='Boyle';if(!ST.planDia)ST.planDia={};if(!ST.notaDia)ST.notaDia={};if(!ST.cicloAnclaje)ST.cicloAnclaje=null;if(!ST.programaInicio)ST.programaInicio='2026-06-12';if(!ST.programaCustom)ST.programaCustom={};if(!ST.notasGenerales)ST.notasGenerales=[];if(!ST.alimentosCustom)ST.alimentosCustom={};if(!ST.nutricionExtra)ST.nutricionExtra={};if(!ST.nutricionComidaAlimentos)ST.nutricionComidaAlimentos={};if(!ST.boxeoBloque)ST.boxeoBloque='B1';if(!ST.boxeoChecklist)ST.boxeoChecklist={};if(!ST.boxeoSesiones)ST.boxeoSesiones=[];if(!ST.boxeoLibreItems)ST.boxeoLibreItems=[];if(ST.espacioReducido===undefined)ST.espacioReducido=false;if(ST.githubToken===undefined)ST.githubToken='';if(!ST.actividadesFitbitOcultas)ST.actividadesFitbitOcultas=[];if(ST.ultimoBackupLocal===undefined)ST.ultimoBackupLocal=null;if(ST.programaExternoCache===undefined)ST.programaExternoCache=null;if(ST.ejerciciosExternoCache===undefined)ST.ejerciciosExternoCache=null;if(ST.programaExternoActualizado===undefined)ST.programaExternoActualizado=null;if(ST.ejerciciosExternoActualizado===undefined)ST.ejerciciosExternoActualizado=null;if(!ST.ciclosCompletados)ST.ciclosCompletados=[];if(!ST.repoPrograma)ST.repoPrograma='entreno-pro';if(!ST.circuitos)ST.circuitos=[];if(!ST.circuitosSesiones)ST.circuitosSesiones={};if(ST.programaActivo!=='2026')ST.programaActivo='2016';if(ST.diasProg2026!=='3')ST.diasProg2026='4';if(!ST.progGuardado)ST.progGuardado={};if(!ST.saltoVertical)ST.saltoVertical={};try{aplicarCacheProgramaExternoSiExiste();}catch(e){}
     // Migrar sets legacy al nuevo formato con prefijo de programa
     (function(){
       var prefix=getProgramaPrefix();
@@ -5993,7 +5933,11 @@ const renders={
       </div>`;
     }).join('');
   },
-  config(){ try{ renderAnclajeInfo(); }catch(e){} try{ renderProgramaExtStatus(); }catch(e){} try{ renderCiclosCompletados(); }catch(e){} },
+  config(){
+    document.getElementById('cfg-account').textContent='';
+    renderAnclajeInfo();
+    renderCiclosCompletados();
+  },
 };
 
 // ══════════════════════════════════════
@@ -7049,7 +6993,7 @@ function renderProgramaCompleto(){
   if(_cab) _cab.style.display=(_vista===_act)?'':'none';
   if(_vista!==_act){
     el.innerHTML='<div style="font-size:12px;color:var(--orange-text);background:var(--orange-bg);border-radius:var(--rs);padding:.5rem .75rem;margin-bottom:.75rem;line-height:1.45">'
-      +'Estás consultando <strong>'+PROGKEY_NOMBRES[_vista]+'</strong>. Tu programa activo sigue siendo <strong>'+PROGKEY_NOMBRES[_act]+'</strong>; se cambia en Config → Programa activo.</div>'
+      +'Estás consultando <strong>'+PROGKEY_NOMBRES[_vista]+'</strong>. Tu plan sigue siendo <strong>'+PROGKEY_NOMBRES[_act]+'</strong>.</div>'
       +conProgramaTemporal(_vista,htmlTablaPrograma);
     return;
   }
@@ -9773,12 +9717,7 @@ function notaEspacioReducido(nombre){
 // ══════════════════════════════════════════════════════════
 // PROTOCOLOS DE CALENTAMIENTO / ENFRIAMIENTO POR DÍA [vEXT_009]
 // ══════════════════════════════════════════════════════════
-// protocolos.json (repo de GitHub Pages, ver Config) trae tus protocolos propios con SUS
-// descripciones. En Programa eliges, por día del ciclo, cuál usar (o Automático = el de Boyle
-// de siempre). Si el fichero no existe o es inválido, todo sigue con los protocolos de fábrica.
-// Marcas, quitados y añadidos se guardan por FECHA y por NOMBRE de ejercicio (no por posición).
-function getProtocolosJsonUrl(){ return 'https://shumb71.github.io/'+getRepoPrograma()+'/protocolos.json'; }
-
+// Leer protocolos guardados por versiones anteriores sin descargar archivos nuevos.
 function validarProtocolosExterno(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.protocolos)) return false;
   var ids={};
@@ -9811,32 +9750,6 @@ function protDescMap(){
     });
   }
   return _protDesc;
-}
-
-async function fetchProtocolosExterno(manual){
-  try{
-    var resp=await fetch(getProtocolosJsonUrl()+'?t='+Date.now());
-    if(!resp.ok) throw new Error('HTTP '+resp.status);
-    var data=await resp.json();
-    if(!validarProtocolosExterno(data)){
-      console.warn('protocolos.json: estructura inválida, ignorado');
-      if(manual) alert('protocolos.json tiene una estructura no válida; se sigue usando lo anterior.');
-      return;
-    }
-    ST.protocolosExtCache=data;
-    ST.protocolosExtActualizado=new Date().toISOString();
-    _protDesc=null;
-    save();
-    try{ renders.entreno(); }catch(e){}
-    try{ if(document.getElementById('s-config').classList.contains('active')) renderProgramaExtStatus(); }catch(e){}
-    if(manual){
-      var t=document.getElementById('fb-toast');
-      if(t){t.textContent='✅ Protocolos actualizados';t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},3000);}
-    }
-  }catch(e){
-    console.warn('fetchProtocolosExterno error:',e);
-    if(manual) alert('No se pudo descargar protocolos.json: '+e.message);
-  }
 }
 
 function getProtocolosExt(tipoLargo){
@@ -11855,72 +11768,7 @@ async function readFitbitAuto(manual) {
   }
 }
 
-// ══════════════════════════════════════════════════════════
-// PROGRAMA / EJERCICIOS EXTERNOS [vEXT_001] — experimental
-// ══════════════════════════════════════════════════════════
-// Idea: EJS_FASES/REPS_FASE/GRUPOS_DIA_FASE y EJ_INFO/VARIANTES/VAR_TIPO son objetos
-// declarados con let/var y se LEEN POR REFERENCIA en el resto del código (no se copian en
-// ningún sitio) — así que basta con MUTAR su contenido en memoria tras descargar un JSON
-// externo para que absolutamente todo el resto de la app (Entreno, Programa, Programa
-// completo, Excel...) se entere solo, sin tocar esos ~18 sitios uno a uno.
-//
-// Mientras no haya un fichero externo válido (o falle la descarga), todo sigue funcionando
-// exactamente igual que hoy — el programa/catálogo "de fábrica" (el que ya está en este
-// código) nunca se borra, solo se sustituye su CONTENIDO si llega algo que pasa la
-// validación. Caché local en ST (no sincronizada por Firestore — igual que ST.garminHist,
-// cada dispositivo la descarga por su cuenta) para tener el programa editado disponible al
-// instante en la siguiente apertura, sin esperar red.
-
-// Repo del que se descargan programa.json/ejercicios.json — EDITABLE desde Config
-// (ST.repoPrograma). Deliberadamente separado de Garmin/Fitbit, que siguen apuntando siempre
-// a shumb71.github.io/Boyle (el repo estable, no editable, que Jou mantiene como "seguridad").
-function getRepoPrograma(){ var r=(ST.repoPrograma||'').trim().replace(/^\/+|\/+$/g,''); return (!r||r==='entreno-pro')?'Boyle':r; }
-function abrirEditorPrograma(){
-  window.open('https://shumb71.github.io/'+getRepoPrograma()+'/editor.html', '_blank');
-}
-// Exporta el programa que la app está usando AHORA (fábrica o externo) en el formato de programa.json,
-// para subirlo al repo y editarlo (ejercicios, bloques, descanso, reps y series por semana).
-function exportarProgramaActual(){
-  try{
-    var out={version:'EXT',generado:new Date().toISOString(),
-      nota:'Edita nombres, reps ("r"), series ("n") por semana, bloques y descanso. Las semanas_globales (n,r,p,pa) son series/reps/% orientativo/pausa de las 12 semanas.',
-      semanas_globales:PROG.map(function(w){return {n:w.n,r:w.r,p:(w.p==null?null:w.p),pa:w.pa||''};}),
-      fases:{}};
-    ['F1','F2','F3','F4'].forEach(function(fase,fi){
-      out.fases[fase]={dias:{}};
-      ['D1','D2','D3','D4'].forEach(function(dia){
-        var ejs=(EJS_FASES[fase]&&EJS_FASES[fase][dia])||[];
-        var grupos=getGruposDia(fase,dia)||[{tipo:'par',descanso:90,n:ejs.length,lbl:''}];
-        var reps=(REPS_FASE[fase]&&REPS_FASE[fase][dia])||{};
-        var bloques=[], pos=0;
-        grupos.forEach(function(g,gi){
-          var cnt=(gi===grupos.length-1)?(ejs.length-pos):g.n;
-          var lista=ejs.slice(pos,pos+cnt); pos+=cnt;
-          if(!lista.length) return;
-          bloques.push({etiqueta:g.lbl||'',tipo:g.tipo||'par',descanso_seg:g.descanso||90,
-            ejercicios:lista.map(function(nom){
-              var e={nombre:nom};
-              if(reps[nom]) e.reps=reps[nom].map(function(r,wi){
-                var pw=PROG[(fi*3+wi)%12];
-                return {semana:r.s,r:r.r,n:(r.n>0?r.n:pw.n)};
-              });
-              return e;
-            })});
-        });
-        out.fases[fase].dias[dia]={bloques:bloques};
-      });
-    });
-    var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
-    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='programa.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
-  }catch(e){ alert('No se pudo exportar el programa: '+e.message); console.warn(e); }
-}
-function getProgramaJsonUrl(){ return 'https://shumb71.github.io/'+getRepoPrograma()+'/programa.json'; }
-function getEjerciciosJsonUrl(){ return 'https://shumb71.github.io/'+getRepoPrograma()+'/ejercicios.json'; }
-
-// --- Validación defensiva: si algo no encaja, se ignora el fichero entero y se sigue
-// usando lo que ya hubiera (caché anterior o fábrica) — nunca a medias. ---
+// Compatibilidad con los planes internos y los catálogos ya guardados. Sin descargas externas.
 function validarProgramaExterno(data){
   if(!data||typeof data!=='object'||!data.fases) return false;
   var fases=['F1','F2','F3','F4'];
@@ -12048,7 +11896,6 @@ function aplicarEjerciciosExterno(data){
   });
 }
 
-// Texto de estado del panel de Config: cuándo se actualizó cada fichero externo por última vez.
 // ══════════════════════════════════════
 // NUEVO CICLO — reinicia semana/fase a F1.S1 sin colisionar con datos anteriores
 // ══════════════════════════════════════
@@ -12074,7 +11921,6 @@ function iniciarNuevoCiclo(){
   try{ renders.hoy(); }catch(e){}
   try{ renders.entreno(); }catch(e){}
 
-  try{ renderProgramaExtStatus(); }catch(e){}
   try{ renderCiclosCompletados(); }catch(e){}
   var t=document.getElementById('fb-toast');
   if(t){t.textContent='🔄 Nuevo ciclo iniciado — F1 · Semana 1';t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},3000);}
@@ -12097,69 +11943,6 @@ function renderCiclosCompletados(){
   }).join('');
 }
 
-function renderProgramaExtStatus(){
-  try{ renderSelectorPrograma(); }catch(e){}
-  var el=document.getElementById('programa-ext-status');
-  if(!el) return;
-  var inputEl=document.getElementById('repo-programa-input');
-  if(inputEl && document.activeElement!==inputEl) inputEl.value=getRepoPrograma();
-  function fmt(iso){ return iso?new Date(iso).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'nunca'; }
-  el.innerHTML='Buscando en: <code style="font-size:11px">shumb71.github.io/'+boyleEscape(getRepoPrograma())+'/</code>'
-    +'<br>Programa: '+(ST.programaExternoCache?'<span style="color:var(--green-text)">activo</span>':'<span style="color:var(--text3)">de fábrica</span>')+' · '+fmt(ST.programaExternoActualizado)
-    +'<br>Ejercicios: '+(ST.ejerciciosExternoCache?'<span style="color:var(--green-text)">activo</span>':'<span style="color:var(--text3)">de fábrica</span>')+' · '+fmt(ST.ejerciciosExternoActualizado)
-    +'<br>Protocolos: '+(ST.protocolosExtCache?'<span style="color:var(--green-text)">activo</span>':'<span style="color:var(--text3)">de fábrica</span>')+' · '+fmt(ST.protocolosExtActualizado);
-}
-
-// --- Descarga + caché local ---
-async function fetchProgramaExterno(manual){
-  function deferUpdate(){
-    if(!sessionInProgress())return false;
-    if(manual)alert('Termina el entrenamiento antes de cambiar el programa.');
-    return true;
-  }
-  if(deferUpdate())return;
-  try{
-    var resp=await fetch(getProgramaJsonUrl()+'?t='+Date.now());
-    if(!resp.ok) throw new Error('HTTP '+resp.status);
-    var data=await resp.json();
-    if(!validarProgramaExterno(data)){ console.warn('programa.json: estructura inválida, ignorado'); return; }
-    if(deferUpdate())return;
-    ST.programaExternoCache=data;
-    aplicarProgramaActivo(); // [vEXT_039] programa.json pertenece a Boyle 2016: solo se ve si ese es el activo
-    ST.programaExternoActualizado=new Date().toISOString();
-    save();
-    try{ renders.entreno(); }catch(e){}
-    try{ if(document.getElementById('s-ciclo').classList.contains('active')) renders.ciclo(); }catch(e){}
-    try{ if(document.getElementById('s-config').classList.contains('active')) renderProgramaExtStatus(); }catch(e){}
-    if(manual){
-      var t=document.getElementById('fb-toast');
-      if(t){t.textContent='✅ Programa externo actualizado';t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},3000);}
-    }
-  }catch(e){
-    console.warn('fetchProgramaExterno error:',e);
-    if(manual) alert('No se pudo descargar programa.json: '+e.message);
-  }
-}
-async function fetchEjerciciosExterno(manual){
-  try{
-    var resp=await fetch(getEjerciciosJsonUrl()+'?t='+Date.now());
-    if(!resp.ok) throw new Error('HTTP '+resp.status);
-    var data=await resp.json();
-    if(!validarEjerciciosExterno(data)){ console.warn('ejercicios.json: estructura inválida, ignorado'); return; }
-    aplicarEjerciciosExterno(data);
-    ST.ejerciciosExternoCache=data;
-    ST.ejerciciosExternoActualizado=new Date().toISOString();
-    save();
-    try{ if(document.getElementById('s-config').classList.contains('active')) renderProgramaExtStatus(); }catch(e){}
-    if(manual){
-      var t=document.getElementById('fb-toast');
-      if(t){t.textContent='✅ Catálogo de ejercicios actualizado';t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},3000);}
-    }
-  }catch(e){
-    console.warn('fetchEjerciciosExterno error:',e);
-    if(manual) alert('No se pudo descargar ejercicios.json: '+e.message);
-  }
-}
 // Aplica la caché local (si existe y sigue siendo válida) YA, de forma síncrona, antes del
 // primer render — para que la app abra directamente con el programa editado, sin esperar red.
 function aplicarCacheProgramaExternoSiExiste(){
@@ -12316,9 +12099,6 @@ window.addEventListener('load', () => {
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHealthFiles()});
   setTimeout(function(){ exportarExcelDrive(true); }, 8000); // 8s — volcado inicial al Drive
   setTimeout(checkAutoBackupLocalDiario, 6000); // 6s — avisa si falta backup JSON local hoy (pide confirmación)
-  setTimeout(function(){ fetchProgramaExterno(false); }, 9000); // 9s — programa externo, en segundo plano
-  setTimeout(function(){ fetchEjerciciosExterno(false); }, 10000); // 10s — catálogo de ejercicios externo
-  setTimeout(function(){ fetchProtocolosExterno(false); }, 11000); // 11s — protocolos de calentamiento/enfriamiento
 });
 
 function importarGarminHistorial(input){
@@ -14553,53 +14333,54 @@ renders.biblio=renderBiblioteca;
 })();
 </script>
 <script>
-(function(){
-var busy=false, analyticsEnabled=localStorage.getItem('boyleAnalyticsEnabled')==='1', analyticsLast='', analyticsTimer=null;
-async function syncAnalytics(){
- if(busy)return;busy=true;
- var status=document.getElementById('analytics-status');
- try{
- status.textContent='Sincronizando…';
- var token=await getGdriveToken();if(!token)throw Error('Conecta Google Drive');
- var base='https://sheets.googleapis.com/v4/spreadsheets';
- async function api(url,body,method){var res=await fetch(url,{method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!res.ok)throw Error('Google HTTP '+res.status);return res.json();}
- var tabs=['Dashboard','Sesiones','Ejercicios','Garmin y Fitbit','Control'];
- var q=encodeURIComponent('name="Boyle Analytics" and mimeType="application/vnd.google-apps.spreadsheet" and trashed=false');
- var found=await api('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name)');
- if(found.files.length>1)throw Error('Hay varias hojas Boyle Analytics');
- var book=found.files.length?await api(base+'/'+found.files[0].id):await api(base,{properties:{title:'Boyle Analytics'},sheets:tabs.map(function(t){return {properties:{title:t,gridProperties:{frozenRowCount:1,rowCount:20000,columnCount:40}}};})});
- var id=book.spreadsheetId;
- var sessions=[['Fecha','Programa','Fase','Semana','Día','Ejercicios','Nota','Duración (min)']],sets=[['ID','Fecha','Ejercicio','Serie','Peso','Repeticiones','RPE','Nota','Datos originales']],hist=ST.historialFechas||{};
- function val(v){return v==null?'':typeof v==='object'?JSON.stringify(v):v;}
- Object.keys(hist).sort().forEach(function(f){var h=hist[f];if(!h||!h.completado)return;var es=h.ejerciciosRealizados||[];sessions.push([f,val(h.prog),val(h.fase),val(h.semana),val(h.diaBoyleReal),es.length,val(h.nota),val(h.duracion_min)]);es.forEach(function(e,i){(e.sets||[]).forEach(function(z,j){if(!z)return;sets.push([f+'_'+i+'_'+j,f,val(e.ej),j+1,val(z.peso!=null?z.peso:z.p),val(z.reps!=null?z.reps:z.r),val(z.rpe),val(z.nota!=null?z.nota:z.n),JSON.stringify(z)]);});});});
- if(sessions.length===1)throw Error('No hay sesiones cargadas');
- var gh=ST.garminHist||{},keys=Array.from(new Set(Object.values(gh).flatMap(function(v){return Object.keys(v||{});}))).sort();
- var wear=[['Fecha'].concat(keys)];Object.keys(gh).sort().forEach(function(f){wear.push([f].concat(keys.map(function(k){return val(gh[f][k]);})));});
- var counts={},volume={};sets.slice(1).forEach(function(z){counts[z[1]]=(counts[z[1]]||0)+1;var w=Number(z[4]),n=Number(z[5]);if(z[4]!==''&&z[5]!==''&&Number.isFinite(w)&&Number.isFinite(n)&&w>=0&&n>0)volume[z[1]]=(volume[z[1]]||0)+w*n;});
- var data=[['Indicador','Valor'],['Sesiones',sessions.length-1],['Series',sets.length-1],['Días wearables',wear.length-1],['Última sesión',sessions[sessions.length-1][0]]];
- var days=Object.keys(counts).sort();for(var k=0;k<=days.length;k++){if(!data[k])data[k]=[];while(data[k].length<3)data[k].push('');data[k].push.apply(data[k],k===0?['Fecha','Series','Tonelaje registrado (kg)']:[days[k-1],counts[days[k-1]],volume[days[k-1]]||0]);}
- var metrics=['Peso (kg)','VFC (ms)','FC reposo (ppm)','Sueño (h)'];
- var wd=Object.keys(gh).sort();function num(v){return v!=null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):'';}
- for(var j=0;j<=wd.length;j++){if(!data[j])data[j]=[];while(data[j].length<16)data[j].push('');var g=gh[wd[j-1]]||{};data[j].push.apply(data[j],j===0?['Fecha'].concat(metrics):[wd[j-1],num(g.peso_kg),g._fuenteFitbit?num(g.hrv):'',g._fuenteFitbit?num(g.fc_reposo):'',g._fuenteFitbit&&num(g.sueno_total_min)!==''?Number(g.sueno_total_min)/60:'']);}
- var best={};sets.slice(1).forEach(function(z){var w=num(z[4]),n=num(z[5]);if(w===''||n==='')return;var key=JSON.stringify([z[2],z[1]]);if(!best[key]||best[key][2]<w)best[key]=[z[2],z[1],w,n];});var strength=Object.values(best).sort(function(a,b){return String(a[0]).localeCompare(String(b[0]))||a[1].localeCompare(b[1]);});for(var j=0;j<=strength.length;j++){if(!data[j])data[j]=[];while(data[j].length<22)data[j].push('');data[j].push.apply(data[j],j===0?['Ejercicio','Fecha','Carga máxima registrada','Reps de esa serie']:strength[j-1]);}
- var rows=[data,sessions,sets,wear,[['Estado','Valor'],['Actualización',new Date().toISOString()],['Origen','Estado local Boyle; pendiente cotejo Firebase'],['Sesiones',sessions.length-1],['Series',sets.length-1]]];
- var previous=await api(base+'/'+id+'/values/Control!A1:B10');var old=(previous.values||[]).find(function(x){return x[0]==='Sesiones';});var oldSets=(previous.values||[]).find(function(x){return x[0]==='Series';});if((old&&Number(old[1])>sessions.length-1)||(oldSets&&Number(oldSets[1])>sets.length-1))throw Error('Exportación bloqueada: menos registros que la copia anterior');
- var req=[];tabs.forEach(function(t,i){var sh=book.sheets.find(function(x){return x.properties.title===t;});if(!sh)throw Error('Falta pestaña '+t);var p=sh.properties;var rr=rows[i],cols=Math.max.apply(null,rr.map(function(x){return x.length;}));if(rr.length>p.gridProperties.rowCount||cols>p.gridProperties.columnCount)req.push({updateSheetProperties:{properties:{sheetId:p.sheetId,gridProperties:{rowCount:Math.max(rr.length,p.gridProperties.rowCount),columnCount:Math.max(cols,p.gridProperties.columnCount)}},fields:'gridProperties.rowCount,gridProperties.columnCount'}});
- req.push({updateCells:{range:{sheetId:p.sheetId},rows:rr.map(function(row){return {values:row.map(function(v){return {userEnteredValue:typeof v==='number'?{numberValue:v}:typeof v==='boolean'?{boolValue:v}:{stringValue:String(v)}};})};}),fields:'userEnteredValue'}});
- req.push({repeatCell:{range:{sheetId:p.sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:cols},cell:{userEnteredFormat:{backgroundColor:{red:.08,green:.2,blue:.35},textFormat:{bold:true,foregroundColor:{red:1,green:1,blue:1}}}},fields:'userEnteredFormat'}});
- });
- var dash=book.sheets.find(function(x){return x.properties.title==='Dashboard';});var sid=dash.properties.sheetId;
- if(!(dash.charts||[]).length){[4,5].forEach(function(col,i){function source(c){return {sourceRange:{sources:[{sheetId:sid,startRowIndex:0,endRowIndex:20000,startColumnIndex:c,endColumnIndex:c+1}]}};}req.push({addChart:{chart:{spec:{title:i?'Tonelaje registrado por sesión (kg)':'Series por sesión',basicChart:{chartType:'LINE',legendPosition:'NO_LEGEND',headerCount:1,domains:[{domain:source(3)}],series:[{series:source(col),targetAxis:'LEFT_AXIS'}]}},position:{overlayPosition:{anchorCell:{sheetId:sid,rowIndex:1+i*18,columnIndex:7},widthPixels:680,heightPixels:320}}}}});});}
- var existingTitles=(dash.charts||[]).map(function(c){return c.spec&&c.spec.title;});
- metrics.forEach(function(t,i){if(existingTitles.indexOf(t)>=0)return;function src(c){return {sourceRange:{sources:[{sheetId:sid,startRowIndex:0,endRowIndex:20000,startColumnIndex:c,endColumnIndex:c+1}]}};}req.push({addChart:{chart:{spec:{title:t,basicChart:{chartType:'LINE',legendPosition:'NO_LEGEND',headerCount:1,domains:[{domain:src(16)}],series:[{series:src(17+i),targetAxis:'LEFT_AXIS'}]}},position:{overlayPosition:{anchorCell:{sheetId:sid,rowIndex:38+i*18,columnIndex:7},widthPixels:680,heightPixels:320}}}}});});
- await api(base+'/'+id+':batchUpdate',{requests:req});
- analyticsEnabled=true;localStorage.setItem('boyleAnalyticsEnabled','1');localStorage.setItem('boyleAnalyticsLastSuccess',JSON.stringify({fecha:new Date().toISOString(),sesiones:sessions.length-1,series:sets.length-1,id:id}));analyticsLast=JSON.stringify([hist,gh]);
- status.textContent='Actualizado: '+(sessions.length-1)+' sesiones, '+(sets.length-1)+' series';
- var link=document.getElementById('analytics-link');link.href='https://docs.google.com/spreadsheets/d/'+id+'/edit';link.style.display='inline';
- }catch(e){status.textContent='Error: '+e.message;}finally{busy=false;}
-}
-document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('s-config');if(!c)return;var p=document.createElement('div');p.style.cssText='padding:16px;margin:12px 0;border:1px solid #888;border-radius:8px';p.innerHTML='<strong>Boyle Analytics</strong><p id="analytics-status">Sin sincronizar</p><button id="analytics-sync">Crear / actualizar hoja</button> <a id="analytics-link" target="_blank" rel="noopener" style="display:none">Abrir hoja</a>';c.querySelector('.config-help').after(p);var authInfo=document.createElement('button');authInfo.textContent='Comprobar identidad Firebase';authInfo.style.cssText='display:block;margin:10px 0;padding:8px';p.appendChild(authInfo);var authReport=document.createElement('p');p.appendChild(authReport);authInfo.onclick=function(){authReport.textContent=fbUser&&fbReady?'UID: '+fbUser.uid+' · Proveedor: '+fbUser.providerData.map(function(x){return x.providerId;}).join(', '):'No hay sesión Firebase activa';};try{var last=JSON.parse(localStorage.getItem('boyleAnalyticsLastSuccess')||'null');if(last){document.getElementById('analytics-status').textContent='Última actualización: '+new Date(last.fecha).toLocaleString()+' · '+last.sesiones+' sesiones, '+last.series+' series';var al=document.getElementById('analytics-link');al.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(last.id)+'/edit';al.style.display='inline';}}catch(e){}var bp=document.createElement('div');bp.style.cssText='padding:16px;margin:12px 0;border:1px solid #888;border-radius:8px';bp.innerHTML='<strong>Copias verificadas</strong><p id="backup-verified-status"></p><button id="backup-verify-now">Crear y verificar copia Drive</button>';document.getElementById('boyle-verified-backups').appendChild(bp);var bs=document.getElementById('backup-verified-status');function showBackup(){try{var v=JSON.parse(localStorage.getItem('boyleBackupVerified')||'null');bs.textContent=v?'Última copia comprobada: '+new Date(v.fecha).toLocaleString()+' · '+v.sesiones+' sesiones':'Sin copia verificada en este dispositivo';}catch(e){bs.textContent='Sin copia verificada';}}showBackup();var test=document.createElement('button');test.textContent='Simular recuperación (solo lectura)';test.style.cssText='display:block;margin-top:10px;padding:8px';bp.appendChild(test);var report=document.createElement('p');report.style.whiteSpace='pre-wrap';bp.appendChild(report);test.onclick=async function(){test.disabled=true;report.textContent='Comprobando…';try{var v=JSON.parse(localStorage.getItem('boyleBackupVerified')||'null');if(!v||!v.id)throw Error('Crea primero una copia verificada');var token=await getGdriveToken();if(!token)throw Error('Conecta Google Drive');var resp=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(v.id)+'?alt=media',{headers:{Authorization:'Bearer '+token},cache:'no-store'});if(!resp.ok)throw Error('Drive HTTP '+resp.status);var copy=await resp.json();if(!copy||!copy.historialFechas||!copy.sets)throw Error('Estructura incompleta');function completed(h){return Object.keys(h||{}).filter(function(f){return h[f]&&h[f].completado;});}function count(h){return completed(h).reduce(function(n,f){return n+(h[f].ejerciciosRealizados||[]).reduce(function(m,e){return m+(e.sets||[]).filter(Boolean).length;},0);},0);}function canon(o){if(Array.isArray(o))return o.map(canon);if(o&&typeof o==='object'){var x={};Object.keys(o).sort().forEach(function(k){x[k]=canon(o[k]);});return x;}return o;}var ch=copy.historialFechas,lh=ST.historialFechas||{},cd=completed(ch),ld=completed(lh);var missing=ld.filter(function(f){return cd.indexOf(f)<0;}),extra=cd.filter(function(f){return ld.indexOf(f)<0;}),diff=ld.filter(function(f){return cd.indexOf(f)>=0&&JSON.stringify(canon(ch[f]))!==JSON.stringify(canon(lh[f]));});report.textContent='JSON legible y estructura presente.\nSesiones copia / actual: '+cd.length+' / '+ld.length+'\nSeries históricas copia / actual: '+count(ch)+' / '+count(lh)+'\nFechas ausentes: '+missing.length+'\nFechas adicionales: '+extra.length+'\nSesiones con diferencias: '+diff.length+'\n'+(missing.length||extra.length||diff.length?'La copia difiere del estado actual.':'Histórico de sesiones coincidente.')+'\nSimulación sin escritura; no prueba una restauración real.';}catch(e){report.textContent='Error: '+e.message;}finally{test.disabled=false;}};document.getElementById('backup-verify-now').onclick=async function(){this.disabled=true;bs.textContent='Subiendo y leyendo copia…';try{if(await backupJSONDrive())showBackup();else bs.textContent='No se pudo verificar la copia';}catch(e){bs.textContent='Error: '+e.message;}finally{this.disabled=false;}};document.getElementById('analytics-sync').onclick=syncAnalytics;analyticsTimer=setInterval(function(){if(!analyticsEnabled||busy||document.hidden||!window._gdriveToken||Date.now()>=_gdriveTokenExpiry)return;var now=JSON.stringify([ST.historialFechas,ST.garminHist]);if(now!==analyticsLast)syncAnalytics();},180000);});
-})();
+document.addEventListener('DOMContentLoaded',function(){
+  const account=document.getElementById('cfg-account');
+  document.getElementById('cfg-advanced').addEventListener('toggle',()=>{account.textContent='';});
+  document.getElementById('cfg-check-user').onclick=()=>{
+    account.textContent=fbUser&&fbReady
+      ? 'UID '+fbUser.uid+' · '+(fbUser.providerData||[]).map(x=>x.providerId).join(', ')
+      : 'No hay sesión Firebase activa';
+  };
+  const bs=document.getElementById('backup-verified-status');
+  const test=document.getElementById('backup-simulate');
+  const report=document.getElementById('backup-simulation-report');
+  function showBackup(){
+    let last;
+    try{last=JSON.parse(localStorage.getItem('boyleBackupVerified'));}catch{}
+    bs.textContent=last?'Última copia comprobada el '+new Date(last.fecha).toLocaleString()+' · '+last.sesiones+' sesiones':'Sin copia verificada en este dispositivo';
+  }
+  showBackup();
+  test.onclick=async function(){
+    test.disabled=true;
+    report.textContent='Comprobando…';
+    try{
+      var v=JSON.parse(localStorage.getItem('boyleBackupVerified')||'null');
+      if(!v||!v.id)throw Error('Crea primero una copia verificada');
+      var token=await getGdriveToken();
+      if(!token)throw Error('Conecta Google Drive');
+      var resp=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(v.id)+'?alt=media',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+      if(!resp.ok)throw Error('Drive HTTP '+resp.status);
+      var copy=await resp.json();
+      if(!copy||!copy.historialFechas||!copy.sets)throw Error('Estructura incompleta');
+      function completed(h){return Object.keys(h||{}).filter(function(f){return h[f]&&h[f].completado;});}
+      function count(h){return completed(h).reduce(function(n,f){return n+(h[f].ejerciciosRealizados||[]).reduce(function(m,e){return m+(e.sets||[]).filter(Boolean).length;},0);},0);}
+      function canon(o){if(Array.isArray(o))return o.map(canon);
+      if(o&&typeof o==='object'){var x={};Object.keys(o).sort().forEach(function(k){x[k]=canon(o[k]);});return x;}return o;}
+      var ch=copy.historialFechas,lh=ST.historialFechas||{},cd=completed(ch),ld=completed(lh);
+      var missing=ld.filter(function(f){return cd.indexOf(f)<0;}),extra=cd.filter(function(f){return ld.indexOf(f)<0;}),diff=ld.filter(function(f){return cd.indexOf(f)>=0&&JSON.stringify(canon(ch[f]))!==JSON.stringify(canon(lh[f]));});
+      report.textContent='JSON legible y estructura presente.\nSesiones copia / actual: '+cd.length+' / '+ld.length+'\nSeries históricas copia / actual: '+count(ch)+' / '+count(lh)+'\nFechas ausentes: '+missing.length+'\nFechas adicionales: '+extra.length+'\nSesiones con diferencias: '+diff.length+'\n'+(missing.length||extra.length||diff.length?'La copia difiere del estado actual.':'Histórico de sesiones coincidente.')+'\nSimulación sin escritura; no prueba una restauración real.';
+    }catch(e){report.textContent='Error: '+e.message;}finally{test.disabled=false;}
+  };
+  document.getElementById('backup-verify-now').onclick=async function(){
+    this.disabled=true;
+    bs.textContent='Subiendo y leyendo copia…';
+    try{
+      if(await backupJSONDrive())showBackup();
+      else bs.textContent='No se pudo verificar la copia';
+    }catch(e){bs.textContent='Error al verificar la copia. '+e.message;}
+    finally{this.disabled=false;}
+  };
+});
 </script>
 <script>
 setInterval(function(){

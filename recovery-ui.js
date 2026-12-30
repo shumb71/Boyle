@@ -95,7 +95,9 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  }
  const scale=(name,v,tone)=>`<div class="${tone}">${name} <b>${v}/5</b><div class="rv-scale">${Array.from({length:5},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')}</div></div>`
  const notes=[p.cost?'Esfuerzo reciente elevado · −'+p.cost+' puntos':'',p.consecutive?'Tras noches consecutivas':p.night?'Tras turno nocturno':p.transition?'Cambio de turno':'',p.work?'Ajuste por noche · −'+p.work+' puntos':''].filter(Boolean)
- const conclusion=p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para calcular tu disponibilidad.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'La disponibilidad es baja. Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
+ const conclusion=p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para ajustar el plan.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
+ const planHtml=` <h3>${date===hoyLocal()?'Plan de hoy':'Plan recalculado'}</h3>${boyleActionTiles(p)}
+ <small>Movilidad cómoda. Omite cualquier ejercicio que aumente las molestias.</small>`
  let html=`<section class="card br-panel br-${p.level} rv">
  <style>
  .rv{font-size:14px;line-height:1.4;overflow-wrap:anywhere;--ink:var(--text);--muted:var(--text2);--line:var(--border2)}
@@ -118,9 +120,10 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  .rv-nav time{font-weight:700;font-variant-numeric:tabular-nums}
  .rv .rv-nav button:last-child{font-size:14px;padding:0 6px}
  </style>${nav}
+ ${compact?planHtml:''}
  <div class="rv-top"><small>RECOVERY 2.1　·　${date.split('-').reverse().join('/')}</small>
  <h2>${p.label}</h2><p>${conclusion}</p>
- <div class="rv-pair">${ring('Fisiología',p.score)}${ring('Disponibilidad',p.ready)}</div>
+ <div class="rv-pair">${ring('Fisiología',p.score)}${compact?'':ring('Disponibilidad',p.ready)}</div>
  <small>Estimación sobre 100 · Confianza ${p.confidence.toLowerCase()}</small></div>
  <div class="rv-banner ${lumbarTone}">${!c?'Lumbar':c.stiffness==null?'Lumbar anterior '+c.pain+'/5':'Rigidez '+c.stiffness+'/5 · Dolor '+c.pain10+'/10'} · ${lumbar}</div>
  ${c?.response?.text?'<p>'+boyleEscape(c.response.text)+'</p>':''}
@@ -131,8 +134,8 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  <div class="rv-banner ${p.coverage<3?'neutral':p.loss?'warn':'ok'}">${p.coverage<3?'Sueño incompleto · '+p.coverage+'/3 días':p.loss?'Déficit en 3 días · '+clock(p.loss):'Objetivo cubierto los 3 días'}</div>
  ${c?'<div class="rv-feel">'+scale('Fatiga',c.fatigue,c.fatigue>=3?'warn':'ok')+scale('Estrés',c.stress,c.stress>=3?'warn':'ok')+scale('Energía',c.energy,c.energy<=2?'warn':'ok')+'</div>':''}
  ${notes.map(n=>'<div class="rv-banner warn">'+n+'</div>').join('')}
- <h3>${date===hoyLocal()?'Plan de hoy':'Plan recalculado'}</h3>${boyleActionTiles(p)}
- <small>Movilidad cómoda. Omite cualquier ejercicio que aumente las molestias.</small>`
+`
+ if(!compact)html+=planHtml
  const audit=[['hrv','VFC'],['fc_reposo','Pulso'],['sueno_total_min','Sueño'],['pasos','Pasos'],['zona_moderada_min','Zona moderada'],['zona_vigorosa_min','Zona vigorosa'],['zona_pico_min','Zona pico']].map(([key,title])=>{
   const field=d.fields[key],when=Date.parse(field.stamp)
   return '<p><b>'+title+' · '+field.status+'</b><br><small>'+field.source+' · '+displayDate+'<br>'+(Number.isFinite(when)&&when<=Date.now()?'Última lectura de la API hace '+Math.floor((Date.now()-when)/60000)+' min':'Sin hora individual confirmada')+'</small></p>'

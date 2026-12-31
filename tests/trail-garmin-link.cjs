@@ -63,9 +63,9 @@ console.log('Trail Garmin calendar: 4 suites verified (dates, partial/complete, 
  assert.equal(L.calendarEntries({},manual,'2026-02-31').length,0);
  assert.equal(L.calendarEntries({}, {},day).length,0);
  const badge=L.calendarBadges(p);
- assert.match(badge,/MC1<br>D4 ◐/);assert.match(badge,/orange-bg/);
- assert.match(L.calendarBadges(L.calendarEntries(complete,{},day)),/D4 ✓/);
- assert.match(L.calendarBadges(L.calendarEntries(plan,{},day)),/D4 ○/);
+ assert.match(badge,/MC1<br>S2 ◐/);assert.match(badge,/orange-bg/);
+ assert.match(L.calendarBadges(L.calendarEntries(complete,{},day)),/S2 ✓/);
+ assert.match(L.calendarBadges(L.calendarEntries(plan,{},day)),/S2 ○/);
  assert.equal(L.calendarBadges([]),'');
  assert.equal(L.calendarEntries({[day]:{...plan[day],date:other}}, {}, day).length,0);
  console.log('Trail calendar V107: manual, available dates, planned/partial/complete, no inference, undo, and badges verified.');
@@ -90,17 +90,22 @@ console.log('Trail Garmin calendar: 4 suites verified (dates, partial/complete, 
  vm.runInContext(fs.readFileSync(require.resolve('../trail-garmin-link.js'),'utf8')+';globalThis.UI=TrailLinkUI;',ctx);
  ctx.UI.connect('owner');
  ctx.UI.receive(initial(),true);
- assert.match(gridBadge.innerHTML,/D4 ○/);assert.match(detail.textContent,/MC 1 · Día 4 · B · Cuestas/);assert.match(detail.textContent,/Trabajo previsto/);
+ assert.match(gridBadge.innerHTML,/S2 ○/);assert.match(detail.textContent,/MC 1 · Sesión 2 · B · Cuestas/);assert.match(detail.textContent,/Trabajo previsto/);
  const confirmed=L.apply(initial(),{type:'link',date:day,key:'G#1',completion:'complete',at:10},[r('G#1')]);
  ctx.UI.receive(confirmed,true);
- assert.match(gridBadge.innerHTML,/D4 ✓/);assert.match(detail.textContent,/Actividad Garmin vinculada/);
+ assert.match(gridBadge.innerHTML,/S2 ✓/);assert.match(detail.textContent,/Actividad Garmin vinculada/);
  assert.equal(ctx.UI.planForDate(day).day,4);
  const count=list.replacements;ctx.UI.receive(confirmed,true);ctx.UI.refresh();assert.equal(list.replacements,count);
- ctx.UI.receive({},false);assert.match(gridBadge.innerHTML,/D4 ✓/);assert.match(list.textContent,/última planificación confirmada/);assert.equal(ctx.UI.canPlan(),false);assert.equal(ctx.UI.done(1,1,4),true);
+ ctx.UI.receive({},false);assert.match(gridBadge.innerHTML,/S2 ✓/);assert.match(list.textContent,/última planificación confirmada/);assert.equal(ctx.UI.canPlan(),false);assert.equal(ctx.UI.done(1,1,4),true);
  ctx.UI.receive(confirmed,true);assert.equal(ctx.UI.canPlan(),true);assert.equal(ctx.UI.slotAvailable(other,{cycle:1,attempt:1,day:4}),false);assert.equal(ctx.UI.slotAvailable(other,{cycle:1,attempt:1,day:9}),true);
  ctx.UI.renderCalendarDay(other);
- assert.match(detail.textContent,/Día 9/);assert.match(detail.textContent,/manualmente/);
+ assert.match(detail.textContent,/Sesión 3/);assert.match(detail.textContent,/manualmente/);
  ctx.UI.renderCalendarDay('2026-01-05');assert.equal(detail.hidden,true);
  ctx.boyleOwner=null;ctx.fbUser=null;ctx.UI.connect(null);assert.equal(gridBadge.innerHTML,'');assert.equal(detail.hidden,true);assert.equal(ctx.UI.planForDate(day),null);
  console.log('Trail calendar V107 UI: real refresh, selected detail, manual source, and logout verified.');
 }
+
+assert.deepEqual([2,4,9,12].map(L.sessionNumber),[1,2,3,4]);
+assert.equal(L.sessionNumber(1),null);
+{const vm=require('node:vm'),fs=require('node:fs'),ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../trail-plan.js'),'utf8'),ctx);assert.deepEqual([2,4,9,12].map(ctx.window.TrailPlan.sessionNumber),[1,2,3,4]);assert.deepEqual(Array.from(ctx.window.TrailPlan.sessionIds),[2,4,9,12]);const guide=fs.readFileSync(require.resolve('../trail.html'),'utf8');assert.match(guide,/sessionIds\.forEach\(day/);assert.match(guide,/Sesión '\+sessionNumber\(s.day\)/);const script=guide.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);}
+console.log('V111: visible sessions 1–4 map to unchanged IDs 2,4,9,12; guide and calendar consistent.');

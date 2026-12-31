@@ -1,8 +1,8 @@
 // Cada versión conserva juntos el HTML y sus módulos locales.
-const CACHE='entreno-boyle-vEXT_110r1';
+const CACHE='entreno-boyle-vEXT_111r1';
 const CATALOG='./warmup_catalog.json?v=099r1';
-const TRAIL='./trail.html?v=15';
-const CORE=['./index.html','./manifest.json',CATALOG,'./trail-plan.js?v=1','./trail-fit-ui.js?v=106r1','./trail-garmin-link.js?v=110r1','./sync-panel.js?v=092r1','./vault.js?v=089r2',
+const TRAIL='./trail.html?v=16';
+const CORE=['./index.html','./manifest.json',CATALOG,'./trail-plan.js?v=111r1','./trail-fit-ui.js?v=106r1','./trail-garmin-link.js?v=111r1','./sync-panel.js?v=092r1','./vault.js?v=089r2',
   './activity-manager.js?v=85r1','./activity-manager-ui.js?v=105r1','./recovery2.js?v=109r1',
   './warmup.js?v=099r1','./recovery-ui.js?v=109r1','./energy-balance.js?v=85r1','./body-composition.js?v=85r1'];
 
@@ -16,9 +16,9 @@ self.addEventListener('install',event=>{
         throw Error('Recurso de actualización no disponible');
       const body=await response.clone().text();
       if(!body.trim()||(/\.js\?/.test(path)&&!/(javascript|ecmascript)/i.test(mime)))throw Error('Módulo no válido');
-      if(path==='./index.html'&&(!body.includes('<title>Entreno_V110 · 31/12/2026</title>')||!CORE.slice(3).every(p=>body.includes('src="'+p+'"'))))
+      if(path==='./index.html'&&(!body.includes('<title>Entreno_V111 · 31/12/2026</title>')||!CORE.slice(3).every(p=>body.includes('src="'+p+'"'))))
         throw Error('Versión HTML incompatible');
-      if(path==='./manifest.json'&&JSON.parse(body).name!=='Entreno_V110')throw Error('Manifiesto incompatible');
+      if(path==='./manifest.json'&&JSON.parse(body).name!=='Entreno_V111')throw Error('Manifiesto incompatible');
       if(path===TRAIL&&!body.includes('function selectTrailDay('))throw Error('Trail incompatible');
       if(path===CATALOG){
         const d=JSON.parse(body);

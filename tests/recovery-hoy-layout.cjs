@@ -39,5 +39,28 @@ const hoy=html.slice(html.indexOf('id="s-hoy"'),html.indexOf('<!-- ENTRENO -->')
 const ids=['boyle-hoy','hoy-cycle-card','f-garmin-card','sync-panel-090','boyle-hoy-source','boyle-hoy-checkin','boyle-hoy-measurements'];
 let previous=-1;
 for(const id of ids){const marker='id="'+id+'"',at=hoy.indexOf(marker);assert.ok(at>previous,id+' fuera de orden');assert.equal(hoy.split(marker).length,2);previous=at}
-assert.match(html,/card\.innerHTML=parts\.summary/);assert.match(html,/source\.innerHTML=parts\.source/);assert.match(html,/measurements\.innerHTML=parts\.measurements/);assert.match(html,/checkin\.innerHTML=historical\?boyleHistoricalCheckin\(date\):boyleCheckin\(\)/);
+assert.match(html,/card\.innerHTML=parts\.summary/);assert.match(html,/source\.innerHTML=parts\.source/);assert.match(html,/measurements\.innerHTML=parts\.measurements/);assert.match(html,/boyleRenderCheckinFold\(date,historical\)/);
 console.log('Recovery V109: physiological points unchanged, explanations, missing data, 100, compact layout, full view, and DOM order verified.');
+
+assert.doesNotMatch(hoy,/id="trail-links-today"/);
+assert.match(hoy,/<details class="card" id="br-checkin-fold">/);
+{
+ const elements=Object.fromEntries(['boyle-hoy-checkin','br-checkin-fold','br-checkin-content','br-checkin-title','br-checkin-state'].map(id=>[id,{hidden:true,open:false,dataset:{},style:{},replaceChildren(){this.innerHTML=''}}]));
+ const c={document:{getElementById:id=>elements[id]},hoyLocal:()=>date,boyleDraft:null,boylePending:{},boyleRemote:{},boyleSyncError:false,boyleCheckin:()=>'<form>Hoy</form>',boyleHistoricalCheckin:d=>'<p>'+d+'</p>'};
+ vm.createContext(c);
+ const start=html.indexOf('function boyleUpdateCheckinFoldStatus('),end=html.indexOf('function boyleRecoveryUI()',start);
+ vm.runInContext(html.slice(start,end)+';globalThis.render=boyleRenderCheckinFold;',c);
+ c.render(date,false);assert.equal(elements['br-checkin-fold'].open,false);assert.equal(elements['br-checkin-state'].textContent,'Pendiente');
+ elements['br-checkin-fold'].open=true;c.boylePending[date]={};c.render(date,false);
+ assert.equal(elements['br-checkin-fold'].open,true);assert.match(elements['br-checkin-state'].textContent,/Guardada/);
+ c.boyleDraft={date};c.render(date,false);assert.equal(elements['br-checkin-state'].textContent,'Sin guardar');
+ c.render('2026-12-30',true);assert.equal(elements['br-checkin-fold'].open,false);assert.equal(elements['br-checkin-title'].textContent,'Valoración del día');
+ c.render(null,false);assert.equal(elements['boyle-hoy-checkin'].hidden,true);assert.equal(elements['br-checkin-content'].innerHTML,'');
+}
+const program=html.slice(html.indexOf('id="s-ciclo"'),html.indexOf('<!-- PROGRAMA COMPLETO'));
+assert.doesNotMatch(program,/id="tab-trail"|id="trail-links-program"|trail-link-date|Planificar en calendario/);
+assert.match(program,/Trail · Plan, técnica y análisis/);
+assert.match(html,/opciones\.splice\(opciones\.length-1,0,\{k:'Trail'/);
+assert.match(html,/TrailLinkUI\.planSlot\(date/);
+assert.match(html,/const scheduled=TrailLinkUI\.planForDate\(hoyLocal\(\)\)/);
+console.log('V110: Trail removed from Hoy, valuation fold stable across refresh, inline cycle scheduling without Garmin linking in Program.');

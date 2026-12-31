@@ -62,7 +62,7 @@ class ImportTest(unittest.TestCase):
     def test_backfill_bounded_retry_and_no_duplicates(self):
         g=Garmin();db=DB();db.data['garmin_fit_report']={'payload':'legacy'};today=datetime.date(2026,12,31)
         with patch('sensors.trail_performance_ingest.decode_zip',return_value=fixture(61)):
-            r=update(g,db,db,today);self.assertLessEqual(len(g.downloaded),8);self.assertEqual(r['failed'],1);self.assertEqual(db.data['garmin_fit_report']['payload'],'legacy')
+            r=update(g,db,db,today);self.assertLessEqual(len(g.downloaded),8);self.assertEqual(r['failed'],1);self.assertTrue(r['power_available']);self.assertEqual(db.data['garmin_fit_report']['payload'],'legacy')
             g.fail.clear();r=update(g,db,db,today+datetime.timedelta(days=1));self.assertEqual(r['failed'],0)
             idx=json.loads(db.data[INDEX]['payload']);self.assertEqual(len(idx['seen']),11);self.assertTrue(r['complete']);before=len(g.downloaded);update(g,db,db,today+datetime.timedelta(days=2));self.assertEqual(len(g.downloaded),before)
             rows=[r for k in idx['parts'] for r in json.loads(db.data[k]['payload'])['activities']];self.assertEqual(len(rows),len(set(rows)));self.assertEqual(set(rows),{str(i) for i in range(1,12)})

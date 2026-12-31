@@ -66,7 +66,7 @@ def update(client,db,base,today,cache=None):
     cache=cache or {};index_ref=base.document(INDEX);idx_snap=index_ref.get();idx=read(idx_snap,empty_index());idx={**idx,'parts':list(idx['parts']),'pending':list(idx['pending']),'retry':list(idx['retry']),'seen':dict(idx.get('seen',{}))}
     if idx['complete'] and idx.get('rescan_after') and today.isoformat()>=idx['rescan_after']:
         idx['offset']=0;idx['complete']=False;idx['skipped_metadata']=0;idx['rescan_after']=None
-    docs={};changed=set();done=[];fail=[];attempts=0;processed=0
+    docs={};changed=set();done=[];fail=[];attempts=0;processed=0;has_power=False
     def shard(e):
         k=part(e)
         if k not in docs:
@@ -79,7 +79,7 @@ def update(client,db,base,today,cache=None):
         if known and known!=part(e):return False # preserve the first imported activity date if Garmin date changes
         k,data=shard(e);return data['activities'].get(e[0],{}).get('v')!=VERSION
     def try_one(e):
-        nonlocal attempts,processed
+        nonlocal attempts,processed,has_power
         if not todo(e):done.append(e[0]);return
         k,data=shard(e)
         if attempts>=MAX_RUN:return
@@ -89,7 +89,7 @@ def update(client,db,base,today,cache=None):
             if x is None:x=analyse(decode_zip(client.download_activity(e[0],client.ActivityDownloadFormat.ORIGINAL)),*e)
             if x['id']!=e[0] or x['date']!=e[1]:raise ValueError('identity mismatch')
             new={**data,'activities':{**data['activities'],e[0]:x}};encode(new)
-            docs[k]=(docs[k][0],docs[k][1],new);changed.add(k);done.append(e[0]);idx['seen'][e[0]]=k;processed+=1
+            docs[k]=(docs[k][0],docs[k][1],new);changed.add(k);done.append(e[0]);idx['seen'][e[0]]=k;processed+=1;has_power=has_power or bool(x.get('curve'))
             if k not in idx['parts']:idx['parts'].append(k)
         except Exception:fail.append(e)
     # Four recent FITs max before making progress on older history.
@@ -126,4 +126,4 @@ def update(client,db,base,today,cache=None):
     batch.commit()
     for ref,_,payload in changes:
         if ref.get().get('payload')!=payload['payload']:raise ValueError('performance write unverified')
-    return {'processed':processed,'failed':len(fail),'pending':len(idx['pending'])+len(idx['retry']),'complete':idx['complete'] and not idx['pending'] and not idx['retry']}
+    return {'processed':processed,'power_available':has_power,'failed':len(fail),'pending':len(idx['pending'])+len(idx['retry']),'complete':idx['complete'] and not idx['pending'] and not idx['retry']}

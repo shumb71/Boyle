@@ -1,7 +1,7 @@
 import datetime,json,unittest,copy
 from unittest.mock import patch
 from sensors.trail_performance import analyse,prepare,DURATIONS
-from sensors.trail_performance_ingest import update,part,entry,enabled,INDEX
+from sensors.trail_performance_ingest import update,part,entry,enabled,INDEX,empty_index,pool_part,SHARDS,SeedRequired,encode
 
 def fixture(n=1301,step=1,power=lambda t:300,hr=lambda t:140,grade=0,kind='running',start=1000):
     return {'file_id_mesgs':[{'manufacturer':'garmin','garmin_product':'test_epix','serial_number':123456}],
@@ -42,7 +42,7 @@ class Doc:
 class Batch:
     def __init__(self,db):self.db=db;self.ops=[]
     def update(self,ref,payload,option):assert ref.get().exists;self.ops.append((ref.k,payload))
-    def create(self,ref,payload):assert not ref.get().exists;self.ops.append((ref.k,payload))
+    def create(self,ref,payload):raise AssertionError('service must never create')
     def commit(self):self.db.data.update(self.ops)
 class DB:
     def __init__(self):self.data={}
@@ -61,8 +61,13 @@ class Garmin:
 class ImportTest(unittest.TestCase):
     def test_backfill_bounded_retry_and_no_duplicates(self):
         g=Garmin();db=DB();db.data['garmin_fit_report']={'payload':'legacy'};today=datetime.date(2026,12,31)
+        with self.assertRaises(SeedRequired):update(g,db,db,today)
+        self.assertEqual(g.downloaded,[])
+        for j in range(SHARDS):
+            k=pool_part(j);db.data[k]=encode({'schema':1,'part':k,'activities':{}})
+        db.data[INDEX]=encode(empty_index())
         with patch('sensors.trail_performance_ingest.decode_zip',return_value=fixture(61)):
-            r=update(g,db,db,today);self.assertLessEqual(len(g.downloaded),8);self.assertEqual(r['failed'],1);self.assertTrue(r['power_available']);self.assertEqual(db.data['garmin_fit_report']['payload'],'legacy')
+            r=update(g,db,db,today);self.assertLessEqual(len(g.downloaded),8);self.assertEqual(r['failed'],1);self.assertTrue(r['power_available']);self.assertEqual(db.data['garmin_fit_report']['payload'],'legacy');self.assertEqual(len(db.data),SHARDS+2)
             g.fail.clear();r=update(g,db,db,today+datetime.timedelta(days=1));self.assertEqual(r['failed'],0)
             idx=json.loads(db.data[INDEX]['payload']);self.assertEqual(len(idx['seen']),11);self.assertTrue(r['complete']);before=len(g.downloaded);update(g,db,db,today+datetime.timedelta(days=2));self.assertEqual(len(g.downloaded),before)
             rows=[r for k in idx['parts'] for r in json.loads(db.data[k]['payload'])['activities']];self.assertEqual(len(rows),len(set(rows)));self.assertEqual(set(rows),{str(i) for i in range(1,12)})

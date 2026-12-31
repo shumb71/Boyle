@@ -1,13 +1,13 @@
 name: Garmin Trail FIT - pruebas sin escritura
 on:
   push:
-    branches: ['beta/calendar-tonnage-v113']
+    branches: ['release/calendar-tonnage-v113', 'main']
     paths: ['.github/workflows/garmin_trail_beta_test.yml', 'sensors/garmin_trail_fit.py', 'sensors/garmin_trail_ingest.py', 'tests/garmin_trail_fit_test.py', 'tests/trail-garmin-link.cjs', 'tests/trail-fit-visual.cjs', 'trail-garmin-link.js', 'trail-fit-ui.js', 'index.html', 'sw.js', 'manifest.json', 'recovery2.js', 'recovery-ui.js', 'tests/recovery-hoy-layout.cjs', 'trail-plan.js', 'trail.html']
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'shumb71/Boyle' && github.ref == 'refs/heads/beta/calendar-tonnage-v113'
+    if: github.repository == 'shumb71/Boyle' && (github.ref == 'refs/heads/release/calendar-tonnage-v113' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -36,12 +36,12 @@ jobs:
           html=Path('index.html').read_text()
           sw=Path('sw.js').read_text()
           manifest=json.loads(Path('manifest.json').read_text())
-          assert manifest['name']=='Entreno_V113-beta.1'
+          assert manifest['name']=='Entreno_V113'
           assert manifest['name'] in html and manifest['name'] in sw
-          assert "const APP_VERSION='Entreno_V113-beta.1', APP_RELEASE_DATE='31/12/2026'" in html
-          assert '<title>Entreno_V113-beta.1 · 31/12/2026</title>' in html
-          assert "./sw.js?v=113b1" in html
-          assert "entreno-boyle-v113b1" in sw
+          assert "const APP_VERSION='Entreno_V113', APP_RELEASE_DATE='31/12/2026'" in html
+          assert '<title>Entreno_V113 · 31/12/2026</title>' in html
+          assert "./sw.js?v=113r1" in html
+          assert "entreno-boyle-vEXT_113r1" in sw
           assert 'TrailLinkUI.calendarBadges(fecha)' in html
           assert 'TrailLinkUI.renderCalendarDay(fecha)' in html
           assert 'id="cal-det-trail"' in html

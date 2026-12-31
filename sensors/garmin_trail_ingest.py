@@ -96,6 +96,20 @@ def write_both(client, refs_doc, reports_doc, refs_snap, reports_snap, refs, rep
             raise ValueError('private write verification failed')
 
 
+def performance_permission_check(project):
+    """Read-only diagnostic of this service account; never prints tokens or resource names."""
+    try:
+        import google.auth
+        from google.auth.transport.requests import AuthorizedSession
+        cred,_=google.auth.default(scopes=['https://www.googleapis.com/auth/cloud-platform'])
+        names=['datastore.entities.get','datastore.entities.update','datastore.entities.create']
+        with AuthorizedSession(cred) as session:
+            response=session.post('https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':testIamPermissions',json={'permissions':names},timeout=15)
+            if response.status_code!=200:return None
+            present=set(response.json().get('permissions',[]))
+            return {x.split('.')[-1]:x in present for x in names}
+    except Exception:return None
+
 def run():
     # Separate gate: requires explicit release and verification of deployed rules.
     if os.getenv("BOYLE_TRAIL_FIT_ENABLED")!="true" or os.getenv("BOYLE_TRAIL_FIT_RULES_VERIFIED")!="true":
@@ -134,12 +148,20 @@ def run():
                 perf_status=update(g,db,base,today,performance_cache)
             except Exception as exc:
                 perf_status={'error':'permission' if exc.__class__.__name__ in ('PermissionDenied','Forbidden','Unauthenticated') else 'quota' if exc.__class__.__name__=='ResourceExhausted' else 'precondition' if exc.__class__.__name__=='FailedPrecondition' else 'other'}
+                if perf_status['error']=='permission':
+                    perf_status['stage']=getattr(exc,'trail_stage','UNKNOWN')
+                    perf_status['iam']=performance_permission_check(os.environ['BOYLE_PROJECT_ID'])
     # Logs contain status only (no activity identifiers or route data).
     print("TRAIL_FIT_WRITE_VERIFIED" if ok else "TRAIL_FIT_NO_NEW_DATA")
     if ok and any(r.get("segments") for r in reports.values()):
         print("TRAIL_FIT_MATCHED_SEGMENT_AVAILABLE")
     if perf_status and "error" in perf_status:
         print("TRAIL_PERFORMANCE_SYNC_FAILED_"+perf_status["error"].upper())
+        if perf_status.get("stage") in ("INDEX_READ","SHARD_READ","BATCH_WRITE","VERIFY_READ","UNKNOWN"):
+            print("TRAIL_PERFORMANCE_PERMISSION_STAGE_"+perf_status["stage"])
+        if perf_status.get("iam") is not None:
+            for k in ("get","update","create"):
+                print("TRAIL_PERFORMANCE_IAM_"+k.upper()+"_"+("ALLOWED" if perf_status["iam"].get(k) else "NOT_GRANTED"))
     elif perf_status is not None:
         print("TRAIL_PERFORMANCE_SYNC_VERIFIED" if not perf_status["failed"] else "TRAIL_PERFORMANCE_SYNC_PARTIAL")
         if perf_status["processed"]:

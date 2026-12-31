@@ -427,7 +427,7 @@ Object.assign(tests,{
 });
 const oldEnglish={C01:'Bodyweight squat',C02:'Quadruped rock-back',C03:'Single-leg stance',C04:'Single-leg squat screen',C05:'Modified Thomas test',C06:'Assisted hip internal rotation',C07:'FABER',C08:'FADIR',C09:'Elevated single-leg bridge',C10:'Loaded single-leg squat',L01:'Side bridge endurance',L02:'Trunk flexor endurance 60°',L03:'Trunk flexor endurance 55°',L04:'Biering–Sørensen',T01:'Knee-to-wall',H01:'Supine overhead mobility'};
 for(const [id,en] of Object.entries(oldEnglish))tests[id].english=en;
-const styleSources='B26: Boyle, 3.ª edición publicada 26/10/2026 (©2027). RM: Horschig y Sonthana, 2021. SB: Horschig et al., ©2016. UB: McGill, 4.ª ed. 2009 (histórica; 6.ª de 2017 pendiente de cotejo). LD: McGill 2002. LF: traducción francesa de la 3.ª original (2016). LD y LF son históricas frente a la 4.ª original ©2026. No mezclar protocolos distintos.';
+const styleSources='B26: Boyle, 3.ª edición publicada 26/10/2026 (©2027). RM: Horschig y Sonthana, 2021. SB: Horschig et al., ©2016. UB: McGill, 4.ª ed. 2009 (histórica; 6.ª de 2017 pendiente de cotejo). LD: McGill 2002. LF: traducción francesa de la 3.ª original (2016). LD y LF son históricas frente a la 4.ª original ©2026. No mezclar protocolos distintos. BM-ES: El mecánico de la espalda, traducción española del original ©2015, cap. 5 pp. 56–57 y cap. 6 pp. 60–62, cotejados directamente. No equivale a Low Back Disorders 4.ª ed.';
 const styles=document.createElement('style');
 styles.textContent=`.fx{font:14px/1.48 system-ui,sans-serif;color:var(--text);overflow-wrap:anywhere;letter-spacing:normal}
 .fx *{box-sizing:border-box}
@@ -617,11 +617,12 @@ function flareLog(a){
  }catch{}
  return '<h3>Episodios lumbares</h3>'+summary+
   '<p>Registra el comienzo de un episodio, aunque no hayas entrenado. Para el día siguiente utiliza el seguimiento.</p>'+block(safety,'caution')+
+  '<details><summary>Observar la tolerancia cotidiana (McGill)</summary><div class="panel"><p>Sin provocar síntomas, distingue las actividades habituales que ya has notado que empeoran las molestias de las que toleras bien. Anota dónde se siente, si varía durante el día y qué postura o pausa te alivia.</p><small>BM-ES · cap. 5, pp. 56–57; cap. 6, pp. 60–62. Adaptación para el registro, no una prueba clínica ni un diagnóstico. No se incluyen maniobras provocativas.</small></div></details>'+
   '<div data-entry="flare" role="group" aria-label="Registrar episodio lumbar"><label>Fecha de inicio<input type="date" name="date" required min="2000-01-01" max="'+today()+'" value="'+today()+'"></label>'+
   picker('trigger','Actividad cercana al inicio',triggers)+picker('phase','Cuándo lo notaste',timings)+
   '<div class="row"><label>Dolor de 0 a 10<input type="number" step="1" min="0" max="10" name="score" required placeholder="Obligatorio"></label><label>Carga en kg, opcional<input type="number" step="0.1" min="0" max="1000" name="kg"></label></div>'+
   '<div class="row">'+picker('shift','Turno',shifts,shift)+'<label>Sueño en minutos<input name="sleep" type="number" min="0" step="1" max="1440" value="'+sleep+'"></label></div><small>Si están disponibles, se proponen el turno y el sueño de hoy. Comprueba los datos antes de guardar.</small>'+
-  '<label>Zona, ejercicio y qué lo alivió<input name="note" maxlength="150" placeholder="Lado, series, cambios o duración"></label>'+
+  '<label>Zona, actividad y tolerancia<input name="note" maxlength="150" placeholder="Qué molestó, qué toleraste, qué alivió"></label>'+
   '<div data-error id="fx-save-error" class="flag stop" hidden role="alert"></div><button type="button" class="primary wide" data-fx="save">Guardar episodio</button><small>Si empezó hoy, se priorizará la pausa en Recovery. El registro no determina una causa ni sustituye una valoración.</small></div><h3>Episodios registrados</h3>'+history(all);
 }
 function flareText(r){
@@ -905,8 +906,13 @@ function detail(id,rows){
  const info='<details><summary>Fuente y límites</summary><p>'+esc(t.fuente)+'</p><p>'+esc(t.limite)+'</p><p>'+esc(t.contraste)+'</p><small>'+esc(styleSources)+'</small></details>';
  if(legacyOnly.includes(id))return band+block('Referencia histórica. La 4.ª edición de Low Back Disorders (©2026) aún no se ha cotejado. No se permiten registros nuevos de 55° o 60° hasta verificarla. Los resultados históricos se conservan separados.','caution')+info+(a.length?'<h3>Historial</h3>'+history(a,rows):'');
  if(restricted.includes(id))return band+block('Solo consulta. '+(id==='C10'?'Prueba de fuerza con carga para deportistas familiarizados. Requiere entrenador.':'Requiere valoración sanitaria. No la realices por tu cuenta.'),'caution')+'<h3>Qué se observa</h3><p>'+esc(t.registro)+'</p>'+info;
- let body=band+diagram(id)+(!pro&&!ready()?block('Solo consulta · registra observaciones previas sin realizar ahora la prueba.','caution'):'')+(pro?block('Solo para anotar un resultado obtenido con supervisión. No realices esta prueba en casa.','caution')+'<p>'+esc(t.protocolo||t.material)+'</p>':'<p class="muted">'+esc(t.material)+'</p><p>'+esc(t.protocolo)+'</p>')+'<p><b>Observa</b> · '+esc(t.registro)+'</p><small>'+esc(t.fin)+'</small>'+info;
- if(r){
+ const rDraft=retestDraft&&rows.find(x=>x.uid===retestDraft.baseline);
+ let retestCard='';
+ if(rDraft&&rDraft.id===id){
+  const key=retestDraft.action;retestCard='<div class="flag" data-retest-panel><div class="kicker">Comparación inmediata</div><b>Test–Retest · '+esc(actions[key][0])+'</b><p>Antes: '+esc(observed(id,rDraft.choice))+'</p>'+measure(rDraft)+'<p>'+esc(actions[key][1])+'</p><small>'+esc(actionSources[key])+'</small>'+ladder(key)+'<p>Ensaya una variante solo si resulta cómoda; después repite exactamente el mismo test.</p>'+button('Ir al registro posterior','entry','primary wide')+'</div>';
+ }
+ let body=band+retestCard+diagram(id)+(!pro&&!ready()?block('Solo consulta · registra observaciones previas sin realizar ahora la prueba.','caution'):'')+(pro?block('Solo para anotar un resultado obtenido con supervisión. No realices esta prueba en casa.','caution')+'<p>'+esc(t.protocolo||t.material)+'</p>':'<p class="muted">'+esc(t.material)+'</p><p>'+esc(t.protocolo)+'</p>')+'<p><b>Observa</b> · '+esc(t.registro)+'</p><small>'+esc(t.fin)+'</small>'+info;
+ if(r&&!rDraft){
   body+='<h3>Último registro · '+fmt(r.date)+'</h3><b>'+esc(observed(id,r.choice))+'</b>'+measure(r);
   if(ready()||pro||r.pain||r.review===2)body+=due(r)?block('Han pasado cuatro semanas. Repite la observación antes de usar la pauta anterior.','caution'):feedback(r);
   if(!pro&&!r.pain)body+='<small>Revisión orientativa · '+fmt(reviewDate(r.date))+' (primer día libre cercano, si hay cuadrante)'+'</small>';
@@ -916,10 +922,6 @@ function detail(id,rows){
  if(!ready()&&!pro)body+=block('Hoy solo puedes consultar o anotar una observación que ya hiciste. Revisa Recovery y cualquier molestia antes de practicar.','caution');
  if(id==='C03'&&ready())body+='<div class="panel"><b>Cronómetro de apoyo (máx. 30 s)</b><p data-fx-clock>0 s</p>'+button('Iniciar','clock','link')+button('Detener','clock-stop','link')+'<small>Registra manualmente el tiempo real de cada lado.</small></div>';
  if(id==='B03')body+='<div class="panel"><b>Metrónomo visual · 50 pulsos/min</b><p data-fx-clock>Listo</p>'+button('Iniciar / reanudar','metro','link')+button('Pausar','clock-stop','link')+'<small>Solo en pruebas supervisadas. Dos pulsos por repetición. No mide ni cuenta automáticamente el resultado real.</small></div>';
- const rDraft=retestDraft&&rows.find(x=>x.uid===retestDraft.baseline);
- if(rDraft&&rDraft.id===id){
-   const key=retestDraft.action;body+='<div class="flag"><b>Test–Retest · '+esc(actions[key][0])+'</b><p>Antes: '+esc(observed(id,rDraft.choice))+'</p>'+measure(rDraft)+'<p>'+esc(actions[key][1])+'</p><small>'+esc(actionSources[key])+'</small>'+ladder(key)+'<p>Ensaya una variante solo si resulta cómoda; después repite exactamente el mismo test.</p></div>';
- }
  const f=fields[id];
  const nums=f?'<div class="row">'+Array.from({length:f[1]},(_,j)=>'<label>'+(f[1]===1?(f[0]==='s'?'Tiempo':f[0]==='rep'?'Repeticiones':'Medida'):j?'Derecha':'Izquierda')+' ('+f[0]+')<input inputmode="decimal" type="number" step="0.1" min="0" max="'+f[2]+'" name="v" placeholder="Medida"></label>').join('')+'</div>':'';
  const options=['Cómodo y controlado',...choices[id],'Molestia o dolor','No concluyente'];
@@ -1051,6 +1053,7 @@ function click(e){
   return saveEntry(e.target.closest('[data-entry]'));
  }
  if(cmd==='close')return dialog.close();
+ if(cmd==='entry'){const input=dialog.querySelector('[data-entry] [name=choice]');if(input){input.scrollIntoView({block:'center'});input.focus({preventScroll:true});}return;}
  if(cmd==='clock'||cmd==='metro'){stopClock();let beat=0;const display=dialog.querySelector('[data-fx-clock]');if(!display)return;const tick=()=>{if(cmd==='clock'){display.textContent=beat+' s';if(beat>=30)stopClock();}else display.textContent=beat%2?'Subir':'Bajar';beat++;};tick();clockTimer=setInterval(tick,cmd==='clock'?1000:1200);return;}
  if(cmd==='clock-stop'){stopClock();return;}
  if(cmd==='tab'){tab=arg;current='';retestDraft=null;selectedDate=null;}

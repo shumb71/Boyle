@@ -118,8 +118,13 @@ const Recovery2=(()=>{
    const debt=a=>sum(a.filter(ok).map(x=>Math.max(0,target-x)))
    const loss=debt(three),debt7=debt(sleep)
    const sleepScore=three.length===3?clamp(100*(1-.35*Math.max(0,1-sleep[0]/target)-.65*loss/(3*target))):null
-   const core=[hz,rz,sleepScore].every(ok)
-   const score=core?Math.round(.4*clamp(75+18*hz)+.2*clamp(75-15*rz)+.4*sleepScore):null
+   const scoreComponents=[
+    {id:'hrv',max:40,points:ok(hz) ? .4*clamp(75+18*hz):null},
+    {id:'fc_reposo',max:20,points:ok(rz) ? .2*clamp(75-15*rz):null},
+    {id:'sueno_total_min',max:40,points:ok(sleepScore) ? .4*sleepScore:null}
+   ]
+   const core=scoreComponents.every(x=>ok(x.points))
+   const score=core?Math.round(scoreComponents.reduce((total,x)=>total+x.points,0)):null
    const night=rows[1].turn==='Noche',consecutive=night&&rows[2].turn==='Noche'
    const transition=d.turn!==rows[1].turn&&!!d.turn&&!!rows[1].turn
    const work=night&&loss===0?(consecutive?6:3):0
@@ -154,7 +159,7 @@ const Recovery2=(()=>{
    const recentCardio=sum(rows.slice(0,3).map(x=>x.load.cardio).filter(ok))
    if(level==='good'&&(recentCardio>=150||d.load.cardio>=45||fatigueMinutes>=120))
     plan[1]='Carga reciente alta · prioriza recuperación suave'
-   return {fatigueMinutes,recentCardio,date,d,rows,base,score,ready,level,lumbar,confidence,plan,periods,night,consecutive,transition,work,cost,hz,rz,
+   return {fatigueMinutes,recentCardio,date,d,rows,base,score,scoreComponents,ready,level,lumbar,confidence,plan,periods,night,consecutive,transition,work,cost,hz,rz,
     sleepScore,loss,debt7,sleepMean:avg(three),mean7:avg(sleep.filter(ok)),coverage:three.length,days:sleep.filter(ok).length,
     allowImpact:false,label:lumbar==='limited'?'Prioriza la zona lumbar':{unknown:'Evaluación incompleta',low:'Recuperación ligera',mid:'Reduce la carga',good:'Sesión habitual'}[level]}
   }

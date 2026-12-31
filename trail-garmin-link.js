@@ -7,6 +7,9 @@ const TrailLinkCore=(()=>{
   const validSlot=s=>s&&Number.isInteger(s.cycle)&&s.cycle>=1&&s.cycle<=6&&Number.isInteger(s.attempt)&&s.attempt>=1&&days.includes(s.day);
   const slot=s=>[s.cycle,s.attempt,s.day].join('-');
   const clone=v=>JSON.parse(JSON.stringify(v));
+  // Comparación semántica: Firestore no garantiza el orden de las claves de un mapa.
+  const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+  const samePlan=(a,b)=>canonical(a||{})===canonical(b||{});
   function candidates(plan,rows,plans){
     if(!plan||plan.link||!validSlot(plan)||!validDate(plan.date))return [];
     const used=new Set(Object.values(plans).map(x=>x?.link?.key).filter(Boolean));
@@ -70,33 +73,85 @@ const TrailLinkCore=(()=>{
       return '<span class="trail-cal-chip" title="Trail · MC '+e.cycle+' · Sesión '+sessionNumber(e.day)+' · '+status+'" style="display:inline-block;font-size:8px;font-weight:800;line-height:1.15;text-align:center;padding:2px 3px;border-radius:4px;background:var(--'+bg+');color:var(--'+fg+');margin:1px">🏃 MC'+e.cycle+'<br>S'+sessionNumber(e.day)+' '+mark+'</span>';
     }).join('');
   }
-  return {validDate,validSlot,candidates,apply,completed,linked,calendarEntries,calendarBadges,tone,sessionName,sessionNumber};
+  return {validDate,validSlot,candidates,apply,completed,linked,calendarEntries,calendarBadges,tone,sessionName,sessionNumber,samePlan};
 })();
 const TrailLinkUI=(()=>{
   let owner=null,plans={},ready=false,hasConfirmed=false,busy=false,error='';
   let rendered=new WeakMap(),lastPlanKey='';
+  let verifying=false,verificationError='',lastVerifyAt=0,generation=0,revision=0;
   const node=(tag,text)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;return a;};
   const get=id=>document.getElementById(id);
   const label=p=>'MC '+p.cycle+' · Sesión '+TrailLinkCore.sessionNumber(p.day)+' · '+([4,12].includes(p.day)?'B Cuestas':'A Carrera');
   const isOwner=()=>owner&&owner===boyleOwner&&owner===fbUser?.uid;
   const sensorsReady=()=>ActivityUI.isReady()&&r2Files.gar&&r2Files.fit&&!r2Files.gar.error&&!r2Files.fit.error&&!r2Errors.gar&&!r2Errors.fit;
   const afterBoth=rows=>rows.filter(r=>Number.isFinite(r.end)&&Date.parse(r2Files.gar?.dias?.[r.date]?._sync?.actividades)>=r.end&&Date.parse(r2Files.fit?.dias?.[r.date]?._sync?.actividadesFitbit)>=r.end);
-  function connect(uid){if(uid===owner)return;owner=uid;plans={};ready=false;hasConfirmed=false;busy=false;error='';rendered=new WeakMap();lastPlanKey='';refresh();}
+  const validPlanMap=value=>value==null||typeof value==='object'&&!Array.isArray(value);
+  function connect(uid){
+    if(uid===owner)return;
+    owner=uid;plans={};ready=false;hasConfirmed=false;busy=false;error='';
+    verifying=false;verificationError='';lastVerifyAt=0;generation++;revision=0;
+    rendered=new WeakMap();lastPlanKey='';refresh();
+  }
+  function accept(value){
+    const changed=!hasConfirmed||!TrailLinkCore.samePlan(plans,value)||!ready||!!verificationError;
+    revision++;
+    plans=value||{};ready=true;hasConfirmed=true;verificationError='';
+    if(changed)refresh();
+  }
   function receive(value,confirmed){
-    if(!isOwner()||!confirmed){ready=false;refresh();return;}
-    if(value!=null&&(typeof value!=='object'||Array.isArray(value))){ready=false;error='Formato de planes no válido';refresh();return;}
-    plans=value||{};ready=true;hasConfirmed=true;error='';refresh();
+    if(!isOwner()){if(ready){ready=false;refresh();}return;}
+    if(!validPlanMap(value)){ready=false;verificationError='Formato de planes no válido';refresh();return;}
+    if(confirmed){accept(value);return;}
+    // Las escrituras de valoración, fuerza o configuración marcan TODO el documento como pendiente.
+    // Si este mapa no cambia, no invalidamos la última confirmación de Trail.
+    if(hasConfirmed&&TrailLinkCore.samePlan(plans,value)){
+      if(!ready||verificationError){ready=true;verificationError='';refresh();}
+      return;
+    }
+    // No publicar cambios provisionales o caché desconocida como definitivos.
+    if(ready){ready=false;refresh();}
+    else if(!hasConfirmed)refresh();
+    verifyPlan();
+  }
+  async function verifyPlan(force=false){
+    if(!isOwner()||busy||verifying||typeof navigator==='undefined'||!navigator.onLine||typeof fbDb==='undefined'||typeof FB_COL_V2==='undefined')return false;
+    const now=Date.now();
+    if(!force&&now-lastVerifyAt<30000)return false;
+    lastVerifyAt=now;verifying=true;verificationError='';refresh();
+    const uid=owner,gen=generation,rev=revision;
+    try{
+      // Transacción exclusivamente de lectura: obtiene el mapa del servidor
+      // sin verse bloqueada por metadatos de escrituras ajenas en el documento.
+      const ref=fbDb.collection(FB_COL_V2).doc(uid);
+      const value=await fbDb.runTransaction(async tx=>{
+        const snap=await tx.get(ref);
+        if(!snap.exists||uid!==owner||uid!==fbUser?.uid||gen!==generation)throw Error('Sesión cambiada');
+        const field=snap.data()?.trailGarminPlanV1;
+        if(!validPlanMap(field))throw Error('Formato no válido');
+        return field||{};
+      });
+      if(uid!==owner||gen!==generation||!isOwner())return false;
+      if(rev===revision)accept(value);
+      return true;
+    }catch(e){
+      if(uid===owner&&gen===generation&&rev===revision&&!ready)verificationError='No se ha podido comprobar el plan con el servidor. Revisa la conexión y vuelve a intentar.';
+      return false;
+    }finally{
+      if(uid===owner&&gen===generation){verifying=false;refresh();}
+    }
   }
   function button(text,fn){const b=node('button',text);b.type='button';b.className='bkbtn';b.disabled=!ready||busy;b.onclick=fn;return b;}
+  const clonePlanForEvent=date=>plans[date]?JSON.parse(JSON.stringify(plans[date])):null;
   async function mutate(event){
     if(!isOwner()||!ready||busy||!navigator.onLine){error='Necesitas conexión y sesión confirmada.';refresh();return false;}
-    const uid=owner;busy=true;error='';refresh();
+    const uid=owner,gen=generation,expected=clonePlanForEvent(event.date);busy=true;error='';refresh();
     try{
       const ref=fbDb.collection(FB_COL_V2).doc(uid);
       const result=await fbDb.runTransaction(async tx=>{
         const snap=await tx.get(ref);
-        if(!snap.exists||uid!==owner||uid!==fbUser?.uid)throw Error('Sesión cambiada');
+        if(!snap.exists||uid!==owner||uid!==fbUser?.uid||gen!==generation)throw Error('Sesión cambiada');
         const actual=snap.data()||{};
+        if(!TrailLinkCore.samePlan(actual.trailGarminPlanV1?.[event.date]||null,expected))throw Error('La planificación cambió; comprueba el calendario.');
         let rows=[];
         if(['link','decline'].includes(event.type)){
           if(!sensorsReady())throw Error('Espera a que Garmin y Fitbit estén confirmados');
@@ -106,9 +161,9 @@ const TrailLinkUI=(()=>{
         tx.update(ref,{trailGarminPlanV1:next});
         return next;
       });
-      if(uid===owner){plans=result;hasConfirmed=true;refresh();return true;}return false;
-    }catch(e){if(uid===owner)error='No se ha cambiado el plan. '+(String(e.message||'').includes('actividad')?'Vuelve a sincronizar o resuelve duplicidades.':'Comprueba fecha, sesión y conexión.');return false;}
-    finally{if(uid===owner){busy=false;refresh();}}
+      if(uid===owner&&gen===generation){accept(result);refresh();return true;}return false;
+    }catch(e){if(uid===owner&&gen===generation)error='No se ha cambiado el plan. '+(String(e.message||'').includes('actividad')?'Vuelve a sincronizar o resuelve duplicidades.':'Comprueba fecha, sesión y conexión.');return false;}
+    finally{if(uid===owner&&gen===generation){busy=false;refresh();}}
   }
   function planForDate(date){
     if(!isOwner()||!hasConfirmed)return null;
@@ -129,13 +184,17 @@ const TrailLinkUI=(()=>{
     const fresh=validOwner&&ready&&!!sensorsReady();
     const rows=fresh?afterBoth(ActivityUI.data().rows):[];
     const dates=new Set(entries.map(p=>p.date));
-    const key=JSON.stringify([validOwner,owner,dateFilter,hasConfirmed,ready,busy,error,fresh,entries,rows.filter(r=>dates.has(r.date)).map(r=>[r.key,r.cat,r.counted,r.provisional,r.date,r.start,r.end,r.km,r.min,r.hr])]);
+    const key=JSON.stringify([validOwner,owner,dateFilter,hasConfirmed,ready,busy,error,verifying,verificationError,fresh,entries,rows.filter(r=>dates.has(r.date)).map(r=>[r.key,r.cat,r.counted,r.provisional,r.date,r.start,r.end,r.km,r.min,r.hr])]);
     if(rendered.get(box)===key)return;
     rendered.set(box,key);box.replaceChildren();
     if(!validOwner)return;
     box.append(node('h3',dateFilter?'Vínculo Garmin':'Trail · calendario Garmin'));
-    if(!hasConfirmed){box.append(node('p','Esperando planificación privada confirmada.'));return;}
-    if(!ready)box.append(node('p','Actualizando. Se muestra la última planificación confirmada; las acciones están en pausa.'));
+    if(!ready){
+      box.append(node('p',verifying?'Comprobando planificación con el servidor…':hasConfirmed?'Planificación pendiente de verificar. Se muestra el último registro confirmado.':'Planificación aún no confirmada.'));
+      if(verificationError)box.append(node('p',verificationError));
+      const retry=node('button','Comprobar planificación');retry.type='button';retry.className='bkbtn';retry.disabled=verifying||busy;retry.onclick=()=>verifyPlan(true);box.append(retry);
+    }
+    if(!hasConfirmed)return;
     if(error)box.append(node('p',error));
     if(!entries.length){box.append(node('p','No hay sesiones Trail programadas.'));return;}
     for(const p of entries.slice(-32)){
@@ -234,6 +293,6 @@ const TrailLinkUI=(()=>{
   }
   const done=(c,a,d)=>!!isOwner()&&hasConfirmed&&TrailLinkCore.completed(plans,c,a,d);
   const linked=(c,a,d)=>isOwner()&&hasConfirmed?TrailLinkCore.linked(plans,c,a,d):null;
-  return {connect,receive,refresh,canPlan,planForDate,slotAvailable,planSlot,removePlan,done,linked,calendarEntries,calendarBadges,renderCalendarDay};
+  return {connect,receive,refresh,verifyPlan,canPlan,planForDate,slotAvailable,planSlot,removePlan,done,linked,calendarEntries,calendarBadges,renderCalendarDay};
 })();
 if(typeof module!=='undefined')module.exports=TrailLinkCore;

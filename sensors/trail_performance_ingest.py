@@ -1,10 +1,10 @@
-"""Opt-in per-month sharded private performance history. No raw tracks, no secrets/log IDs."""
+"""Opt-in fixed private performance pool, seeded once by the owner. No raw tracks, no secrets/log IDs."""
 import json,re
 from datetime import datetime,timedelta,timezone
 from .garmin_trail_fit import decode_zip
 from .trail_performance import analyse,VERSION
 
-INDEX='garmin_perf_index';MAX_BYTES=850000;PAGE=50;OVERLAP=8;MAX_RUN=8;SHARDS=4
+INDEX='garmin_perf_index';MAX_BYTES=850000;PAGE=50;OVERLAP=8;MAX_RUN=8;SHARDS=48;STORAGE='fixed_pool_48'
 
 def enabled(env):return env.get('BOYLE_TRAIL_PERFORMANCE_ENABLED')=='true' and env.get('BOYLE_TRAIL_PERFORMANCE_RULES_VERIFIED')=='true'
 
@@ -20,7 +20,10 @@ def checked(stage,fn):
             setattr(exc,'trail_stage',stage)
         raise
 
-def empty_index():return {'schema':VERSION,'parts':[],'offset':0,'pending':[],'retry':[],'complete':False,'updated_at':None,'seen':{},'rescan_after':None,'skipped_metadata':0}
+class SeedRequired(ValueError):
+    pass
+
+def empty_index():return {'schema':VERSION,'storage':STORAGE,'parts':[],'offset':0,'pending':[],'retry':[],'complete':False,'updated_at':None,'seen':{},'rescan_after':None,'skipped_metadata':0}
 
 def read(snap,default):
     if not snap.exists:return default
@@ -35,7 +38,9 @@ def entry(a,fallback=None):
     except ValueError:return None
     return [ident,day,kind]
 
-def part(e):return 'garmin_perf_'+e[1][:7].replace('-','_')+'_'+str(int(e[0])%SHARDS)
+def pool_part(slot):return 'garmin_perf_0000_%02d_%d'%(slot//4+1,slot%4)
+
+def part(e):return pool_part(int(e[0])%SHARDS)
 
 def dedup(rows):
     d={}
@@ -67,17 +72,23 @@ def pending_page(client,index):
     else:index['offset']+=PAGE-OVERLAP
 
 def update(client,db,base,today,cache=None):
-    """One safe bounded batch. New docs are create-only; existing docs compare update time.
+    """One safe bounded batch. All 48 shards and index must already exist; compare update time.
     Retry queue and history cursor committed atomically with summary shards.
     """
-    cache=cache or {};index_ref=base.document(INDEX);idx_snap=checked('INDEX_READ',index_ref.get);idx=read(idx_snap,empty_index());idx={**idx,'parts':list(idx['parts']),'pending':list(idx['pending']),'retry':list(idx['retry']),'seen':dict(idx.get('seen',{}))}
+    cache=cache or {};index_ref=base.document(INDEX);idx_snap=checked('INDEX_READ',index_ref.get)
+    if not idx_snap.exists:raise SeedRequired('owner must seed index and fixed pool first')
+    idx=read(idx_snap,empty_index())
+    if idx.get('storage')!=STORAGE:raise SeedRequired('incompatible or unseeded fixed pool')
+    idx={**idx,'parts':list(idx['parts']),'pending':list(idx['pending']),'retry':list(idx['retry']),'seen':dict(idx.get('seen',{}))}
     if idx['complete'] and idx.get('rescan_after') and today.isoformat()>=idx['rescan_after']:
         idx['offset']=0;idx['complete']=False;idx['skipped_metadata']=0;idx['rescan_after']=None
     docs={};changed=set();done=[];fail=[];attempts=0;processed=0;has_power=False
     def shard(e):
         k=part(e)
         if k not in docs:
-            ref=base.document(k);snap=checked('SHARD_READ',ref.get);data=read(snap,{'schema':VERSION,'part':k,'activities':{}})
+            ref=base.document(k);snap=checked('SHARD_READ',ref.get)
+            if not snap.exists:raise SeedRequired('owner must seed every pool shard first')
+            data=read(snap,{'schema':VERSION,'part':k,'activities':{}})
             if data.get('part')!=k:raise ValueError('invalid shard')
             docs[k]=(ref,snap,{**data,'activities':dict(data['activities'])})
         return k,docs[k][2]
@@ -128,8 +139,8 @@ def update(client,db,base,today,cache=None):
     changes=[(docs[k][0],docs[k][1],encode(docs[k][2])) for k in sorted(changed)]+[(index_ref,idx_snap,encode(idx))]
     batch=db.batch()
     for ref,snap,payload in changes:
-        if snap.exists:batch.update(ref,payload,option=db.write_option(last_update_time=snap.update_time))
-        else:batch.create(ref,payload)
+        if not snap.exists:raise SeedRequired('private pool document missing')
+        batch.update(ref,payload,option=db.write_option(last_update_time=snap.update_time))
     checked('BATCH_WRITE',batch.commit)
     for ref,_,payload in changes:
         if checked('VERIFY_READ',ref.get).get('payload')!=payload['payload']:raise ValueError('performance write unverified')

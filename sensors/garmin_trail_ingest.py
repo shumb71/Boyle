@@ -137,7 +137,7 @@ def run():
         g.login()
         today=datetime.now(ZoneInfo("Europe/Madrid")).date()
         selected=choose(g,reports,today)
-        from .trail_performance_ingest import enabled, update
+        from .trail_performance_ingest import enabled, update, SeedRequired
         performance_cache={} if enabled(os.environ) else None
         refs,reports,ok,failed=process(g,refs,reports,selected,performance_cache)
         if ok:
@@ -146,6 +146,8 @@ def run():
         if performance_cache is not None:
             try:
                 perf_status=update(g,db,base,today,performance_cache)
+            except SeedRequired:
+                perf_status={'error':'seed_required'}
             except Exception as exc:
                 perf_status={'error':'permission' if exc.__class__.__name__ in ('PermissionDenied','Forbidden','Unauthenticated') else 'quota' if exc.__class__.__name__=='ResourceExhausted' else 'precondition' if exc.__class__.__name__=='FailedPrecondition' else 'other'}
                 if perf_status['error']=='permission':

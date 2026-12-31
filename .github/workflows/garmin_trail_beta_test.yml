@@ -1,13 +1,13 @@
 name: Garmin Trail FIT - pruebas sin escritura
 on:
   push:
-    branches: ['release/v116-trail-performance', 'activation/v116-trail-performance', 'diagnostic/v116-performance-iam', 'main']
+    branches: ['release/v116-trail-performance', 'activation/v116-trail-performance', 'diagnostic/v116-performance-iam', 'fix/v116-performance-fixed-pool', 'main']
     paths: ['.github/workflows/garmin_trail_beta_test.yml', 'sensors/garmin_trail_fit.py', 'sensors/garmin_trail_ingest.py', 'tests/garmin_trail_fit_test.py', 'tests/trail-garmin-link.cjs', 'tests/trail-fit-visual.cjs', 'trail-garmin-link.js', 'trail-fit-ui.js', 'index.html', 'sw.js', 'manifest.json', 'recovery2.js', 'recovery-ui.js', 'tests/recovery-hoy-layout.cjs', 'trail-plan.js', 'trail.html', 'functional.js', 'functional_catalog.json', 'vault.js', 'warmup.js', 'tests/functional.cjs', 'tests/functional-retest.cjs', 'tests/functional-private.cjs', 'tests/functional-click.js', 'tests/warmup.cjs', 'tests/update-v091.cjs', 'sensors/trail_performance.py', 'sensors/trail_performance_ingest.py', 'trail-performance-ui.js', 'tests/trail_performance_test.py','tests/trail-performance-core.cjs']
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'shumb71/Boyle' && (github.ref == 'refs/heads/release/v116-trail-performance' || github.ref == 'refs/heads/activation/v116-trail-performance' || github.ref == 'refs/heads/diagnostic/v116-performance-iam' || github.ref == 'refs/heads/main')
+    if: github.repository == 'shumb71/Boyle' && (github.ref == 'refs/heads/release/v116-trail-performance' || github.ref == 'refs/heads/activation/v116-trail-performance' || github.ref == 'refs/heads/diagnostic/v116-performance-iam' || github.ref == 'refs/heads/fix/v116-performance-fixed-pool' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

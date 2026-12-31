@@ -1,7 +1,7 @@
-name: Evaluacion funcional V114 - navegador aislado
+name: Evaluacion funcional V115 - navegador aislado
 on:
   push:
-    branches: ['validation/v114-functional', 'beta/functional-followup-v115']
+    branches: ['validation/v114-functional', 'beta/functional-followup-v115', 'release/v115-functional', 'main']
     paths: ['tests/functional-browser.cjs', '.github/workflows/functional-browser.yml', 'functional.js', 'vault.js', 'index.html']
 permissions:
   contents: read

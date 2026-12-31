@@ -65,4 +65,4 @@ assert.match(html,/TrailLinkUI\.planSlot\(date/);
 assert.match(html,/const scheduled=TrailLinkUI\.planForDate\(hoyLocal\(\)\)/);
 console.log('V110: Trail removed from Hoy, valuation fold stable across refresh, inline cycle scheduling without Garmin linking in Program.');
 
-assert.match(program,/Sesión \x27\+TrailLinkCore\.sessionNumber\(d\)/);assert.match(html,/Sesión \x27\+TrailLinkCore\.sessionNumber\(day\)/);assert.match(html,/S\x27\+TrailLinkCore\.sessionNumber\(trail.day\)/);
+assert.match(html,/Sesión \x27\+TrailLinkCore\.sessionNumber\(d\)/);assert.match(html,/Sesión \x27\+TrailLinkCore\.sessionNumber\(day\)/);assert.match(html,/S\x27\+TrailLinkCore\.sessionNumber\(trail.day\)/);

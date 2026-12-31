@@ -1,7 +1,7 @@
 name: Evaluacion funcional - permisos Firestore emulados
 on:
   push:
-    branches: ['validation/v114-functional', 'beta/functional-followup-v115']
+    branches: ['validation/v114-functional', 'beta/functional-followup-v115', 'release/v115-functional', 'main']
     paths: ['tests/firestore-functional/**','.github/workflows/firestore-functional.yml']
 permissions:
   contents: read

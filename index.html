@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno_V101">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V112 · 31/12/2026</title>
+<title>Entreno_V113-beta.1 · 31/12/2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=112r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=113b1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -790,7 +790,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V112 · 31/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V113-beta.1 · 31/12/2026</div>
       </div>
     </div>
     <style>
@@ -11396,7 +11396,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V112', APP_RELEASE_DATE='31/12/2026';
+const APP_VERSION='Entreno_V113-beta.1', APP_RELEASE_DATE='31/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -12838,7 +12838,7 @@ function renderCumplimiento(year,month){
 }
 
 // ── [vEXT_036] TONELAJE: helpers y gráfica ────────────────────────────────────
-var _tonChart=null, _tonVista='ses', _tonDia='todos';
+var _tonChart=null, _tonVista='ses', _tonDia='todos', _tonCanvas=null, _tonRenderKey=null;
 function tonSesion(ses){
   var ton=0, ser=0, reps=0;
   ((ses&&ses.ejerciciosRealizados)||[]).forEach(function(e){
@@ -12880,19 +12880,24 @@ function tonBotones(){
     return '<button onclick="'+fn+'" style="flex:1;border:none;border-radius:var(--rs);padding:7px 4px;font-size:12px;font-weight:700;cursor:pointer;background:'+(act?'var(--blue)':'var(--bg3)')+';color:'+(act?'#fff':'var(--text)')+'">'+txt+'</button>';
   }
   var v=document.getElementById('ton-vista'), d=document.getElementById('ton-dia');
-  if(v) v.innerHTML=btn(_tonVista==='ses','Sesión',"tonSetVista('ses')")+btn(_tonVista==='sem','Semana',"tonSetVista('sem')")+btn(_tonVista==='fase','Fase',"tonSetVista('fase')");
-  if(d) d.innerHTML=['todos','D1','D2','D3','D4'].map(function(x){
+  const vistaHtml=btn(_tonVista==='ses','Sesión',"tonSetVista('ses')")+btn(_tonVista==='sem','Semana',"tonSetVista('sem')")+btn(_tonVista==='fase','Fase',"tonSetVista('fase')");
+  const diaHtml=['todos','D1','D2','D3','D4'].map(function(x){
     return btn(_tonDia===x,x==='todos'?'Todos':x,"tonSetDia('"+x+"')");
   }).join('');
+  if(v&&v._tonMarkup!==vistaHtml){v.innerHTML=vistaHtml;v._tonMarkup=vistaHtml;}
+  if(d&&d._tonMarkup!==diaHtml){d.innerHTML=diaHtml;d._tonMarkup=diaHtml;}
+}
+function tonClearChart(){
+ if(_tonChart){try{_tonChart.destroy();}catch(e){}}
+ _tonChart=null;_tonCanvas=null;_tonRenderKey=null;
 }
 function renderTonelaje(){
   var cv=document.getElementById('ton-chart'), res=document.getElementById('ton-resumen');
   if(!cv||!res) return;
   tonBotones();
-  if(_tonChart){ try{_tonChart.destroy();}catch(e){} _tonChart=null; }
-  if(typeof Chart==='undefined'){ res.textContent='La gráfica necesita conexión la primera vez (Chart.js).'; return; }
+  if(typeof Chart==='undefined'){ if(_tonChart)tonClearChart();const msg='La gráfica necesita conexión la primera vez (Chart.js).';if(res.textContent!==msg)res.textContent=msg;return; }
   var ses=tonSesiones();
-  if(!ses.length){ res.textContent='Aún no hay series con peso registradas'+(_tonDia!=='todos'?' para '+_tonDia:'')+'.'; return; }
+  if(!ses.length){ if(_tonChart)tonClearChart();const msg='Aún no hay series con peso registradas'+(_tonDia!=='todos'?' para '+_tonDia:'')+'.';if(res.textContent!==msg)res.textContent=msg;return; }
   var labels=[], bars=[], line=[], cols=[], barTitle='kg', txt='';
   if(_tonVista==='ses'){
     var u=ses.slice(-30);
@@ -12924,16 +12929,24 @@ function renderTonelaje(){
     txt=runs.map(function(r){ return '<b>'+r.fase+'</b> desde '+tonFechaCorta(r.ini)+': '+r.n+' ses · total '+tonFmt(r.ton)+' kg · media '+tonFmt(r.ton/r.n)+' kg · '+(r.reps?(r.ton/r.reps).toFixed(1).replace('.',','):'—')+' kg/rep'; }).join('<br>');
   }
   var fg=(getComputedStyle(document.body).getPropertyValue('--text2')||'#888').trim();
+  var fasesUsadas=[]; ses.forEach(function(x){ if(fasesUsadas.indexOf(x.fase)<0) fasesUsadas.push(x.fase); });
+  var leyenda=fasesUsadas.map(function(f){ return '<span style="color:'+tonColorFase(f)+'">●</span> '+f; }).join(' &nbsp; ');
+  const summaryHtml=(txt?txt+'<br>':'')+'Barras: '+(barTitle==='kg'?'tonelaje (kg)':'media por sesión (kg)')+' · Línea: kg por rep · '+leyenda;
+  // El calendario recibe cambios de Garmin/Fitbit y metadatos de Firebase que no
+  // afectan al tonelaje. Comparar únicamente lo que esta gráfica representa.
+  const key=JSON.stringify([typeof boyleOwner==='undefined'?null:boyleOwner,_tonVista,_tonDia,labels,bars,line,cols,barTitle,fg,summaryHtml]);
+  if(_tonChart&&_tonCanvas===cv&&_tonRenderKey===key)return;
+  tonClearChart();
   _tonChart=new Chart(cv,{data:{labels:labels,datasets:[
     {type:'bar',label:barTitle==='kg'?'Tonelaje (kg)':'Media por sesión (kg)',data:bars,backgroundColor:cols,yAxisID:'y',order:2},
     {type:'line',label:'kg por rep',data:line,borderColor:fg,backgroundColor:fg,pointRadius:2,borderWidth:1.5,spanGaps:true,yAxisID:'y2',order:1}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{
       x:{ticks:{maxTicksLimit:10,color:fg,maxRotation:60,font:{size:9}}},
       y:{min:0,ticks:{color:fg},title:{display:true,text:barTitle==='kg'?'kg':'kg/sesión',color:fg}},
       y2:{position:'right',min:0,grid:{display:false},ticks:{color:fg},title:{display:true,text:'kg/rep',color:fg}}}}});
-  var fasesUsadas=[]; ses.forEach(function(x){ if(fasesUsadas.indexOf(x.fase)<0) fasesUsadas.push(x.fase); });
-  var leyenda=fasesUsadas.map(function(f){ return '<span style="color:'+tonColorFase(f)+'">●</span> '+f; }).join(' &nbsp; ');
-  res.innerHTML=(txt?txt+'<br>':'')+'Barras: '+(barTitle==='kg'?'tonelaje (kg)':'media por sesión (kg)')+' · Línea: kg por rep · '+leyenda;
+
+  _tonCanvas=cv;_tonRenderKey=key;
+  res.innerHTML=summaryHtml;
 }
 
 renders.cal=function(){

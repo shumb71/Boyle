@@ -132,14 +132,20 @@ def run():
         if performance_cache is not None:
             try:
                 perf_status=update(g,db,base,today,performance_cache)
-            except Exception:
-                perf_status=False
+            except Exception as exc:
+                perf_status={'error':'permission' if exc.__class__.__name__ in ('PermissionDenied','Forbidden','Unauthenticated') else 'quota' if exc.__class__.__name__=='ResourceExhausted' else 'precondition' if exc.__class__.__name__=='FailedPrecondition' else 'other'}
     # Logs contain status only (no activity identifiers or route data).
     print("TRAIL_FIT_WRITE_VERIFIED" if ok else "TRAIL_FIT_NO_NEW_DATA")
     if ok and any(r.get("segments") for r in reports.values()):
         print("TRAIL_FIT_MATCHED_SEGMENT_AVAILABLE")
-    if perf_status is False:print("TRAIL_PERFORMANCE_SYNC_FAILED")
-    elif perf_status is not None:print("TRAIL_PERFORMANCE_SYNC_VERIFIED" if not perf_status["failed"] else "TRAIL_PERFORMANCE_SYNC_PARTIAL")
+    if perf_status and "error" in perf_status:
+        print("TRAIL_PERFORMANCE_SYNC_FAILED_"+perf_status["error"].upper())
+    elif perf_status is not None:
+        print("TRAIL_PERFORMANCE_SYNC_VERIFIED" if not perf_status["failed"] else "TRAIL_PERFORMANCE_SYNC_PARTIAL")
+        if perf_status["processed"]:
+            print("TRAIL_PERFORMANCE_REAL_FIT_SUMMARY_VERIFIED")
+            if perf_status["power_available"]:print("TRAIL_PERFORMANCE_REAL_POWER_CURVE_AVAILABLE")
+        if perf_status["complete"]:print("TRAIL_PERFORMANCE_BACKFILL_COMPLETE")
     if failed:
         print("TRAIL_FIT_SYNC_PARTIAL")
         raise RuntimeError("some FIT downloads pending")

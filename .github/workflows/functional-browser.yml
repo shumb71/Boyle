@@ -1,0 +1,29 @@
+name: Evaluacion funcional V114 - navegador aislado
+on:
+  push:
+    branches: ['validation/v114-functional']
+    paths: ['tests/functional-browser.cjs', '.github/workflows/functional-browser.yml', 'functional.js', 'vault.js', 'index.html']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Instalar controlador de navegador
+        run: npm install --prefix "$RUNNER_TEMP/functional-browser" --no-save --ignore-scripts playwright@1.58.2
+      - name: Probar Chromium con historiales ficticios
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/functional-browser/node_modules"
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          node tests/functional-browser.cjs
+      - name: Conservar capturas ficticias
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: functional-responsive-screens
+          path: functional-browser-screens/*.png
+          if-no-files-found: ignore

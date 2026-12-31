@@ -66,3 +66,26 @@ assert.match(html,/const scheduled=TrailLinkUI\.planForDate\(hoyLocal\(\)\)/);
 console.log('V110: Trail removed from Hoy, valuation fold stable across refresh, inline cycle scheduling without Garmin linking in Program.');
 
 assert.match(html,/Sesión \x27\+TrailLinkCore\.sessionNumber\(d\)/);assert.match(html,/Sesión \x27\+TrailLinkCore\.sessionNumber\(day\)/);assert.match(html,/S\x27\+TrailLinkCore\.sessionNumber\(trail.day\)/);
+{
+ const elements=Object.fromEntries(['ton-chart','ton-resumen','ton-vista','ton-dia'].map(id=>[id,{textContent:'',_html:'',writes:0,set innerHTML(value){this._html=value;this.writes++},get innerHTML(){return this._html}}]));
+ let created=0,destroyed=0,last=null,color='#123456';
+ function Chart(canvas,config){created++;last={canvas,config};this.destroy=()=>destroyed++}
+ const s1={fase:'F1',diaBoyleReal:'D1',ejerciciosRealizados:[{sets:[{p:50,r:5,tipo:'reps'}]}]},s2={fase:'F2',diaBoyleReal:'D2',ejerciciosRealizados:[{sets:[{p:20,r:10,tipo:'reps'}]}]};
+ const ctx={document:{body:{},getElementById:id=>elements[id]},ST:{historialFechas:{'2026-12-29':s1,'2026-12-30':s2}},boyleOwner:'owner',Chart,getComputedStyle:()=>({getPropertyValue:()=>color}),calFechaKey:(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+ vm.createContext(ctx);
+ const start=html.indexOf("var _tonChart=null"),end=html.indexOf("renders.cal=function(){",start);
+ vm.runInContext(html.slice(start,end)+';globalThis.draw=renderTonelaje;globalThis.vista=tonSetVista;globalThis.dia=tonSetDia;',ctx);
+ ctx.draw();assert.equal(created,1);assert.equal(destroyed,0);assert.equal(last.config.options.animation,false);
+ assert.deepEqual(Array.from(last.config.data.datasets[0].data),[250,200]);
+ const buttons=elements['ton-vista'].writes,summary=elements['ton-resumen'].writes;
+ for(let i=0;i<20;i++){ctx.ST.garminHist={changed:i};s1.timestamp=i;ctx.draw();}
+ assert.equal(created,1);assert.equal(destroyed,0);assert.equal(elements['ton-vista'].writes,buttons);assert.equal(elements['ton-resumen'].writes,summary);
+ s1.ejerciciosRealizados[0].sets[0].p=60;ctx.draw();assert.equal(created,2);assert.equal(destroyed,1);
+ assert.deepEqual(Array.from(last.config.data.datasets[0].data),[300,200]);ctx.draw();assert.equal(created,2);
+ ctx.vista('sem');assert.equal(created,3);ctx.draw();assert.equal(created,3);
+ ctx.dia('D2');assert.equal(created,4);ctx.draw();assert.equal(created,4);
+ color='#aaaaaa';ctx.draw();assert.equal(created,5);ctx.draw();assert.equal(created,5);
+ elements['ton-chart']={};ctx.draw();assert.equal(created,6);
+ ctx.ST.historialFechas={};ctx.draw();assert.equal(destroyed,6);ctx.draw();assert.equal(destroyed,6);
+ console.log('V113: 20 identical renders do not redraw; actual tonnage, view, filter, theme and canvas changes update once; empty state stable.');
+}

@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Synthetic reconstruction of the 29 Dec screenshot, not a production rules export.
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /usuarios_v2/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /sesiones/{fecha} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+      match /sets/{docId} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+      match /planning/{fecha} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+      match /sensores/{provider} {
+        allow get: if request.auth != null && request.auth.uid == uid && (provider in ['fitbit','garmin','garmin_fit_report','garmin_perf_index'] || provider.matches('garmin_perf_[0-9]{4}_(0[1-9]|1[0-2])_[0-3]'));
+        allow list, write: if false;
+      }
+      // Proposed addition: only the specific encrypted assessment document.
+      match /evaluacion/v1 {
+        allow get: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['box'])
+          && request.resource.data.box is string
+          && request.resource.data.box.size() > 0
+          && request.resource.data.box.size() <= 940000;
+        allow list, delete: if false;
+      }
+    }
+  }
+}

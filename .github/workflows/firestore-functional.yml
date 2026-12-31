@@ -1,0 +1,21 @@
+name: Evaluacion funcional - permisos Firestore emulados
+on:
+  push:
+    branches: ['validation/v114-functional', 'beta/functional-followup-v115']
+    paths: ['tests/firestore-functional/**','.github/workflows/firestore-functional.yml']
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Instalar emulador aislado (proyecto demo)
+        run: npm install --prefix "$RUNNER_TEMP/functional-rules" --no-save firebase-tools@13.35.1 @firebase/rules-unit-testing@4.0.1 firebase@11.5.0
+      - name: Probar reglas sin credenciales de produccion
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/functional-rules/node_modules"
+          "$RUNNER_TEMP/functional-rules/node_modules/.bin/firebase" emulators:exec --only firestore --project demo-entreno-functional --config tests/firestore-functional/firebase.json 'node tests/firestore-functional/rules.cjs'

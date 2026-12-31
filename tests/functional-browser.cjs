@@ -18,7 +18,7 @@ const out=path.join(root,'functional-browser-screens');fs.mkdirSync(out,{recursi
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,headless:true,args:['--no-sandbox']});
 const errors=[];
 async function device(w,h,colorScheme){const context=await browser.newContext({viewport:{width:w,height:h},colorScheme,acceptDownloads:true});await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const p=await context.newPage();p.on('pageerror',e=>errors.push(String(e)));p.on('dialog',d=>d.accept());await p.goto(origin);await p.getByRole('button',{name:'Abrir tests'}).click();return p}
-const click=(p,k)=>p.locator(`dialog [data-fx="${k}"]`).click();
+const click=(p,k)=>p.locator(k==='close'?'dialog header [data-fx="close"]':`dialog [data-fx="${k}"]`).click();
 const raw=p=>p.evaluate(k=>localStorage.getItem(k),storage),rows=async p=>JSON.parse(await raw(p)).rows;
 async function check(p,name){const result=await p.locator('dialog').evaluate(el=>({open:el.open,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,viewW:innerWidth,viewH:innerHeight,scrollW:el.scrollWidth,clientW:el.clientWidth,close:el.querySelector('[data-fx=close]').getBoundingClientRect().right}));assert(result.open,name);assert(result.width<=result.viewW&&result.height<=result.viewH&&result.scrollW<=result.clientW+1&&result.close<=result.viewW,JSON.stringify({name,...result}));await p.screenshot({path:path.join(out,name+'.png')});console.log('Responsive OK',name,result.width,result.height)}
 async function tab(p,k){await click(p,'tab:'+k)}

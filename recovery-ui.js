@@ -69,7 +69,40 @@ function r2Graph(values,label,show=String){
  })
  return '<p>'+label+' · '+show(lo)+' – '+show(hi)+' · '+a.length+'/'+values.length+'</p><svg role="img" aria-label="'+label+'" viewBox="0 0 300 56" style="color:var(--blue);width:100%">'+svg+'</svg>'
 }
-function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
+// Desglose del índice fisiológico (no de disponibilidad ni del semáforo lumbar).
+function boyleRecoveryScoreReasons(p){
+ const labels={hrv:'VFC',fc_reposo:'Pulso en reposo',sueno_total_min:'Sueño'}
+ const fmt=n=>n.toLocaleString('es-ES',{maximumFractionDigits:1})
+ const known=Array.isArray(p.scoreComponents)?p.scoreComponents:[]
+ const valid=known.length===3&&known.every(x=>Number.isFinite(x.points))
+ const raw=valid?known.reduce((total,x)=>total+x.points,0):null
+ const header=p.score==null?'Por qué falta el índice':p.score===100?'Cómo se alcanza el 100':'Qué resta puntos hasta 100'
+ const explain=x=>{
+   if(x.id==='sueno_total_min'){
+     if(!Number.isFinite(x.points))return 'Faltan lecturas fiables de sueño: '+p.coverage+'/3 días.'
+     return p.loss>0?'Déficit en las últimas tres fechas: '+r2Duration(p.loss)+'.':'Objetivo de sueño cubierto en las tres fechas.'
+   }
+   const z=x.id==='hrv'?p.hz:-p.rz,base=p.base(x.id),v=p.d[x.id]
+   if(!Number.isFinite(x.points)){
+     const reasons=[]
+     if(!Number.isFinite(v))reasons.push('Lectura '+(p.d.fields[x.id]?.status||'no disponible'))
+     if(base.n<14)reasons.push('referencia '+base.n+'/14 registros mínimos')
+     return (reasons.join(' · ')||'Sin referencia válida')+'.'
+   }
+   if(x.points>=x.max-1e-8)return 'Aporta el máximo según tu referencia personal.'
+   if(Math.abs(z)<1e-8)return 'En tu referencia habitual: la escala asigna 75/100, no 100.'
+   if(z<0)return x.id==='hrv'?'VFC por debajo de tu referencia robusta.':'Pulso por encima de tu referencia robusta.'
+   return 'Lectura favorable, aunque no alcanza el máximo de la escala.'
+ }
+ const rows=known.map(x=>{
+   const available=Number.isFinite(x.points),lost=available?Math.max(0,x.max-x.points):null
+   const impact=available?(lost>0?'−'+fmt(lost)+' pt':'0 pt restados'):'Sin cálculo'
+   return '<div class="rv-impact-row"><div><strong>'+labels[x.id]+'</strong><span>'+impact+'</span></div><div class="rv-impact-track" aria-hidden="true"><i style="width:'+(available?100*x.points/x.max:0)+'%"></i></div><small>'+ (available?fmt(x.points)+' / '+x.max+' puntos · ':'')+explain(x)+'</small></div>'
+ }).join('')
+ const note=valid?'Total antes de redondear: '+fmt(raw)+' / 100. El índice es una estimación personal, no una nota clínica.':'No se asignan puntos a datos que faltan ni se calcula un total parcial.'
+ return '<div class="rv-impact" aria-label="Desglose del índice fisiológico"><strong>'+header+'</strong>'+rows+'<small>'+note+' El estado lumbar, las sensaciones y la carga condicionan la pauta por separado.</small></div>'
+}
+function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[],part='all'){
  const {d,rows,date}=p,fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):'—'
  const panel=(id,title,body)=>'<details class="br-factors" data-br-panel="'+id+'" '+(open.includes(id)?'open':'')+'><summary>'+title+'</summary>'+body+'</details>'
  const lumbar={unknown:'Sin valorar',limited:'Rojo · aplaza la fuerza',caution:'Ámbar · adapta los movimientos',clear:'Verde · sin síntomas actuales'}[p.lumbar]
@@ -95,16 +128,17 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  }
  const scale=(name,v,tone)=>`<div class="${tone}">${name} <b>${v}/5</b><div class="rv-scale">${Array.from({length:5},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')}</div></div>`
  const notes=[p.cost?'Esfuerzo reciente elevado · −'+p.cost+' puntos':'',p.consecutive?'Tras noches consecutivas':p.night?'Tras turno nocturno':p.transition?'Cambio de turno':'',p.work?'Ajuste por noche · −'+p.work+' puntos':''].filter(Boolean)
- const conclusion=p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para ajustar el plan.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
+ const conclusion=p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para ajustar las recomendaciones.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
  const planHtml=` <h3>${date===hoyLocal()?'Plan de hoy':'Plan recalculado'}</h3>${boyleActionTiles(p)}
  <small>Movilidad cómoda. Omite cualquier ejercicio que aumente las molestias.</small>`
- let html=`<section class="card br-panel br-${p.level} rv">
+ const summaryMarkup=`<section class="card br-panel br-${p.level} rv">
  <style>
  .rv{font-size:14px;line-height:1.4;overflow-wrap:anywhere;--ink:var(--text);--muted:var(--text2);--line:var(--border2)}
  .rv .ok{--tone:var(--green-text)}.rv .warn{--tone:var(--orange-text)}.rv .stop{--tone:var(--red-text)}.rv .neutral{--tone:var(--muted)}
  .rv-top{border-radius:16px;background:#103643;color:#f7fcff;padding:15px}
  .rv-top small{color:#adcfda;font-size:12px}.rv-top h2{color:white;font-size:21px;line-height:1.15;margin:6px 0}
  .rv-top p{color:#e0edf1;margin:0;font-size:13px}
+ .rv-impact{margin-top:12px;padding:12px;border-radius:12px;background:#1a4958;border:1px solid #47717e;line-height:1.35;color:#fff}.rv-impact>strong{font-size:14px}.rv-impact small{display:block;color:#e0edf1;line-height:1.4;margin-top:3px}.rv-impact-row{margin:9px 0}.rv-impact-row>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:12px}.rv-impact-row span{color:#ffc66d;font-weight:700;font-variant-numeric:tabular-nums}.rv-impact-track{height:5px;background:#315361;border-radius:5px;margin:4px 0;overflow:hidden}.rv-impact-track i{display:block;height:100%;background:#54dbbd;border-radius:5px}
  .rv-pair,.rv-scale,.rv-feel{display:flex;gap:8px}.rv-pair{margin:14px 0 8px}
  .rv-score{flex:1;text-align:center;font-size:12px}.rv-score.ok{--tone:#54dbbd}.rv-score.warn{--tone:#ffc66d}.rv-score.stop{--tone:#ff9692}.rv-score.neutral{--tone:#acc5cc}
  .rv-score>div{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 5px;border-radius:50%;background:conic-gradient(var(--tone) var(--pct),#315361 0)}
@@ -120,14 +154,14 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  .rv-nav time{font-weight:700;font-variant-numeric:tabular-nums}
  .rv .rv-nav button:last-child{font-size:14px;padding:0 6px}
  </style>${nav}
- ${compact?planHtml:''}
  <div class="rv-top"><small>RECOVERY 2.1　·　${date.split('-').reverse().join('/')}</small>
  <h2>${p.label}</h2><p>${conclusion}</p>
  <div class="rv-pair">${ring('Fisiología',p.score)}${compact?'':ring('Disponibilidad',p.ready)}</div>
- <small>Estimación sobre 100 · Confianza ${p.confidence.toLowerCase()}</small></div>
+ <small>Estimación sobre 100 · Confianza ${p.confidence.toLowerCase()}</small>${boyleRecoveryScoreReasons(p)}</div>
  <div class="rv-banner ${lumbarTone}">${!c?'Lumbar':c.stiffness==null?'Lumbar anterior '+c.pain+'/5':'Rigidez '+c.stiffness+'/5 · Dolor '+c.pain10+'/10'} · ${lumbar}</div>
  ${c?.response?.text?'<p>'+boyleEscape(c.response.text)+'</p>':''}
- <h3>Mediciones y media de 28 días</h3>
+ `
+ const measuresMarkup=`<h3>Mediciones y media de 28 días</h3>
  ${metric('VFC','hrv',p.hz,p.hz<-.5)}
  ${metric('Pulso en reposo','fc_reposo',p.rz,p.rz>.5)}
  ${metric('Sueño','sueno_total_min',d.sueno_total_min,d.sueno_total_min<r2Target())}
@@ -135,6 +169,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
  ${c?'<div class="rv-feel">'+scale('Fatiga',c.fatigue,c.fatigue>=3?'warn':'ok')+scale('Estrés',c.stress,c.stress>=3?'warn':'ok')+scale('Energía',c.energy,c.energy<=2?'warn':'ok')+'</div>':''}
  ${notes.map(n=>'<div class="rv-banner warn">'+n+'</div>').join('')}
 `
+ let html=summaryMarkup+measuresMarkup
  if(!compact)html+=planHtml
  const audit=[['hrv','VFC'],['fc_reposo','Pulso'],['sueno_total_min','Sueño'],['pasos','Pasos'],['zona_moderada_min','Zona moderada'],['zona_vigorosa_min','Zona vigorosa'],['zona_pico_min','Zona pico']].map(([key,title])=>{
   const field=d.fields[key],when=Date.parse(field.stamp)
@@ -154,8 +189,14 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[]){
   const file=r2Files[k],stamp=Date.parse(file?.actualizado)
   return '<p>'+(k==='fit'?'Fitbit':'Garmin')+' · '+(r2Errors[k]||'')+(file?' Archivo generado el '+new Date(stamp).toLocaleString('es-ES')+' · hace '+Math.max(0,Math.floor((Date.now()-stamp)/60000))+' min':' Sin archivo verificado')+'</p>'
  }).join('')
- html+=(Object.keys(r2Errors).length?sync:'')+panel("sync","Sincronización y calidad de datos",(Object.keys(r2Errors).length?'':sync)+'<p>Día consultado · '+displayDate+'. La fecha de actualización del archivo es independiente.</p>'+(zoneMessage?'<p><b>Última consulta de zonas · </b>'+zoneMessage+'</p>':'')+audit)
- if(compact)return html+'<button class="br-more" onclick="navTo(\'recup\',\'Recuperación\')">Ver métricas y tendencias</button></section>'
+ const sourceMarkup=(Object.keys(r2Errors).length?sync:'')+panel("sync","Sincronización y calidad de datos",(Object.keys(r2Errors).length?'':sync)+'<p>Día consultado · '+displayDate+'. La fecha de actualización del archivo es independiente.</p>'+(zoneMessage?'<p><b>Última consulta de zonas · </b>'+zoneMessage+'</p>':'')+audit)
+ if(compact){
+   const wrap=body=>'<section class="card br-panel br-'+p.level+' rv">'+body+'</section>'
+   const more='<button class="br-more" onclick="navTo(\'recup\',\'Recuperación\')">Ver métricas y tendencias</button>'
+   const parts={summary:summaryMarkup+'</section>',source:wrap(sourceMarkup),measurements:wrap(measuresMarkup+more)}
+   return part==='parts'?parts:parts.summary+parts.source+parts.measurements
+ }
+ html+=sourceMarkup
  if(date===hoyLocal())html+='<label><input type="checkbox" '+(p.label==='Descanso elegido'?'checked':'')+' onchange="r2Change(\'rest\',this.checked)"> Elegir descanso hoy en esta pestaña</label>'
  const fields=[['hrv','VFC','ms'],['fc_reposo','Pulso','lpm'],['sueno_total_min','Sueño','min'],['pasos','Pasos','pasos'],['peso_kg','Peso','kg']]
  const cards=fields.concat([['zona_moderada_min','Moderada','min'],['zona_vigorosa_min','Vigorosa','min'],['zona_pico_min','Pico','min']]).map(([k,label,unit])=>{

@@ -1,0 +1,898 @@
+{
+  "version": "1.0-beta",
+  "sources": "B26: Boyle, 3.ª edición publicada 26/10/2026 (©2027). RM: Horschig y Sonthana, 2021. SB: Horschig et al., ©2016. UB: McGill, 4.ª ed. 2009 (histórica; 6.ª de 2017 pendiente de cotejo). LD: McGill 2002. LF: traducción francesa de la 3.ª original (2016). LD y LF son históricas frente a la 4.ª original ©2026. No mezclar protocolos distintos.",
+  "tests": [
+    {
+      "id": "C01",
+      "nombre": "Sentadilla sin carga",
+      "acceso": "Observación",
+      "fuente": "RM · cap. 2 · PDF 214–215; cap. 3 · PDF 285–286",
+      "material": "Suelo firme y vídeo frontal y lateral.",
+      "registro": "Profundidad cómoda, trayectoria de los pies y desplazamiento de la pelvis. Repite con el mismo calzado.",
+      "limite": "Una cámara oblicua o una apertura distinta cambian la comparación. El giro de un pie tiene varias explicaciones.",
+      "fin": "Parar ante pinchazo, pérdida de equilibrio o dolor creciente.",
+      "contraste": "Sin validación específica revisada para esta secuencia.",
+      "protocolo": "De pie con tu apertura habitual, baja despacio hasta un rango cómodo y vuelve. Haz 1–3 repeticiones sin carga. Si grabas, usa la misma vista frontal y lateral en cada control.",
+      "english": "Bodyweight squat",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Se levanta el talón",
+        "Me desplazo a un lado",
+        "Pierdo control al bajar"
+      ],
+      "correctives": [
+        "ankle",
+        "squat",
+        "squat"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "C02",
+      "nombre": "Balanceo en cuadrupedia",
+      "acceso": "Observación",
+      "fuente": "UB · cap. 8 · pp. 156–157 · PDF 167–168 · fig. 8.4",
+      "material": "Colchoneta y cámara lateral.",
+      "registro": "Anota la separación entre las rodillas y el punto en que cambia la posición lumbar. Compara una anchura cada vez.",
+      "limite": "Cambiar el punto inicial o desplazar las manos altera el resultado. La postura en carga se comprueba por separado.",
+      "fin": "Terminar el recorrido con el primer cambio lumbar o molestia.",
+      "contraste": "Sin umbral validado revisado para elegir una apertura.",
+      "protocolo": "A cuatro apoyos, mantener la espalda en una posición cómoda. Llevar la pelvis hacia los talones. Repetir con otra separación de rodillas sin forzar.",
+      "english": "Quadruped rock-back",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Me desvío a un lado",
+        "Cambia pronto la curva lumbar"
+      ],
+      "correctives": [
+        "hinge",
+        "hinge"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "C03",
+      "nombre": "Apoyo sobre una pierna",
+      "acceso": "Observación",
+      "fuente": "RM · cap. 2 · PDF 215",
+      "material": "Cronómetro y soporte estable al alcance.",
+      "registro": "Segundos por lado, contactos de apoyo, localización y momento de cualquier síntoma.",
+      "limite": "Tocar la pared cambia la tarea. Distinguir pérdida de equilibrio de dolor al cargar.",
+      "fin": "Finalizar al apoyar el otro pie, notar dolor o alcanzar 30 s.",
+      "contraste": "Estudio sobre dolor lateral de cadera, no sobre equilibrio general · PMID 27633027.",
+      "protocolo": "Elevar un pie y observar el apoyo hasta 30 s por lado. Si hay riesgo de caída, omitir la prueba sin supervisión.",
+      "english": "Single-leg stance",
+      "recordMode": "observation",
+      "measurements": [
+        "s",
+        2,
+        30
+      ],
+      "choices": [
+        "Necesito apoyo",
+        "Una pierna se siente menos estable"
+      ],
+      "correctives": [
+        "balance",
+        "balance"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "C04",
+      "nombre": "Sentadilla unilateral sin carga",
+      "acceso": "Supervisada",
+      "fuente": "RM · cap. 2 · PDF 215–216; cap. 3 · PDF 286–290",
+      "material": "Superficie firme, observador y vídeo frontal.",
+      "registro": "Movimiento de la pelvis, trayectoria de la rodilla, apoyo del pie y equilibrio por lado.",
+      "limite": "El desplazamiento de la rodilla también depende de la tarea, el pie y el tronco. Evitar deducir debilidad aislada.",
+      "fin": "Detener ante desequilibrio, dolor o necesidad de agarrarse.",
+      "contraste": "Limitaciones de las escalas visuales · PMID 31275606 y 37549590.",
+      "english": "Single-leg squat screen",
+      "recordMode": "supervised",
+      "measurements": null,
+      "choices": [
+        "Desplazamiento de la rodilla o la pelvis"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "C05",
+      "nombre": "Thomas modificado",
+      "acceso": "Supervisada",
+      "fuente": "RM · cap. 2 · PDF 220–221. Variante en SB · § 7.1",
+      "material": "Camilla estable y observador lateral.",
+      "registro": "Por lado, posición del muslo respecto a la camilla, apertura, flexión de rodilla y posición de la pelvis.",
+      "limite": "Arquear la zona lumbar simula más extensión. La postura aislada no demuestra acortamiento del psoas.",
+      "fin": "Interrumpir ante dolor lumbar o inguinal, o pérdida de control pélvico.",
+      "contraste": "Control de la pelvis · PMID 27602291.",
+      "english": "Modified Thomas test",
+      "recordMode": "supervised",
+      "measurements": null,
+      "choices": [
+        "Diferencia entre lados"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "C06",
+      "nombre": "Rotación interna asistida",
+      "acceso": "Supervisada",
+      "fuente": "RM · cap. 2 · PDF 218–219",
+      "material": "Camilla y evaluador. Goniómetro opcional.",
+      "registro": "Recorrido derecho e izquierdo, método de medida, ángulo de partida y síntomas.",
+      "limite": "Levantar la pelvis o cambiar la flexión del muslo altera el rango. Evitar comparar con mediciones a 90°.",
+      "fin": "Finalizar con la primera resistencia, molestia o compensación.",
+      "contraste": "Sin punto de corte verificado en esta posición.",
+      "english": "Assisted hip internal rotation",
+      "recordMode": "supervised",
+      "measurements": [
+        "°",
+        2,
+        180
+      ],
+      "choices": [
+        "Diferencia de recorrido"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "C07",
+      "nombre": "FABER de cadera",
+      "acceso": "Clínica",
+      "fuente": "RM · cap. 2 · PDF 217–218",
+      "material": "Camilla y profesional sanitario.",
+      "registro": "Distancia al plano, lado, región del síntoma y elevación de la pelvis opuesta.",
+      "limite": "El tamaño del puño y la posición de la pelvis varían. El dato no sirve como umbral diagnóstico.",
+      "fin": "Sin sobrepresión. Terminar al moverse la pelvis o aparecer dolor.",
+      "contraste": "La precisión clínica depende del contexto · PMID 40692936.",
+      "english": "FABER",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "C08",
+      "nombre": "FADIR de cadera",
+      "acceso": "Clínica",
+      "fuente": "RM · cap. 2 · PDF 217",
+      "material": "Camilla y profesional sanitario.",
+      "registro": "Lado, localización y coincidencia con el síntoma habitual, si aparece.",
+      "limite": "La reproducción de un síntoma no identifica la estructura implicada. Evitar la ejecución doméstica con otra persona.",
+      "fin": "El profesional limita el recorrido y detiene la maniobra al reproducir el síntoma.",
+      "contraste": "La precisión clínica depende del contexto · PMID 40692936.",
+      "english": "FADIR",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "C09",
+      "nombre": "Puente unilateral elevado",
+      "acceso": "Supervisada",
+      "fuente": "RM · cap. 2 · PDF 224–225",
+      "material": "Banco bajo estable y cronómetro.",
+      "registro": "Por lado, segundos, altura del banco, ángulo de rodilla, zona de esfuerzo y síntomas.",
+      "limite": "Arquear la espalda o rotar la pelvis modifica el gesto. La sensación muscular no cuantifica activación.",
+      "fin": "Finalizar al perder alineación, sentir dolor o alcanzar 10 s.",
+      "contraste": "No se verificó la precisión diagnóstica de esta variante.",
+      "english": "Elevated single-leg bridge",
+      "recordMode": "supervised",
+      "measurements": [
+        "s",
+        2,
+        10
+      ],
+      "choices": [
+        "Pierdo la alineación"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "C10",
+      "nombre": "Sentadilla unilateral con carga",
+      "acceso": "Rendimiento",
+      "fuente": "B26 · cap. 3 · p. 25 · fig. 3.3",
+      "material": "Cajones estables, almohadilla, carga y entrenador.",
+      "registro": "Por lado, altura de ambas superficies, grosor del apoyo, tipo de carga, kg y repeticiones válidas.",
+      "limite": "Cambiar profundidad, rebote o modo de carga altera la marca. Mantener el resultado separado de C04.",
+      "fin": "Termina al deteriorarse la técnica o ante dolor. Excluir en la vuelta inicial tras una recaída.",
+      "contraste": "Medición de rendimiento en deportistas familiarizados. No usar para la vuelta tras una recaída.",
+      "english": "Loaded single-leg squat",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "L01",
+      "nombre": "Resistencia en puente lateral",
+      "acceso": "Supervisada",
+      "fuente": "LD · p. 225, PDF 242. LF · cap. 9, p. 311",
+      "material": "Colchoneta, cronómetro y observador.",
+      "registro": "Segundos por lado, orden, descanso, posición de pies y motivo de parada.",
+      "limite": "Girar el tórax, doblar rodillas o parar por fatiga del hombro cambia lo medido. No mezclar con la variante corta.",
+      "fin": "Finalizar al perder la línea corporal o aparecer dolor. Registrar si fue antes del fallo del protocolo.",
+      "contraste": "Datos de jóvenes sanos · PMID 10453772. Sin objetivo universal.",
+      "english": "Side bridge endurance",
+      "recordMode": "supervised",
+      "measurements": [
+        "s",
+        2,
+        3600
+      ],
+      "choices": [
+        "Diferencia de resistencia"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "L02",
+      "nombre": "Flexores del tronco a 60°",
+      "acceso": "Supervisada",
+      "fuente": "LD · cap. 12 · p. 226, PDF 243",
+      "material": "Cuña a 60° sobre el suelo, cinchas, cronómetro y evaluador.",
+      "registro": "Segundos, ángulo inicial, sujeción de pies y motivo de fin. Medida global.",
+      "limite": "La distancia de la cuña cambia el criterio de fallo. Mantener una serie histórica propia de 60°.",
+      "fin": "Terminar al tocar la cuña con la espalda o antes si aparece dolor.",
+      "contraste": "Datos de jóvenes sanos · PMID 10453772. Sin objetivo universal.",
+      "english": "Trunk flexor endurance 60°",
+      "recordMode": "historical",
+      "measurements": [
+        "s",
+        1,
+        3600
+      ],
+      "choices": [
+        "Dificultad para mantener la postura"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "L03",
+      "nombre": "Flexores del tronco a 55°",
+      "acceso": "Supervisada",
+      "fuente": "LF · cap. 9 · p. 311 · OPS/p3chap3.xhtml",
+      "material": "Cuña a 55° sobre el suelo, sujeción de pies y cronómetro.",
+      "registro": "Segundos, ángulo, método de fijación y causa de parada. Medida global.",
+      "limite": "El ángulo difiere de L02. Queda sin aclarar si el cambio es editorial o metodológico. No convertir tiempos.",
+      "fin": "Terminar al tocar la cuña con la espalda o antes si aparece dolor.",
+      "contraste": "Sin equivalencia verificada entre 55° y 60°.",
+      "english": "Trunk flexor endurance 55°",
+      "recordMode": "historical",
+      "measurements": [
+        "s",
+        1,
+        3600
+      ],
+      "choices": [
+        "Dificultad para mantener la postura"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "L04",
+      "nombre": "Extensores de Biering–Sørensen",
+      "acceso": "Clínica",
+      "fuente": "LD · p. 226, PDF 243. LF · cap. 9, p. 312",
+      "material": "Banco de pruebas, fijaciones, apoyo auxiliar y profesional.",
+      "registro": "Segundos, forma de fijación, zona de fatiga y causa de parada. Medida global.",
+      "limite": "Una fijación distinta o una inclinación del tronco impiden comparar resultados. No improvisar el montaje en casa.",
+      "fin": "Terminar al perder la horizontal o aparecer síntomas. Recuperar el apoyo con ayuda.",
+      "contraste": "Fiabilidad entre evaluadores · PMID 32365490.",
+      "english": "Biering–Sørensen",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "T01",
+      "nombre": "Rodilla a la pared",
+      "acceso": "Observación",
+      "fuente": "SB · § 5.1; RM · cap. 3 · PDF 294–295 · medición progresiva adaptada",
+      "material": "Pared, cinta métrica y apoyo acolchado.",
+      "protocolo": "De rodillas, adelanta un pie descalzo cerca de la pared. Acerca la rodilla a la pared alineada con los dedos, sin despegar el talón. Aleja el pie poco a poco hasta la última distancia cómoda. Mide del dedo gordo a la pared. Repite al otro lado.",
+      "registro": "Centímetros por lado en la misma superficie y postura. Si no puedes arrodillarte con comodidad, omite la prueba.",
+      "limite": "Un giro del pie cambia la medida. Una diferencia pequeña puede ser variación de la medición.",
+      "fin": "Termina si se levanta el talón, cambia el apoyo o molesta la rodilla o el tobillo.",
+      "contraste": "Fiabilidad de la medición en carga · PMID 25704110. Sin umbral diagnóstico.",
+      "english": "Knee-to-wall",
+      "recordMode": "observation",
+      "measurements": [
+        "cm",
+        2,
+        45
+      ],
+      "choices": [
+        "Menor recorrido cómodo",
+        "Los lados difieren"
+      ],
+      "correctives": [
+        "ankle",
+        "ankle"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "H01",
+      "nombre": "Elevación de brazos tumbado",
+      "acceso": "Observación",
+      "fuente": "SB · § 9.1 · primera posición adaptada",
+      "material": "Colchoneta en suelo firme.",
+      "protocolo": "Boca arriba, acerca las rodillas solo hasta donde estés cómodo. Con las palmas hacia arriba y los codos extendidos, lleva ambos brazos hacia el suelo por encima de la cabeza, sin arquear la espalda ni forzar el contacto.",
+      "registro": "Compara la altura de las manos y anota si se elevan las costillas. Repite con las rodillas en la misma posición.",
+      "limite": "El movimiento combina varias articulaciones. No permite señalar un músculo como responsable.",
+      "fin": "Para si aparece dolor, hormigueo o tienes que arquear la espalda.",
+      "contraste": "Observación cualitativa. Sin punto de corte verificado.",
+      "english": "Supine overhead mobility",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Arqueo la espalda",
+        "Los brazos llegan a distinta altura"
+      ],
+      "correctives": [
+        "arms",
+        "arms"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "L05",
+      "nombre": "Tolerancia de pie",
+      "english": "Standing posture observation",
+      "acceso": "Observación",
+      "fuente": "RM · cap. 1 · PDF 59–60",
+      "material": "Suelo firme y apoyo estable cercano.",
+      "protocolo": "Observa una posición de pie habitual, sin adoptar posturas extremas ni prolongarla. Registra cómo te sientes en ese momento; no provoques síntomas.",
+      "registro": "Molestias previas, localización, postura y tolerancia cotidiana.",
+      "limite": "La postura no diagnostica el origen de un dolor. No hay un tiempo objetivo.",
+      "fin": "Detente ante dolor o sensación de debilidad.",
+      "contraste": "Observación descriptiva, adaptación conservadora de la app.",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Postura poco cómoda sin dolor"
+      ],
+      "correctives": [],
+      "illustration": true
+    },
+    {
+      "id": "L06",
+      "nombre": "Tolerancia lumbar a carga (consulta)",
+      "english": "Loaded posture screen",
+      "acceso": "Clínica",
+      "fuente": "RM · cap. 1 · PDF 61–62",
+      "material": "Profesional sanitario y montaje controlado.",
+      "protocolo": "Solo documentar su existencia. No reproducir la prueba de compresión lumbar sin valoración profesional.",
+      "registro": "Informe del evaluador y posiciones toleradas; no provocar dolor para obtener un resultado.",
+      "limite": "No determina un diagnóstico ni una autorización para cargar.",
+      "fin": "Evaluador decide cuándo interrumpir.",
+      "contraste": "Prueba provocativa; excluida de práctica doméstica.",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "H02",
+      "nombre": "Elevación de brazos sentado junto a pared",
+      "english": "Seated overhead mobility screen",
+      "acceso": "Observación",
+      "fuente": "RM · cap. 4 · PDF 388–389",
+      "material": "Pared y asiento estable.",
+      "protocolo": "Sentado junto a la pared, conserva una posición cómoda de cabeza, espalda y pelvis. Eleva los brazos sin peso hasta el límite cómodo, evitando elevar costillas o doblar codos.",
+      "registro": "Alcance y compensaciones. Si comparas, conserva orientación de palmas y apertura de manos.",
+      "limite": "Es un movimiento combinado, no mide de forma aislada un músculo.",
+      "fin": "Para antes de dolor, hormigueo o pérdida de control.",
+      "contraste": "Observación cualitativa; adaptación sin objetivo forzado.",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Costillas o codos compensan",
+        "Alcance diferente"
+      ],
+      "correctives": [
+        "thoracic",
+        "arms"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "H03",
+      "nombre": "Deslizamiento de brazos en pared",
+      "english": "Wall arm slide screen",
+      "acceso": "Observación",
+      "fuente": "RM · cap. 4 · PDF 389–390",
+      "material": "Pared, cámara si se desea.",
+      "protocolo": "En posición cómoda contra la pared, coloca los codos flexionados y brazos en L. Desliza suavemente hacia abajo sin perder contacto ni arquear la espalda.",
+      "registro": "Recorrido, contacto y compensaciones.",
+      "limite": "La referencia del libro se refiere a una tarea concreta, no a una meta universal; no compensar para alcanzarla.",
+      "fin": "Detente si aparece dolor o no puedes sostener la posición.",
+      "contraste": "Registro cualitativo sin umbral clínico.",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Pierdo contacto o compenso"
+      ],
+      "correctives": [
+        "arms"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "H04",
+      "nombre": "Rotación interna activa de hombro",
+      "english": "Standing active shoulder internal rotation",
+      "acceso": "Observación",
+      "fuente": "RM · cap. 4 · PDF 390–391, 429–430",
+      "material": "Espejo o cámara frontal.",
+      "protocolo": "De pie, brazos en L y codos flexionados, gira los antebrazos hacia abajo solo dentro del recorrido cómodo; no fuerces hombros ni escápulas.",
+      "registro": "Recorrido por lado y si la escápula se adelanta.",
+      "limite": "Las diferencias pueden ser adaptaciones normales. No deducir que se necesita ganar movilidad.",
+      "fin": "Detén si molesta o aparece inestabilidad.",
+      "contraste": "Sin correctivo automático; evaluar contexto antes de estirar.",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Diferencia entre lados"
+      ],
+      "correctives": [],
+      "illustration": true
+    },
+    {
+      "id": "H05",
+      "nombre": "Elevación asistida con escápula estabilizada",
+      "english": "Lat/teres major flexibility screen",
+      "acceso": "Supervisada",
+      "fuente": "RM · cap. 4 · PDF 392–393",
+      "material": "Camilla y evaluador.",
+      "protocolo": "Solo registrar un resultado de evaluación asistida. Se distinguen las dos posiciones de mano descritas por la fuente.",
+      "registro": "Lado, orientación de pulgar, recorrido y molestias.",
+      "limite": "La comparación no localiza con certeza el tejido responsable.",
+      "fin": "Interrumpir ante síntomas o resistencia.",
+      "contraste": "No practicar sobrepresión doméstica.",
+      "recordMode": "supervised",
+      "measurements": null,
+      "choices": [
+        "Diferencia de recorrido"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "H06",
+      "nombre": "Apertura de codos tumbado",
+      "english": "Pectoralis major flexibility observation",
+      "acceso": "Observación",
+      "fuente": "RM · cap. 4 · PDF 395",
+      "material": "Colchoneta; posición que no cause molestias lumbares.",
+      "protocolo": "Tumbado en una posición cómoda, manos detrás de la cabeza sin tirar del cuello; deja que los codos desciendan por su propio peso sin empujar.",
+      "registro": "Alcance cómodo y diferencias lado a lado.",
+      "limite": "No equivale a medir longitud muscular aisladamente.",
+      "fin": "Omitir si la posición o los hombros molestan.",
+      "contraste": "Observación sin baremo.",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Diferencia de apertura"
+      ],
+      "correctives": [
+        "arms"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "H07",
+      "nombre": "Estabilidad escapular T",
+      "english": "Prone T strength screen",
+      "acceso": "Supervisada",
+      "fuente": "RM · cap. 4 · PDF 399–400",
+      "material": "Camilla, observador.",
+      "protocolo": "Registrar el resultado obtenido con un evaluador, sin improvisar resistencia ni repetir pruebas al fallo.",
+      "registro": "Lado, resistencia aplicada, control escapular y síntomas.",
+      "limite": "No permite aislar un músculo ni comparar fuerzas si cambia la resistencia.",
+      "fin": "Detener ante dolor o pérdida de control.",
+      "contraste": "Resultado supervisado; no inferir diagnóstico.",
+      "recordMode": "supervised",
+      "measurements": null,
+      "choices": [
+        "Diferencia de control"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "H08",
+      "nombre": "Estabilidad escapular Y",
+      "english": "Prone Y strength screen",
+      "acceso": "Supervisada",
+      "fuente": "RM · cap. 4 · PDF 399–400",
+      "material": "Camilla, observador.",
+      "protocolo": "Prueba separada de H07 por posición. Registrar informe supervisado.",
+      "registro": "Lado, posición, resistencia y control.",
+      "limite": "No combinar resultados T e Y.",
+      "fin": "Finalizar si se pierde control o aparecen síntomas.",
+      "contraste": "Sin baremo universal.",
+      "recordMode": "supervised",
+      "measurements": null,
+      "choices": [
+        "Diferencia de control"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "M01",
+      "nombre": "Extensión de muñecas con palmas juntas",
+      "english": "Prayer wrist extension screen",
+      "acceso": "Observación",
+      "fuente": "RM · cap. 5 · PDF 491",
+      "material": "Superficie estable; sin carga.",
+      "protocolo": "Con las palmas juntas, baja las manos lentamente hasta el recorrido cómodo sin forzar ni separar las palmas.",
+      "registro": "Posición de muñecas y diferencias observadas; anota el ángulo solo si fue medido con un método reproducible.",
+      "limite": "La referencia de 90° de la fuente no es un objetivo universal ni diagnóstico.",
+      "fin": "Detener ante dolor, hormigueo o pérdida de contacto.",
+      "contraste": "Observación cualitativa.",
+      "recordMode": "observation",
+      "measurements": null,
+      "choices": [
+        "Recorrido limitado o asimétrico"
+      ],
+      "correctives": [
+        "wrist"
+      ],
+      "illustration": true
+    },
+    {
+      "id": "M02",
+      "nombre": "Pruebas provocativas de codo",
+      "english": "Elbow symptom provocation tests",
+      "acceso": "Clínica",
+      "fuente": "RM · cap. 5 · PDF 485–486",
+      "material": "Profesional sanitario.",
+      "protocolo": "Consulta bibliográfica; no se ofrecen maniobras de provocación para uso doméstico.",
+      "registro": "Informe profesional con lado y respuesta.",
+      "limite": "Los síntomas no identifican por sí solos la estructura.",
+      "fin": "Profesional determina interrupción.",
+      "contraste": "Sin correctivo automático.",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "B01",
+      "nombre": "Dominadas supinas",
+      "english": "Chin-up repetitions",
+      "acceso": "Rendimiento supervisado",
+      "fuente": "B26 · cap. 3 · fig. 3.1 · pp. 21–28 (capítulo)",
+      "material": "Barra estable y entrenador.",
+      "protocolo": "Anotar un resultado obtenido con entrenador, cuando sea apropiado. No realizar una prueba máxima por indicación de esta app.",
+      "registro": "Repeticiones válidas, peso corporal, lastre y agarre.",
+      "limite": "No mezclar con agarre prono, ayuda o lastres distintos.",
+      "fin": "Detener al deteriorarse la técnica o ante dolor. Aplazar durante la readaptación.",
+      "contraste": "Sin aplicar baremos de atletas a una persona distinta.",
+      "recordMode": "supervised",
+      "measurements": [
+        "rep",
+        1,
+        100
+      ],
+      "choices": [
+        "Técnica limitada"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "B02",
+      "nombre": "Remo invertido en suspensión",
+      "english": "Suspension inverted row repetitions",
+      "acceso": "Rendimiento supervisado",
+      "fuente": "B26 · cap. 3 · fig. 3.2 · pp. 21–28 (capítulo)",
+      "material": "Suspensión estable, apoyo de pies y entrenador.",
+      "protocolo": "Anotar un resultado obtenido con entrenador, cuando sea apropiado. No realizar una prueba máxima por indicación de esta app.",
+      "registro": "Repeticiones válidas, altura de pies y agarres, carga externa.",
+      "limite": "Mantener montaje idéntico; no comparar con remo en barra o banco diferente.",
+      "fin": "Detener al deteriorarse la técnica o ante dolor. Aplazar durante la readaptación.",
+      "contraste": "Sin aplicar baremos de atletas a una persona distinta.",
+      "recordMode": "supervised",
+      "measurements": [
+        "rep",
+        1,
+        100
+      ],
+      "choices": [
+        "Técnica limitada"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "B03",
+      "nombre": "Flexiones a cadencia 50 BPM",
+      "english": "Cadenced push-up test",
+      "acceso": "Rendimiento supervisado",
+      "fuente": "B26 · cap. 3 · Maximum Number of Push-Ups · pp. 21–28 (capítulo)",
+      "material": "Almohadilla de 5 cm, metrónomo, entrenador.",
+      "protocolo": "Anotar un resultado obtenido con entrenador, cuando sea apropiado. No realizar una prueba máxima por indicación de esta app.",
+      "registro": "Repeticiones válidas, altura de apoyo, peso corporal y lastre. Cadencia de referencia: 50 pulsos/min, dos pulsos por repetición.",
+      "limite": "No contar repeticiones que no respetan el recorrido, postura o cadencia.",
+      "fin": "Detener al deteriorarse la técnica o ante dolor. Aplazar durante la readaptación.",
+      "contraste": "Sin aplicar baremos de atletas a una persona distinta.",
+      "recordMode": "supervised",
+      "measurements": [
+        "rep",
+        1,
+        100
+      ],
+      "choices": [
+        "Cadencia o técnica limitada"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "B04",
+      "nombre": "Salto vertical con plataforma de fuerza",
+      "english": "Force-plate vertical jump",
+      "acceso": "Rendimiento supervisado",
+      "fuente": "B26 · cap. 3 · Power and Speed Testing · fig. 3.4 · pp. 21–28 (capítulo)",
+      "material": "Plataforma de fuerza y entrenador.",
+      "protocolo": "Anotar un resultado obtenido con entrenador, cuando sea apropiado. No realizar una prueba máxima por indicación de esta app.",
+      "registro": "Altura medida en cm, equipo, configuración y técnica.",
+      "limite": "No combinar con alfombrilla de vuelo ni Vertec.",
+      "fin": "Detener al deteriorarse la técnica o ante dolor. Aplazar durante la readaptación.",
+      "contraste": "Sin aplicar baremos de atletas a una persona distinta.",
+      "recordMode": "supervised",
+      "measurements": [
+        "cm",
+        1,
+        150
+      ],
+      "choices": [
+        "Montaje o técnica distintos"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "B05",
+      "nombre": "Salto vertical con alfombrilla de vuelo",
+      "english": "Jump-mat vertical jump",
+      "acceso": "Rendimiento supervisado",
+      "fuente": "B26 · cap. 3 · Power and Speed Testing · fig. 3.4 · pp. 21–28 (capítulo)",
+      "material": "Alfombrilla y entrenador.",
+      "protocolo": "Anotar un resultado obtenido con entrenador, cuando sea apropiado. No realizar una prueba máxima por indicación de esta app.",
+      "registro": "Altura medida en cm y modelo de equipo.",
+      "limite": "El tiempo en el aire depende de la técnica de aterrizaje. No comparar con otros instrumentos.",
+      "fin": "Detener al deteriorarse la técnica o ante dolor. Aplazar durante la readaptación.",
+      "contraste": "Sin aplicar baremos de atletas a una persona distinta.",
+      "recordMode": "supervised",
+      "measurements": [
+        "cm",
+        1,
+        150
+      ],
+      "choices": [
+        "Montaje o técnica distintos"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "B06",
+      "nombre": "Salto vertical por alcance",
+      "english": "Touch-minus-reach vertical jump",
+      "acceso": "Rendimiento supervisado",
+      "fuente": "B26 · cap. 3 · Power and Speed Testing · fig. 3.4 · pp. 21–28 (capítulo)",
+      "material": "Vertec o instrumento equivalente y entrenador.",
+      "protocolo": "Anotar un resultado obtenido con entrenador, cuando sea apropiado. No realizar una prueba máxima por indicación de esta app.",
+      "registro": "Diferencia de alcance en cm y método de alcance inicial/final.",
+      "limite": "No comparar si cambia la posición inicial, el equipo o la técnica.",
+      "fin": "Detener al deteriorarse la técnica o ante dolor. Aplazar durante la readaptación.",
+      "contraste": "Sin aplicar baremos de atletas a una persona distinta.",
+      "recordMode": "supervised",
+      "measurements": [
+        "cm",
+        1,
+        150
+      ],
+      "choices": [
+        "Montaje o técnica distintos"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "TH01",
+      "nombre": "Rotación torácica sentado",
+      "english": "Seated thoracic rotation screen",
+      "acceso": "Supervisada",
+      "fuente": "RM · cap. 1 · PDF 84–85; cap. 4 · PDF 395–396",
+      "material": "Asiento estable, marcas angulares y observador.",
+      "protocolo": "Registrar la observación supervisada del giro torácico en sedestación. No forzar el giro lumbar.",
+      "registro": "Ángulo a izquierda y derecha si se midió; posición, compensaciones y síntomas.",
+      "limite": "El autor utiliza una referencia de 45°; no es un objetivo universal ni diagnóstico.",
+      "fin": "Terminar ante dolor, compensación o pérdida de control.",
+      "contraste": "Comparación descriptiva, se requiere mismo montaje.",
+      "recordMode": "supervised",
+      "measurements": [
+        "°",
+        2,
+        180
+      ],
+      "choices": [
+        "Diferencia de recorrido"
+      ],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "K01",
+      "nombre": "Sentadilla unilateral en declive (consulta)",
+      "english": "Single-leg decline squat",
+      "acceso": "Clínica",
+      "fuente": "RM · cap. 3 · PDF 338",
+      "material": "Profesional sanitario y plano declinado.",
+      "protocolo": "Solo consulta. Prueba de tolerancia tendinosa provocativa; no se indica su ejecución ni se calcula carga automáticamente.",
+      "registro": "Informe profesional, tolerancia y respuesta al día siguiente.",
+      "limite": "No utilizar para autodiagnóstico ni aplicar reglas de dolor predeterminadas.",
+      "fin": "Según criterio profesional.",
+      "contraste": "No realizar por cuenta propia.",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "T02",
+      "nombre": "Tolerancia de carga del Aquiles (consulta)",
+      "english": "Achilles loading screen",
+      "acceso": "Clínica",
+      "fuente": "RM · cap. 6 · PDF 526–529",
+      "material": "Profesional sanitario.",
+      "protocolo": "Solo consulta. La fuente describe variaciones de carga y posiciones; no se proporcionan instrucciones domésticas.",
+      "registro": "Resultado profesional, lado, tarea y evolución de síntomas.",
+      "limite": "No diferencia con certeza lesiones por sí sola.",
+      "fin": "Según criterio profesional.",
+      "contraste": "Prueba provocativa.",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    },
+    {
+      "id": "T03",
+      "nombre": "Compresión de pantorrilla (consulta)",
+      "english": "Calf squeeze screen",
+      "acceso": "Clínica",
+      "fuente": "RM · cap. 6 · PDF 525–526",
+      "material": "Profesional sanitario.",
+      "protocolo": "Solo consulta clínica. No realizar para descartar lesiones por cuenta propia.",
+      "registro": "Informe profesional.",
+      "limite": "No sustituye una evaluación presencial.",
+      "fin": "Según criterio profesional.",
+      "contraste": "No se genera correctivo.",
+      "recordMode": "consultation",
+      "measurements": null,
+      "choices": [],
+      "correctives": [],
+      "illustration": false
+    }
+  ],
+  "correctives": [
+    {
+      "id": "ankle",
+      "name": "Tobillo en pared",
+      "instructions": "Sujétate y realiza 5 avances suaves de rodilla por lado con el talón apoyado. Acorta el avance si cambia el apoyo.",
+      "warmupId": "ankle1",
+      "retest": "Repite rodilla a la pared con la misma cinta.",
+      "source": "SB § 5.1; RM cap. 3 PDF 294–295 (adaptación conservadora)",
+      "variants": [
+        "Acerca el pie a la pared. Haz 3 avances cortos con apoyo por lado.",
+        "Separa un poco el pie y mantén el talón apoyado. Conserva las 5 repeticiones."
+      ],
+      "doseType": "Adaptación propia conservadora; no prescripción automática"
+    },
+    {
+      "id": "squat",
+      "name": "Sentarse y levantarse",
+      "instructions": "Usa una silla alta y estable. Haz 5 repeticiones lentas con ambos pies apoyados y ayuda de manos si hace falta.",
+      "warmupId": "squat",
+      "retest": "Repite la sentadilla a la misma profundidad cómoda.",
+      "source": "RM cap. 2 PDF 214–215; B26 cap. 7 p. 104 (adaptación propia)",
+      "variants": [
+        "Usa una silla más alta y ayúdate con ambas manos. Haz 3 repeticiones.",
+        "Usa la misma silla y reduce la ayuda de las manos. Conserva las 5 repeticiones."
+      ],
+      "doseType": "Adaptación propia conservadora; no prescripción automática"
+    },
+    {
+      "id": "hinge",
+      "name": "Bisagra sin carga",
+      "instructions": "De espaldas a una pared cercana, lleva la cadera atrás sin girar el tronco. Haz 5 ensayos cortos.",
+      "warmupId": "hinge",
+      "retest": "Repite el balanceo con idéntica apertura de rodillas.",
+      "source": "UB 2009 cap. 8 pp. 156–157; B26 cap. 6 p. 80 (adaptación propia, referencia histórica)",
+      "variants": [
+        "Acércate a la pared y apoya una mano en una encimera. Haz 3 ensayos.",
+        "Aléjate ligeramente de la pared manteniendo el control. Repite 5 veces, sin peso."
+      ],
+      "doseType": "Adaptación propia conservadora; no prescripción automática"
+    },
+    {
+      "id": "balance",
+      "name": "Transferencia de peso con apoyo",
+      "instructions": "Sujétate a una encimera y pasa el peso de un pie al otro 4 veces por lado. Mantén ambos pies en el suelo.",
+      "warmupId": "balance",
+      "retest": "Compara el tiempo estable de cada apoyo solo si es seguro.",
+      "source": "RM cap. 2 PDF 215; B26 cap. 7 p. 126 (adaptación propia)",
+      "variants": [
+        "Usa ambas manos y desplaza mínimamente el peso 3 veces por lado.",
+        "Mantén los dos pies apoyados y reduce a una mano el apoyo en la encimera. Repite 4 veces por lado."
+      ],
+      "doseType": "Adaptación propia conservadora; no prescripción automática"
+    },
+    {
+      "id": "thoracic",
+      "name": "Rotación torácica sentada, suave",
+      "instructions": "Sentado con apoyo, gira muy poco el tórax, sin inclinarte ni forzar la zona lumbar; 3 movimientos cómodos por lado.",
+      "warmupId": "thoracic_reach",
+      "retest": "Repite el test de pared sin cambiar posición.",
+      "source": "RM cap. 4 PDF 412 (adaptación sin inclinación ni sobrepresión)",
+      "variants": [
+        "Gira menos con apoyo y sin mover la pelvis. 2 ensayos por lado.",
+        "Amplía ligeramente solo si no hay molestias; conserva 3 movimientos."
+      ],
+      "doseType": "Adaptación propia conservadora; no prescripción automática"
+    },
+    {
+      "id": "wrist",
+      "name": "Movilidad activa de muñeca sin carga",
+      "instructions": "Abre y cierra las manos y mueve las muñecas en un recorrido corto y cómodo, 5 veces. Sin estiramientos forzados.",
+      "warmupId": "wrist",
+      "retest": "Vuelve a observar la extensión de muñecas en el mismo montaje.",
+      "source": "RM cap. 5 PDF 491, 506–507 (práctica propia de movilidad sin carga)",
+      "variants": [
+        "Reduce movimiento, 3 repeticiones.",
+        "Mantén 5 repeticiones y aumenta un poco el recorrido cómodo."
+      ],
+      "doseType": "Adaptación propia conservadora; no prescripción automática"
+    },
+    {
+      "id": "arms",
+      "name": "Deslizamiento de brazos",
+      "instructions": "Tumbado con las rodillas flexionadas, desliza los brazos hacia arriba sin arquear la espalda. Haz 6 repeticiones cómodas.",
+      "warmupId": "floor_slide",
+      "retest": "Comprueba si las costillas se mantienen estables en la misma posición.",
+      "source": "RM cap. 4 PDF 388–390; SB § 9.1 (adaptación propia)",
+      "variants": [
+        "Acorta el recorrido y realiza 3 deslizamientos sin elevar las costillas.",
+        "Amplía solo un poco el recorrido si controlas las costillas. Conserva las 6 repeticiones."
+      ],
+      "doseType": "Adaptación propia conservadora; no prescripción automática"
+    }
+  ]
+}

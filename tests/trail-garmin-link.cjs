@@ -77,15 +77,15 @@ console.log('Trail Garmin calendar: 4 suites verified (dates, partial/complete, 
  class Node {
    constructor(tag){this.tagName=tag;this.children=[];this.style={};this.hidden=false;this.dataset={};this.classList={contains:()=>false};}
    append(...nodes){this.children.push(...nodes)}
-   replaceChildren(...nodes){this.children=nodes}
+   replaceChildren(...nodes){this.children=nodes;this.replacements=(this.replacements||0)+1}
    get textContent(){return (this.text||'')+this.children.map(n=>n.textContent||'').join(' ')}
    set textContent(s){this.text=s}
  }
  const detail=new Node('div'), gridBadge=new Node('div'), cell=new Node('div'), cal=new Node('div'), calDetail=new Node('div');
  cal.classList={contains:()=>true};cell.dataset.fecha=day;cell.querySelector=()=>gridBadge;
- const elements={'cal-det-trail':detail,'s-cal':cal,'cal-detalle':calDetail};
+ const list=new Node('div');const elements={'cal-det-trail':detail,'s-cal':cal,'cal-detalle':calDetail,'trail-links-calendar':list};
  const doc={createElement:tag=>new Node(tag),getElementById:id=>elements[id]||null,querySelectorAll:()=>[cell],querySelector:()=>cell};
- const ctx={document:doc,window:{TrailPlan:{plans:[[6,30,90,8,30]],fmt:n=>n+' s'}},boyleOwner:'owner',fbUser:{uid:'owner'},trailState:()=>({completed:{'1-1-9':{date:other,type:'A'}}}),ActivityUI:{isReady:()=>false},r2Files:{},r2Errors:{}};
+ const ctx={document:doc,window:{TrailPlan:{plans:[[6,30,90,8,30]],fmt:n=>n+' s'}},boyleOwner:'owner',fbUser:{uid:'owner'},trailState:()=>({completed:{'1-1-9':{date:other,type:'A'}}}),ActivityUI:{isReady:()=>false},r2Files:{},r2Errors:{},navigator:{onLine:true},hoyLocal:()=>day};
  vm.createContext(ctx);
  vm.runInContext(fs.readFileSync(require.resolve('../trail-garmin-link.js'),'utf8')+';globalThis.UI=TrailLinkUI;',ctx);
  ctx.UI.connect('owner');
@@ -94,9 +94,13 @@ console.log('Trail Garmin calendar: 4 suites verified (dates, partial/complete, 
  const confirmed=L.apply(initial(),{type:'link',date:day,key:'G#1',completion:'complete',at:10},[r('G#1')]);
  ctx.UI.receive(confirmed,true);
  assert.match(gridBadge.innerHTML,/D4 ✓/);assert.match(detail.textContent,/Actividad Garmin vinculada/);
+ assert.equal(ctx.UI.planForDate(day).day,4);
+ const count=list.replacements;ctx.UI.receive(confirmed,true);ctx.UI.refresh();assert.equal(list.replacements,count);
+ ctx.UI.receive({},false);assert.match(gridBadge.innerHTML,/D4 ✓/);assert.match(list.textContent,/última planificación confirmada/);assert.equal(ctx.UI.canPlan(),false);assert.equal(ctx.UI.done(1,1,4),true);
+ ctx.UI.receive(confirmed,true);assert.equal(ctx.UI.canPlan(),true);assert.equal(ctx.UI.slotAvailable(other,{cycle:1,attempt:1,day:4}),false);assert.equal(ctx.UI.slotAvailable(other,{cycle:1,attempt:1,day:9}),true);
  ctx.UI.renderCalendarDay(other);
  assert.match(detail.textContent,/Día 9/);assert.match(detail.textContent,/manualmente/);
  ctx.UI.renderCalendarDay('2026-01-05');assert.equal(detail.hidden,true);
- ctx.boyleOwner=null;ctx.fbUser=null;ctx.UI.connect(null);assert.equal(gridBadge.innerHTML,'');assert.equal(detail.hidden,true);
+ ctx.boyleOwner=null;ctx.fbUser=null;ctx.UI.connect(null);assert.equal(gridBadge.innerHTML,'');assert.equal(detail.hidden,true);assert.equal(ctx.UI.planForDate(day),null);
  console.log('Trail calendar V107 UI: real refresh, selected detail, manual source, and logout verified.');
 }

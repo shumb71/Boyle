@@ -13,6 +13,13 @@ def encode(d):
     if len(p.encode('utf-8'))>MAX_BYTES:raise ValueError('performance shard capacity')
     return {'payload':p}
 
+def checked(stage,fn):
+    try:return fn()
+    except Exception as exc:
+        if exc.__class__.__name__ in ('PermissionDenied','Forbidden','Unauthenticated'):
+            setattr(exc,'trail_stage',stage)
+        raise
+
 def empty_index():return {'schema':VERSION,'parts':[],'offset':0,'pending':[],'retry':[],'complete':False,'updated_at':None,'seen':{},'rescan_after':None,'skipped_metadata':0}
 
 def read(snap,default):
@@ -63,14 +70,14 @@ def update(client,db,base,today,cache=None):
     """One safe bounded batch. New docs are create-only; existing docs compare update time.
     Retry queue and history cursor committed atomically with summary shards.
     """
-    cache=cache or {};index_ref=base.document(INDEX);idx_snap=index_ref.get();idx=read(idx_snap,empty_index());idx={**idx,'parts':list(idx['parts']),'pending':list(idx['pending']),'retry':list(idx['retry']),'seen':dict(idx.get('seen',{}))}
+    cache=cache or {};index_ref=base.document(INDEX);idx_snap=checked('INDEX_READ',index_ref.get);idx=read(idx_snap,empty_index());idx={**idx,'parts':list(idx['parts']),'pending':list(idx['pending']),'retry':list(idx['retry']),'seen':dict(idx.get('seen',{}))}
     if idx['complete'] and idx.get('rescan_after') and today.isoformat()>=idx['rescan_after']:
         idx['offset']=0;idx['complete']=False;idx['skipped_metadata']=0;idx['rescan_after']=None
     docs={};changed=set();done=[];fail=[];attempts=0;processed=0;has_power=False
     def shard(e):
         k=part(e)
         if k not in docs:
-            ref=base.document(k);snap=ref.get();data=read(snap,{'schema':VERSION,'part':k,'activities':{}})
+            ref=base.document(k);snap=checked('SHARD_READ',ref.get);data=read(snap,{'schema':VERSION,'part':k,'activities':{}})
             if data.get('part')!=k:raise ValueError('invalid shard')
             docs[k]=(ref,snap,{**data,'activities':dict(data['activities'])})
         return k,docs[k][2]
@@ -123,7 +130,7 @@ def update(client,db,base,today,cache=None):
     for ref,snap,payload in changes:
         if snap.exists:batch.update(ref,payload,option=db.write_option(last_update_time=snap.update_time))
         else:batch.create(ref,payload)
-    batch.commit()
+    checked('BATCH_WRITE',batch.commit)
     for ref,_,payload in changes:
-        if ref.get().get('payload')!=payload['payload']:raise ValueError('performance write unverified')
+        if checked('VERIFY_READ',ref.get).get('payload')!=payload['payload']:raise ValueError('performance write unverified')
     return {'processed':processed,'power_available':has_power,'failed':len(fail),'pending':len(idx['pending'])+len(idx['retry']),'complete':idx['complete'] and not idx['pending'] and not idx['retry']}

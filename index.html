@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno_V101">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V108 · 30/12/2026</title>
+<title>Entreno_V109-beta.1 · 31/12/2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -20,9 +20,9 @@
 <script src="./vault.js?v=089r2"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=105r1"></script>
-<script src="./recovery2.js?v=096r1"></script>
+<script src="./recovery2.js?v=109b1"></script>
 <script src="./warmup.js?v=099r1"></script>
-<script src="./recovery-ui.js?v=108r1"></script>
+<script src="./recovery-ui.js?v=109b1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
 <style>
 .eb{font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--text);margin:14px 0}
@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=108r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=109b1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -792,7 +792,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V108 · 30/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V109-beta.1 · 31/12/2026</div>
       </div>
     </div>
     <style>
@@ -812,6 +812,25 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     #sync-panel-090 summary{cursor:pointer;color:var(--blue-text);padding-top:7px}
     </style>
     <aside id="update-091" hidden role="status" style="padding:10px 12px;border-radius:12px;background:var(--blue-bg);color:var(--blue-text);font-size:13px">Nueva versión preparada. Termina tu sesión y comprueba el guardado. Cierra todas las pestañas de Entreno en este navegador y vuelve a abrir la aplicación.</aside>
+    <div id="boyle-hoy"></div>
+    <div class="card" id="hoy-cycle-card">
+      <div class="card-lbl">Día del ciclo</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:34px;font-weight:700;color:var(--text)" id="f-dia">—</div><div style="font-size:13px;color:var(--text2);margin-top:2px" id="f-turno">—</div><div style="font-size:11px;color:var(--text3);margin-top:2px" id="f-anclaje-lbl"></div></div>
+        <div style="text-align:right"><div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px" id="f-sesion">—</div><span id="f-tag" class="tag">—</span></div>
+      </div>
+      <div id="f-turnoreal" style="margin-top:.75rem;padding-top:.6rem;border-top:.5px solid rgba(128,128,128,.25)"></div>
+    </div>
+    <div class="card" id="f-garmin-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+        <div class="card-lbl" id="f-garmin-titulo" style="margin-bottom:0">⌚ Garmin</div>
+        <span id="f-garmin-fecha" style="font-size:11px;color:var(--text3)"></span>
+      </div>
+      <div id="f-garmin-data">
+        <div class="empty" style="padding:.5rem 0">Sin datos de Garmin. Puedes importar el JSON en la sección Garmin.</div>
+      </div>
+    </div>
+    <section class="card" id="trail-links-today" hidden aria-live="polite"></section>
     <section id="sync-panel-090" hidden aria-label="Sincronización">
       <details class="sp-fold">
         <summary><strong>Sincronización</strong> <span class="sp-state sp-badge" role="status"></span></summary>
@@ -820,8 +839,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <details><summary>Ver horas y calidad de datos</summary><div class="sp-info"></div></details>
       </details>
     </section>
-    <div id="boyle-hoy"></div>
-    <div id="am-today"></div><section class="card" id="trail-links-today" hidden aria-live="polite"></section>
+    <div id="am-today"></div>
     <style>
     .am-record{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:var(--rs);padding:4px 4px 4px 12px;margin:6px 0;background:var(--bg3);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
     .am-record[data-source=G]{background:var(--green-bg);color:var(--green-text)}
@@ -881,27 +899,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
         <button id="sync-btn" onclick="syncManual()" style="border:none;background:transparent;font-size:18px;cursor:pointer;padding:2px;flex-shrink:0" title="Sincronizar ahora">🔄</button>
       </div>
     </div>
-    <div class="card">
-      <div class="card-lbl">Dia del ciclo</div>
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><div style="font-size:34px;font-weight:700;color:var(--text)" id="f-dia">—</div><div style="font-size:13px;color:var(--text2);margin-top:2px" id="f-turno">—</div><div style="font-size:11px;color:var(--text3);margin-top:2px" id="f-anclaje-lbl"></div></div>
-        <div style="text-align:right"><div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px" id="f-sesion">—</div><span id="f-tag" class="tag">—</span></div>
-      </div>
-      <div id="f-turnoreal" style="margin-top:.75rem;padding-top:.6rem;border-top:.5px solid rgba(128,128,128,.25)"></div>
-    </div>
     <div style="display:flex;align-items:center;gap:5px;margin-bottom:.5rem">
       <div id="sync-dot" style="width:10px;height:10px;border-radius:50%;background:#adadad;flex-shrink:0" title="Estado Firebase"></div>
       <span id="sync-dot-lbl" style="font-size:10px;color:var(--text3)">—</span>
     </div>
-    <div class="card" id="f-garmin-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
-        <div class="card-lbl" id="f-garmin-titulo" style="margin-bottom:0">⌚ Garmin</div>
-        <span id="f-garmin-fecha" style="font-size:11px;color:var(--text3)"></span>
-      </div>
-      <div id="f-garmin-data">
-        <div class="empty" style="padding:.5rem 0">Sin datos de Garmin. Puedes importar el JSON en la sección Garmin.</div>
-      </div>
-    </div>
+    <div id="boyle-hoy-source"></div>
+    <div id="boyle-hoy-checkin"></div>
+    <div id="boyle-hoy-measurements"></div>
   </div>
 
   <!-- ENTRENO -->
@@ -5372,6 +5376,9 @@ function boyleRecoveryUI(){
   ActivityUI.render();
   Warmup.refresh();
   const card = document.getElementById('boyle-hoy');
+  const checkin = document.getElementById('boyle-hoy-checkin');
+  const measurements = document.getElementById('boyle-hoy-measurements');
+  const source = document.getElementById('boyle-hoy-source');
   const {today,first} = boyleRecoveryDateBounds();
   const date = boyleActiveRecoveryDate({today,first});
   const historical = date!==today;
@@ -5383,9 +5390,13 @@ function boyleRecoveryUI(){
   if(boyleOwner){
     const recovery = boyleRecovery(date);
     if(typeof SyncPanel!=='undefined')SyncPanel.paint(recovery);
-    if(card) card.innerHTML = (historical?boyleHistoricalCheckin(date):boyleCheckin())+boyleRecoveryHtml(true,recovery);
+    const parts=boyleRecoveryHtml(true,recovery,source?boyleOpenPanels(source):[],'parts');
+    if(card) card.innerHTML=parts.summary;
+    if(source) source.innerHTML=parts.source;
+    if(checkin) checkin.innerHTML=historical?boyleHistoricalCheckin(date):boyleCheckin();
+    if(measurements) measurements.innerHTML=parts.measurements;
     if(details) details.innerHTML = boyleRecoveryHtml(false,recovery,boyleOpenPanels(details));
-  } else {card?.replaceChildren();details?.replaceChildren();}
+  } else {card?.replaceChildren();source?.replaceChildren();checkin?.replaceChildren();measurements?.replaceChildren();details?.replaceChildren();}
   const training = document.getElementById('boyle-training');
   if(training) training.innerHTML = boyleOwner?boyleTrainingHtml(boyleRecovery()):"";
 }
@@ -11297,7 +11308,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V108', APP_RELEASE_DATE='30/12/2026';
+const APP_VERSION='Entreno_V109-beta.1', APP_RELEASE_DATE='31/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -12960,7 +12971,7 @@ function renderGarminHoy(){
   if(titEl) titEl.textContent='🩺 Salud del día';
   // Mostrar hora del sync para el día actual
   var esHoy = g.fecha===hoy;
-  var syncInfo = esHoy&&ST.garminActualizado ? '📡 '+(ST.garminActualizado.split(' · ')[1]||ST.garminActualizado) : g.fecha||hoy;
+  var syncInfo = (g.fecha||hoy)+(esHoy&&ST.garminActualizado ? ' · 📡 '+(ST.garminActualizado.split(' · ')[1]||ST.garminActualizado) : '');
   if(felEl) felEl.textContent=syncInfo;
   // Bloque Garmin: SOLO actividades/entrenos, nada de pasos/sueño/FC/etc
   const bloqueGarmin=ActivityUI.rows(g,hoy,'G');

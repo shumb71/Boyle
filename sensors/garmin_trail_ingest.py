@@ -45,13 +45,19 @@ def choose(client, existing, today):
     return list(selected.items())[:MAX_PER_RUN]
 
 
-def process(client, refs, reports, selected):
+def process(client, refs, reports, selected, performance_cache=None):
     """Per activity atomic in-memory update. Failed downloads remain eligible for retry."""
     ok=failed=0
     for ident,(day,kind) in selected:
         try:
             raw=client.download_activity(ident,client.ActivityDownloadFormat.ORIGINAL)
             messages=decode_zip(raw)
+            if performance_cache is not None:
+                try:
+                    from .trail_performance import analyse
+                    performance_cache[ident]=analyse(messages,ident,day,kind)
+                except Exception:
+                    pass  # The existing hill importer must remain independent.
             details=lap_details(messages)
             if ident in reports:
                 # Enrich only the existing record. Keep its references and segment times unchanged.
@@ -115,14 +121,25 @@ def run():
     with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
         g=Garmin(email=os.environ["GARMIN_EMAIL"],password=os.environ["GARMIN_PASSWORD"])
         g.login()
-        selected=choose(g,reports,datetime.now(ZoneInfo("Europe/Madrid")).date())
-        refs,reports,ok,failed=process(g,refs,reports,selected)
+        today=datetime.now(ZoneInfo("Europe/Madrid")).date()
+        selected=choose(g,reports,today)
+        from .trail_performance_ingest import enabled, update
+        performance_cache={} if enabled(os.environ) else None
+        refs,reports,ok,failed=process(g,refs,reports,selected,performance_cache)
         if ok:
             write_both(db,ref_doc,report_doc,sr,sp,refs,reports)
+        perf_status=None
+        if performance_cache is not None:
+            try:
+                perf_status=update(g,db,base,today,performance_cache)
+            except Exception:
+                perf_status=False
     # Logs contain status only (no activity identifiers or route data).
     print("TRAIL_FIT_WRITE_VERIFIED" if ok else "TRAIL_FIT_NO_NEW_DATA")
     if ok and any(r.get("segments") for r in reports.values()):
         print("TRAIL_FIT_MATCHED_SEGMENT_AVAILABLE")
+    if perf_status is False:print("TRAIL_PERFORMANCE_SYNC_FAILED")
+    elif perf_status is not None:print("TRAIL_PERFORMANCE_SYNC_VERIFIED" if not perf_status["failed"] else "TRAIL_PERFORMANCE_SYNC_PARTIAL")
     if failed:
         print("TRAIL_FIT_SYNC_PARTIAL")
         raise RuntimeError("some FIT downloads pending")

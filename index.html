@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno_V101">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V109 · 31/12/2026</title>
+<title>Entreno_V110-beta.1 · 31/12/2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=109r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=110b1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -746,13 +746,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 })();
 </script>
-<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=1"></script><script src="./trail-fit-ui.js?v=106r1"></script><script src="./trail-garmin-link.js?v=107r1"></script>
+<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=1"></script><script src="./trail-fit-ui.js?v=106r1"></script><script src="./trail-garmin-link.js?v=110b1"></script>
 <style>
-#s-ciclo.trail-mode > :not(.ph,.trail-tabs,#trail-program),
-#s-ciclo.trail-mode > .ph span,
 #s-entreno.trail-mode > :not(.ph,.trail-only,#e-dia-picker,#e-warmup-card),
 #s-entreno.trail-mode #e-warmup-card > :not(.trail-only),
-#s-entreno:not(.trail-mode) .trail-only,#s-ciclo:not(.trail-mode) #trail-program{display:none!important}
+#s-entreno:not(.trail-mode) .trail-only{display:none!important}
 .cfg-group{padding:0;overflow-wrap:anywhere}
 .cfg-group>summary{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none}
 .cfg-group>summary::-webkit-details-marker{display:none}
@@ -792,7 +790,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V109 · 31/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V110-beta.1 · 31/12/2026</div>
       </div>
     </div>
     <style>
@@ -830,7 +828,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
         <div class="empty" style="padding:.5rem 0">Sin datos de Garmin. Puedes importar el JSON en la sección Garmin.</div>
       </div>
     </div>
-    <section class="card" id="trail-links-today" hidden aria-live="polite"></section>
     <section id="sync-panel-090" hidden aria-label="Sincronización">
       <details class="sp-fold">
         <summary><strong>Sincronización</strong> <span class="sp-state sp-badge" role="status"></span></summary>
@@ -904,7 +901,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <span id="sync-dot-lbl" style="font-size:10px;color:var(--text3)">—</span>
     </div>
     <div id="boyle-hoy-source"></div>
-    <div id="boyle-hoy-checkin"></div>
+    <div id="boyle-hoy-checkin" hidden>
+      <details class="card" id="br-checkin-fold">
+        <summary style="cursor:pointer;font-size:15px;font-weight:700;color:var(--text);padding:3px 0">
+          <span id="br-checkin-title">Valoración de hoy</span> <span id="br-checkin-state" style="font-size:11px;font-weight:600;display:inline-block;border-radius:20px;padding:3px 8px;vertical-align:middle;float:right;color:var(--text2);background:var(--bg3)">Pendiente</span>
+        </summary>
+        <div id="br-checkin-content" style="margin-top:12px"></div>
+      </details>
+    </div>
     <div id="boyle-hoy-measurements"></div>
   </div>
 
@@ -1027,23 +1031,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   </div>
   <!-- CICLO -->
   <div class="screen" id="s-ciclo">    <div class="ph"><h1>Programa</h1><span id="program-name" style="font-size:13px;color:var(--text2)">Boyle</span><div id="fb-dot-ciclo" style="width:9px;height:9px;border-radius:50%;background:#adadad;flex-shrink:0;align-self:center;margin-left:auto" title="Firebase sync"></div></div>
-    <div class="trail-tabs">
-      <button class="bkbtn" id="tab-strength" aria-pressed="true" onclick="leaveTrail()">Fuerza</button>
-      <button class="bkbtn" id="tab-trail" aria-pressed="false" onclick="programTab(true)">Trail</button>
-    </div>
-    <section id="trail-program" class="card">
-      <h2 style="margin:0 0 12px;font-size:18px">Trail PRO</h2>
-      <label id="trail-label" for="trail-pick" class="card-lbl"></label>
-      <select id="trail-pick" onchange="trailPreview()" style="width:100%;margin:12px 0;padding:10px;font-size:16px;border-radius:10px;background:var(--bg);color:var(--text)"></select>
-      <strong id="trail-preview"></strong>
-      <p id="trail-progress"></p>
-      <button class="bkbtn bkimp" onclick="openTrailDay()">Abrir en Entreno</button><hr><label for="trail-link-date">Fecha prevista</label> <input type="date" id="trail-link-date"><button class="bkbtn" id="trail-link-plan" disabled onclick="TrailLinkUI.planDate()">Planificar en calendario</button><div id="trail-links-program" aria-live="polite"></div>
-      <details id="trail-guide" ontoggle="if(this.open) loadTrailGuide()" style="margin:14px 0">
-        <summary style="cursor:pointer;font-weight:600;padding:10px 0">Plan, técnica y cambio de microciclo</summary>
-        <iframe id="trail-frame" title="Trail PRO · Plan y técnica" style="width:100%;height:72vh;border:0;border-radius:12px"></iframe>
-      </details>
-      <hr><h3>Garmin · Comparar cuestas</h3><button class="bkbtn" onclick="TrailFitUI.open()">Consultar mis tramos</button><div id="trail-fit-output" aria-live="polite"></div>
-    </section>
     <button type="button" class="bkbtn" onclick="navTo('programa-completo','Programa completo')">Ver las 12 semanas</button>
 
     <!-- CICLO DE TURNOS + DIA BOYLE -->
@@ -1058,6 +1045,20 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       </div>
       <div id="c-list"></div>
     </div>
+
+    <details id="trail-program" class="card" ontoggle="if(this.open) refreshTrailPicker()">
+      <summary style="cursor:pointer;font-weight:700;font-size:15px">Trail · Plan, técnica y análisis</summary>
+      <label id="trail-label" for="trail-pick" class="card-lbl"></label>
+      <select id="trail-pick" onchange="trailPreview()" style="width:100%;margin:12px 0;padding:10px;font-size:16px;border-radius:10px;background:var(--bg);color:var(--text)"></select>
+      <strong id="trail-preview"></strong>
+      <p id="trail-progress"></p>
+      <p style="font-size:12px;color:var(--text2)">Para planificar una sesión, toca un día del ciclo y elige Trail. Vincula Garmin únicamente desde Calendario.</p>
+      <details id="trail-guide" ontoggle="if(this.open) loadTrailGuide()" style="margin:14px 0">
+        <summary style="cursor:pointer;font-weight:600;padding:10px 0">Plan, técnica y cambio de microciclo</summary>
+        <iframe id="trail-frame" title="Trail PRO · Plan y técnica" style="width:100%;height:72vh;border:0;border-radius:12px"></iframe>
+      </details>
+      <hr><h3>Garmin · Comparar cuestas</h3><button class="bkbtn" onclick="TrailFitUI.open()">Consultar mis tramos</button><div id="trail-fit-output" aria-live="polite"></div>
+    </details>
 
     <!-- PROGRESION SEMANA -->
     <div class="card">
@@ -4755,9 +4756,10 @@ function getDiaBoyle(){
   }
   return CICLO[(ST.dia-1)%12].b||null;
 }
-function fijarDiaHoy(dB){
+async function fijarDiaHoy(dB){
   if(dB==='Trail'){
-    if(activeTrail())return;
+    sessionStorage.removeItem(trailViewOverride);
+    if(activeTrail()){renders.entreno();return;}
     programTab(true);
     if(trEl('trail-program').dataset.complete==='true'){
       trEl('trail-program').dataset.review='true';
@@ -4767,6 +4769,7 @@ function fijarDiaHoy(dB){
     openTrailDay(true);
     return;
   }
+  if(!await clearPlannedTrail(hoyLocal()))return;
   sessionStorage.removeItem(trailSelection);
   programTab(false);
   // Asegurar que estamos en hoy antes de fijar
@@ -5110,13 +5113,19 @@ function closeDrawer(){
   document.getElementById('drawer').classList.remove('open');
   document.getElementById('drawer-overlay').classList.remove('open');
 }
-const trailKey='trail-pro-v1', trailSelection='trail-entreno-selected';
+const trailKey='trail-pro-v1', trailSelection='trail-entreno-selected',trailViewOverride='trail-entreno-view';
 const trEl=id=>document.getElementById(id);
 function trailState(){
  const data=JSON.parse(localStorage.getItem(trailKey)||'null');
  return data||{cycle:1,attempt:1,day:1,start:hoyLocal(),completed:{},logs:[]};
 }
+function trailCycleDate(numDia){
+ const current=ST.cicloAnclaje?calcularDiaDesdeAnclaje():ST.dia;
+ return fechaMasDias(hoyLocal(),Number(numDia)-Number(current||ST.dia||1));
+}
 function activeTrail(){
+ const scheduled=TrailLinkUI.planForDate(hoyLocal());
+ if(scheduled&&sessionStorage.getItem(trailViewOverride)!==boyleOwner+'|'+hoyLocal())return {...scheduled,owner:boyleOwner};
  try{
   const a=JSON.parse(sessionStorage.getItem(trailSelection));
   if(!a||a.date!==hoyLocal()||a.owner!==boyleOwner)return null;
@@ -5143,15 +5152,12 @@ window.addEventListener('storage',event=>{
  }
 });
 function programTab(trail){
- delete trEl('trail-program').dataset.review;
- trEl('s-ciclo').classList.toggle('trail-mode',trail);
- trEl('tab-strength').setAttribute('aria-pressed',String(!trail));
- trEl('tab-trail').setAttribute('aria-pressed',String(trail));
+ const section=trEl('trail-program');
+ delete section.dataset.review;
  if(trail){
    refreshTrailPicker();
    const a=activeTrail();
    if(a){trEl('trail-pick').value=a.day;trailPreview();}
-   if(trEl('trail-guide').open)loadTrailGuide();
  }
 }
 function refreshTrailPicker(){
@@ -5173,11 +5179,13 @@ function trailPreview(){
 function openTrailDay(inPlace=false){
  const s=trailState(),day=+trEl('trail-pick').value;
  if(![2,4,9,12].includes(day))return;
+ sessionStorage.removeItem(trailViewOverride);
  sessionStorage.setItem(trailSelection,JSON.stringify({owner:boyleOwner,date:hoyLocal(),day,cycle:s.cycle,attempt:s.attempt}));
  if(inPlace)renders.entreno();
  else navTo('entreno','Entreno');
 }
 function leaveTrail(){
+ sessionStorage.setItem(trailViewOverride,boyleOwner+'|'+hoyLocal());
  sessionStorage.removeItem(trailSelection);
  programTab(false);
  renders.entreno();
@@ -5185,11 +5193,11 @@ function leaveTrail(){
 function trailMark(){
  const a=activeTrail();
  if(!a){renders.entreno();return}
- const s=trailState(), k=[s.cycle,s.attempt,a.day].join('-');
- if(TrailLinkUI.linked(s.cycle,s.attempt,a.day)){navTo('cal','Calendario');return;}
+ const s=trailState(), k=[a.cycle,a.attempt,a.day].join('-');
+ if(TrailLinkUI.linked(a.cycle,a.attempt,a.day)){navTo('cal','Calendario');return;}
  if(s.completed[k])delete s.completed[k];
  else s.completed[k]={date:hoyLocal(),type:[2,9].includes(a.day)?'A':'B'};
- s.day=a.day;
+ if(s.cycle===a.cycle&&s.attempt===a.attempt)s.day=a.day;
  try{localStorage.setItem(trailKey,JSON.stringify(s))}catch{alert('No se pudo guardar la sesión.');return}
  renderTrailWorkout();
 }
@@ -5229,7 +5237,7 @@ function navTo(id,title){
   if(btn) btn.classList.add('active');
 }
 function goTo(id,btn,fromHoy){
-  if(id==='ciclo') programTab(!!activeTrail()||trEl('trail-program').dataset.review==='true');
+  if(id==='ciclo'&&trEl('trail-program').dataset.review==='true'){trEl('trail-program').open=true;programTab(true);}
   if(id==='cal'){
     calDiaSeleccionado=hoyLocal();
     calYear=Number(calDiaSeleccionado.slice(0,4));
@@ -5316,7 +5324,7 @@ function toggleEnf(bodyId,btnId){
 function boyleWeekly(h=hoyLocal()){return r2Model().evaluate(h).periods}
 function boyleCheckin(){
  var date=hoyLocal(), d=(boyleDraft?.date===date?boyleDraft.values:boyleReadCheckin(date))||{};
- return '<div class="card" id="br-checkin" data-date="'+date+'"><div class="card-lbl">Valoración de hoy</div><div style="font-size:12px;color:var(--text3)">Rigidez · 0 ninguna, 1 ligera, 2 zona cargada, 3 evidente, 4 importante, 5 limitación funcional. Dolor · 0 ninguno, 10 máximo. Fatiga y estrés de 0 a 5. Energía de 1 (baja) a 5 (alta).</div>'+[['stiffness','Rigidez lumbar',0,5],['pain10','Dolor lumbar',0,10],['fatigue','Fatiga',0,5],['stress','Estrés',0,5],['energy','Energía',1,5]].map(x=>'<div style="margin:12px 0"><div style="font-size:13px;font-weight:600;margin-bottom:6px">'+x[1]+'</div><div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="'+x[1]+'"><input type="hidden" id="br-'+x[0]+'" value="'+(d[x[0]]??'')+'">'+Array.from({length:x[3]-x[2]+1},(_,i)=>i+x[2]).map(v=>'<button type="button" aria-pressed="'+(d[x[0]]===v)+'" onclick="boylePick(this,'+v+')" style="flex:1 0 36px;min-height:42px;border:1px solid var(--border2);border-radius:8px;color:'+(d[x[0]]===v?'white':'var(--text)')+';background:'+(d[x[0]]===v?'var(--blue)':'var(--bg3)')+'">'+v+'</button>').join('')+'</div></div>').join('')+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:white;font-weight:600" onclick="boyleSaveCheckin()">Guardar valoración de hoy</button><div id="br-saved" role="status" style="font-size:12px;margin-top:8px;color:var(--green-text)">'+boyleCheckinStatus(date)+'</div></div>';
+ return '<div id="br-checkin" data-date="'+date+'"><div style="font-size:12px;color:var(--text3)">Rigidez · 0 ninguna, 1 ligera, 2 zona cargada, 3 evidente, 4 importante, 5 limitación funcional. Dolor · 0 ninguno, 10 máximo. Fatiga y estrés de 0 a 5. Energía de 1 (baja) a 5 (alta).</div>'+[['stiffness','Rigidez lumbar',0,5],['pain10','Dolor lumbar',0,10],['fatigue','Fatiga',0,5],['stress','Estrés',0,5],['energy','Energía',1,5]].map(x=>'<div style="margin:12px 0"><div style="font-size:13px;font-weight:600;margin-bottom:6px">'+x[1]+'</div><div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="'+x[1]+'"><input type="hidden" id="br-'+x[0]+'" value="'+(d[x[0]]??'')+'">'+Array.from({length:x[3]-x[2]+1},(_,i)=>i+x[2]).map(v=>'<button type="button" aria-pressed="'+(d[x[0]]===v)+'" onclick="boylePick(this,'+v+')" style="flex:1 0 36px;min-height:42px;border:1px solid var(--border2);border-radius:8px;color:'+(d[x[0]]===v?'white':'var(--text)')+';background:'+(d[x[0]]===v?'var(--blue)':'var(--bg3)')+'">'+v+'</button>').join('')+'</div></div>').join('')+'<button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--blue);color:white;font-weight:600" onclick="boyleSaveCheckin()">Guardar valoración de hoy</button><div id="br-saved" role="status" style="font-size:12px;margin-top:8px;color:var(--green-text)">'+boyleCheckinStatus(date)+'</div></div>';
 }
 
 const boyleFields = ['stiffness','pain10','fatigue','stress','energy'];
@@ -5366,17 +5374,40 @@ function boyleDateLabel(date){
 function boyleHistoricalCheckin(date){
  const d = boyleReadCheckin(date);
  const items = d ? [...(d.stiffness==null?[['Lumbar anterior',d.pain]]:[['Rigidez',d.stiffness],['Dolor',d.pain10]]),['Fatiga',d.fatigue],['Estrés',d.stress],['Energía',d.energy]] : [];
- return '<section class="card br-panel"><div class="card-lbl">Valoración del día</div>'
+ return '<section>'
    +(d?'<dl class="br-metrics">'+items.map(([title,value])=>'<div class="br-metric"><dt>'+title
       +'</dt><dd>'+value+(title==='Dolor'?'/10':'/5')+'</dd></div>').join('')+'</dl>':'<p class="br-caption">Sin valoración registrada</p>')
    +'</section>';
 }
 
+// El desplegable existe una sola vez. Las actualizaciones de Recovery no cambian su apertura.
+function boyleUpdateCheckinFoldStatus(date){
+ const state=document.getElementById('br-checkin-state');
+ if(!state)return;
+ const draft=boyleDraft?.date===date,pending=!!boylePending[date],saved=!!boyleRemote[date],unverified=boyleSyncError&&saved;
+ const label=draft?'Sin guardar':pending?'Guardada · pendiente':unverified?'Guardada · sin verificar':saved?'Guardada':date===hoyLocal()?'Pendiente':'Sin valoración';
+ const tone=draft||pending||unverified?'orange':saved?'green':null;
+ state.textContent=label;
+ state.style.color=tone?'var(--'+tone+'-text)':'var(--text2)';
+ state.style.background=tone?'var(--'+tone+'-bg)':'var(--bg3)';
+}
+function boyleRenderCheckinFold(date,historical){
+ const wrap=document.getElementById('boyle-hoy-checkin'),fold=document.getElementById('br-checkin-fold'),body=document.getElementById('br-checkin-content'),title=document.getElementById('br-checkin-title');
+ if(!wrap||!fold||!body||!title)return;
+ if(!date){
+  wrap.hidden=true;fold.open=false;delete fold.dataset.date;body.replaceChildren();delete body._checkinMarkup;return;
+ }
+ if(fold.dataset.date!==date){fold.open=false;fold.dataset.date=date;}
+ title.textContent=historical?'Valoración del día':'Valoración de hoy';
+ const markup=historical?boyleHistoricalCheckin(date):boyleCheckin();
+ // Guardamos la última cadena para evitar reconstruir el formulario por un refresco ajeno.
+ if(body._checkinMarkup!==markup){body.innerHTML=markup;body._checkinMarkup=markup;}
+ boyleUpdateCheckinFoldStatus(date);wrap.hidden=false;
+}
 function boyleRecoveryUI(){
   ActivityUI.render();
   Warmup.refresh();
   const card = document.getElementById('boyle-hoy');
-  const checkin = document.getElementById('boyle-hoy-checkin');
   const measurements = document.getElementById('boyle-hoy-measurements');
   const source = document.getElementById('boyle-hoy-source');
   const {today,first} = boyleRecoveryDateBounds();
@@ -5393,10 +5424,10 @@ function boyleRecoveryUI(){
     const parts=boyleRecoveryHtml(true,recovery,source?boyleOpenPanels(source):[],'parts');
     if(card) card.innerHTML=parts.summary;
     if(source) source.innerHTML=parts.source;
-    if(checkin) checkin.innerHTML=historical?boyleHistoricalCheckin(date):boyleCheckin();
+    boyleRenderCheckinFold(date,historical);
     if(measurements) measurements.innerHTML=parts.measurements;
     if(details) details.innerHTML = boyleRecoveryHtml(false,recovery,boyleOpenPanels(details));
-  } else {card?.replaceChildren();source?.replaceChildren();checkin?.replaceChildren();measurements?.replaceChildren();details?.replaceChildren();}
+  } else {card?.replaceChildren();source?.replaceChildren();boyleRenderCheckinFold(null,false);measurements?.replaceChildren();details?.replaceChildren();}
   const training = document.getElementById('boyle-training');
   if(training) training.innerHTML = boyleOwner?boyleTrainingHtml(boyleRecovery()):"";
 }
@@ -5502,6 +5533,7 @@ function boylePick(btn,value){
     button.style.color = active?'white':'var(--text)';
   });
   document.getElementById('br-saved').textContent = 'Cambios pendientes de guardar';
+  boyleUpdateCheckinFoldStatus(date);
 }
 
 function boyleSaveCheckin(){
@@ -5574,6 +5606,12 @@ function boyleOpenPanels(root){
 }
 
 function trailRecovery(){const p=boyleRecovery();return {level:p.level,lumbar:p.lumbar,confidence:p.confidence,label:p.label};}
+function renderHoySesion(){
+ const sesEl=document.getElementById('f-sesion');if(!sesEl)return;
+ const trail=activeTrail(),dB=getDiaBoyle();
+ const name=trail?'Trail · MC '+trail.cycle+' · D'+trail.day:dB?SES_NOM[dB]||dB:'Descanso / Movilidad';
+ sesEl.innerHTML=name+' <button onclick="abrirCambiarDia()" style="border:none;background:var(--bg3);color:var(--text2);border-radius:12px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:4px">Cambiar</button>';
+}
 const renders={
   recup(){ renderRecup(); },
   hoy(){
@@ -5611,10 +5649,7 @@ const renders={
         anclajeEl.textContent='';
       }
     }
-    const dB=getDiaBoyle();
-    const sesNomBoyle=dB?SES_NOM[dB]||dB:'Descanso / Movilidad';
-    const sesEl=document.getElementById('f-sesion');
-    sesEl.innerHTML=sesNomBoyle+' <button onclick="abrirCambiarDia()" style="border:none;background:var(--bg3);color:var(--text2);border-radius:12px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:4px">Cambiar</button>';
+    renderHoySesion();
     const tg=document.getElementById('f-tag');tg.textContent=c.e;tg.className='tag '+tcls(c.e);
     renderGarminHoy();
     // Estado sync Firebase — indicador en Hoy
@@ -6919,7 +6954,8 @@ function renderCicloBoyle(){
     var hoy=c.d===ST.dia;
     var dB=getDiaBoyleVal(c.d)||c.b;
     var semDia=getSemDia(c.d);
-    var nomB=dB?(SES_NOM[dB]||dB):'Descanso / Movilidad';
+    var plan=TrailLinkUI.planForDate(trailCycleDate(c.d));
+    var nomB=plan?'🏃 Trail · MC '+plan.cycle+' · D'+plan.day:dB?(SES_NOM[dB]||dB):'Descanso / Movilidad';
     var bc=hoy?'dh':c.d<ST.dia?'dp':'df';
     var eColor={Alta:'var(--blue-text)',Media:'var(--orange)',Baja:'var(--text3)'}[c.e]||'var(--text3)';
     var rowStyle=hoy
@@ -6933,7 +6969,7 @@ function renderCicloBoyle(){
       '<div style="font-size:10px;color:var(--text3);margin-top:1px">'+c.h+'</div></div>' +
       '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">' +
       '<span style="font-size:10px;font-weight:700;color:'+eColor+'">'+c.e+'</span>' +
-      (dB&&dB!=='Descanso'?'<span style="font-size:10px;background:var(--blue-bg);color:var(--blue-text);border-radius:10px;padding:1px 7px">'+dB+' <span style="opacity:.6">S'+semDia+'</span></span>':
+      (plan?'<span style="font-size:10px;background:var(--green-bg);color:var(--green-text);border-radius:10px;padding:1px 7px">Trail</span>':dB&&dB!=='Descanso'?'<span style="font-size:10px;background:var(--blue-bg);color:var(--blue-text);border-radius:10px;padding:1px 7px">'+dB+' <span style="opacity:.6">S'+semDia+'</span></span>':
        (dB==='Descanso'?'<span style="font-size:10px;background:var(--bg3);color:var(--text3);border-radius:10px;padding:1px 7px">Descanso</span>':'')) +
       '</div></div>';
   }).join('');
@@ -7480,7 +7516,10 @@ function abrirCambiarDiaEnCiclo(numDia){
   cdSemRender();
   protoLlenarModal(numDia);
   var list=document.getElementById('mo-cd-list');
-  var actual=getDiaBoyleVal(numDia)||CICLO[(numDia-1)%12].b;
+  var date=trailCycleDate(numDia),planned=TrailLinkUI.planForDate(date);
+  var actual=planned?'Trail':getDiaBoyleVal(numDia)||CICLO[(numDia-1)%12].b;
+  var trailPanel=document.getElementById('mo-cd-trail');trailPanel.hidden=true;trailPanel.replaceChildren();
+  document.getElementById('mo-cd-proto').parentElement.hidden=false;
   var opciones=[
     {k:'D1',n:'Dia 1 — Explosivo + Cadera/Rodilla + Traccion'},
     {k:'D2',n:'Dia 2 — Empuje (banca, press vertical, flexiones)'},
@@ -7491,15 +7530,17 @@ function abrirCambiarDiaEnCiclo(numDia){
   if(esProg2026()){ // [vEXT_040] nombres del programa activo (y sin día 4 en modo 3 días)
     opciones=diasProgLista().map(function(k){ return {k:k,n:(SES_NOM[k]||k)}; }).concat([{k:'',n:'Descanso / Movilidad'}]);
   }
+  opciones.splice(opciones.length-1,0,{k:'Trail',n:'🏃 Trail'});
   if(list) list.innerHTML=opciones.map(function(o){
     var sel=(o.k&&o.k===actual)||(o.k===''&&(!actual||actual==='Descanso'));
-    var onclk=o.k?('asignarDiaBoyle('+numDia+',\''+o.k+'\')'):'asignarDiaBoyle('+numDia+',\'\')';
+    var onclk=o.k==='Trail'?'mostrarTrailEnCiclo('+numDia+')':o.k?('asignarDiaBoyle('+numDia+',\''+o.k+'\')'):'asignarDiaBoyle('+numDia+',\'\')';
     return '<div onclick="'+onclk+'" style="padding:.75rem 1rem;border-bottom:.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:space-between;background:'+(sel?'var(--blue-bg)':'transparent')+';border-radius:'+(sel?'var(--rs)':'0')+'">' +
       '<span style="font-size:14px;font-weight:'+(sel?'700':'500')+';color:'+(sel?'var(--blue)':'var(--text)')+'">'+o.n+'</span>' +
       (sel?'<i class="ti ti-check" style="color:var(--blue)"></i>':'') +
       '</div>';
   }).join('');
   mo.classList.add('open');
+  if(planned)mostrarTrailEnCiclo(numDia);
 }
 
 // ══════════════════════════════════════
@@ -7568,7 +7609,54 @@ function migrarDiaBoyle(){
 // Estado temporal para el recálculo pendiente
 var _recalcPendiente = null;
 
-function asignarDiaBoyle(numDia, val){
+async function clearPlannedTrail(date){
+ const p=TrailLinkUI.planForDate(date);if(!p)return true;
+ if(p.link){alert('Esta fecha tiene una sesión Trail vinculada a Garmin. Gestiona el vínculo desde Calendario antes de cambiar la planificación.');return false;}
+ if(!confirm('¿Quitar la sesión Trail prevista para '+date+' y elegir otra sesión?'))return false;
+ if(!await TrailLinkUI.removePlan(date)){alert('No se pudo cambiar la planificación. Comprueba la sincronización.');return false;}
+ return true;
+}
+function mostrarTrailEnCiclo(numDia){
+ const panel=trEl('mo-cd-trail'),date=trailCycleDate(numDia),existing=TrailLinkUI.planForDate(date);
+ panel.replaceChildren();panel.hidden=false;
+ trEl('mo-cd-proto').parentElement.hidden=true;
+ const heading=document.createElement('strong');heading.textContent='Trail · '+date;panel.append(heading);
+ const msg=document.createElement('p');msg.style.fontSize='12px';panel.append(msg);
+ if(existing){
+   msg.textContent='Microciclo '+existing.cycle+' · Día '+existing.day+' · '+(existing.link?'Vinculado a Garmin.':'Sesión prevista.')+' Gestiona el vínculo en Calendario.';
+   return;
+ }
+ const s=trailState(), pick=document.createElement('select'),days=[2,4,9,12];
+ pick.style.cssText='width:100%;margin:8px 0;padding:10px;font-size:15px;background:var(--bg);color:var(--text);border-radius:8px';
+ pick.setAttribute('aria-label','Sesión Trail prevista');
+ for(const day of days){
+   const slot={cycle:s.cycle,attempt:s.attempt,day};
+   const done=!!s.completed[[s.cycle,s.attempt,day].join('-')]||TrailLinkUI.done(s.cycle,s.attempt,day);
+   const free=TrailLinkUI.slotAvailable(date,slot);
+   const opt=new Option('MC '+s.cycle+' · Día '+day+' · '+([4,12].includes(day)?'B Cuestas':'A Carrera')+(done?' · realizada':!free?' · ya prevista':''),day);
+   opt.disabled=done||!free;pick.append(opt);
+ }
+ const first=Array.from(pick.options).find(o=>!o.disabled);
+ if(!first){msg.textContent='No hay sesiones pendientes disponibles en este microciclo. Revisa el plan en Programa.';return;}
+ pick.value=first.value;panel.append(pick);
+ const preview=document.createElement('p');preview.style.fontSize='12px';panel.append(preview);
+ const describe=()=>{const p=window.TrailPlan.plans[s.cycle-1],fmt=window.TrailPlan.fmt,day=Number(pick.value);preview.textContent=[2,9].includes(day)?p[0]+' × ('+fmt(p[1])+' trote + '+fmt(p[2])+' andando)':p[3]+' × '+fmt(p[4])+' en subida';};
+ pick.onchange=describe;describe();
+ msg.textContent='Selecciona la sesión prevista. No altera las sesiones de fuerza de otras fechas.';
+ const saveTrail=document.createElement('button');saveTrail.type='button';saveTrail.className='bkbtn bkimp';saveTrail.textContent='Guardar sesión Trail';panel.append(saveTrail);
+ saveTrail.onclick=async()=>{
+   if(!TrailLinkUI.canPlan()){msg.textContent='Espera a que la sesión y la planificación estén sincronizadas.';return;}
+   saveTrail.disabled=true;
+   const ok=await TrailLinkUI.planSlot(date,{cycle:s.cycle,attempt:s.attempt,day:Number(pick.value)});
+   if(!ok){saveTrail.disabled=false;msg.textContent='No se ha cambiado la planificación. Revisa fechas y sesiones ya previstas.';return;}
+   if(date===hoyLocal()){sessionStorage.removeItem(trailViewOverride);sessionStorage.removeItem(trailSelection);}
+   trEl('mo-cambiardia').classList.remove('open');
+   renderCicloBoyle();renderHoySesion();
+   if(trEl('s-entreno').classList.contains('active'))renders.entreno();
+ };
+}
+async function asignarDiaBoyle(numDia, val){
+  if(!await clearPlannedTrail(trailCycleDate(numDia)))return;
   if(!ST.diaBoyle) ST.diaBoyle={};
   var valReal = val==='' ? 'Descanso' : (val||null);
   // Capturar semana ANTES de actualizar ST.sem
@@ -11308,7 +11396,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V109', APP_RELEASE_DATE='31/12/2026';
+const APP_VERSION='Entreno_V110-beta.1', APP_RELEASE_DATE='31/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -13820,7 +13908,7 @@ checkBackupReminder();
 <div class="mo" id="mo-cambiardia" onclick="closeMo(event,'mo-cambiardia')">
   <div class="ms">
     <div class="mh"></div>
-    <div class="mt">Asignar dia Boyle</div>
+    <div class="mt">Asignar sesión</div>
     <div style="font-size:13px;color:var(--text2);margin-bottom:.75rem">Dia de ciclo <span id="mo-cd-dialbl" style="font-weight:700;color:var(--text)"></span></div>
     <!-- Selector de semana -->
     <div style="background:var(--bg3);border-radius:var(--rs);padding:.6rem .75rem;margin-bottom:.75rem">
@@ -13835,6 +13923,7 @@ checkBackupReminder();
       </div>
     </div>
     <div id="mo-cd-list"></div>
+    <div id="mo-cd-trail" hidden style="background:var(--bg3);padding:12px;border-radius:var(--rs);margin:.6rem 0"></div>
     <div style="background:var(--bg3);border-radius:var(--rs);padding:.6rem .75rem;margin-top:.75rem">
       <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">Calentamiento y enfriamiento de este día</div>
       <div id="mo-cd-proto"></div>

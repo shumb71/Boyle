@@ -1,13 +1,13 @@
 name: Garmin Trail FIT - pruebas sin escritura
 on:
   push:
-    branches: ['beta/hoy-layout-v109']
+    branches: ['release/hoy-layout-v109', 'main']
     paths: ['.github/workflows/garmin_trail_beta_test.yml', 'sensors/garmin_trail_fit.py', 'sensors/garmin_trail_ingest.py', 'tests/garmin_trail_fit_test.py', 'tests/trail-garmin-link.cjs', 'tests/trail-fit-visual.cjs', 'trail-garmin-link.js', 'trail-fit-ui.js', 'index.html', 'sw.js', 'manifest.json', 'recovery2.js', 'recovery-ui.js', 'tests/recovery-hoy-layout.cjs']
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'shumb71/Boyle' && github.ref == 'refs/heads/beta/hoy-layout-v109'
+    if: github.repository == 'shumb71/Boyle' && (github.ref == 'refs/heads/release/hoy-layout-v109' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,16 +35,16 @@ jobs:
           html=Path('index.html').read_text()
           sw=Path('sw.js').read_text()
           manifest=json.loads(Path('manifest.json').read_text())
-          assert manifest['name']=='Entreno_V109-beta.1'
+          assert manifest['name']=='Entreno_V109'
           assert manifest['name'] in html and manifest['name'] in sw
-          assert "const APP_VERSION='Entreno_V109-beta.1', APP_RELEASE_DATE='31/12/2026'" in html
-          assert '<title>Entreno_V109-beta.1 · 31/12/2026</title>' in html
-          assert "./sw.js?v=109b1" in html
-          assert "entreno-boyle-v109b1" in sw
+          assert "const APP_VERSION='Entreno_V109', APP_RELEASE_DATE='31/12/2026'" in html
+          assert '<title>Entreno_V109 · 31/12/2026</title>' in html
+          assert "./sw.js?v=109r1" in html
+          assert "entreno-boyle-vEXT_109r1" in sw
           assert 'TrailLinkUI.calendarBadges(fecha)' in html
           assert 'TrailLinkUI.renderCalendarDay(fecha)' in html
           assert 'id="cal-det-trail"' in html
-          for script in ('./trail-fit-ui.js?v=106r1','./trail-garmin-link.js?v=107r1','./activity-manager-ui.js?v=105r1','./recovery-ui.js?v=109b1','./recovery2.js?v=109b1'):
+          for script in ('./trail-fit-ui.js?v=106r1','./trail-garmin-link.js?v=107r1','./activity-manager-ui.js?v=105r1','./recovery-ui.js?v=109r1','./recovery2.js?v=109r1'):
               assert script in html and script in sw
           with tempfile.TemporaryDirectory() as d:
               for i,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>',html,re.S)):

@@ -96,7 +96,8 @@ console.log('Trail Garmin calendar: 4 suites verified (dates, partial/complete, 
  assert.match(gridBadge.innerHTML,/S2 ✓/);assert.match(detail.textContent,/Actividad Garmin vinculada/);
  assert.equal(ctx.UI.planForDate(day).day,4);
  const count=list.replacements;ctx.UI.receive(confirmed,true);ctx.UI.refresh();assert.equal(list.replacements,count);
- ctx.UI.receive({},false);assert.match(gridBadge.innerHTML,/S2 ✓/);assert.match(list.textContent,/última planificación confirmada/);assert.equal(ctx.UI.canPlan(),false);assert.equal(ctx.UI.done(1,1,4),true);
+ ctx.UI.receive(confirmed,false);assert.equal(ctx.UI.canPlan(),true);assert.equal(list.replacements,count);assert.doesNotMatch(list.textContent,/pendiente de verificar/);
+ ctx.UI.receive({},false);assert.match(gridBadge.innerHTML,/S2 ✓/);assert.match(list.textContent,/último registro confirmado/);assert.equal(ctx.UI.canPlan(),false);assert.equal(ctx.UI.done(1,1,4),true);
  ctx.UI.receive(confirmed,true);assert.equal(ctx.UI.canPlan(),true);assert.equal(ctx.UI.slotAvailable(other,{cycle:1,attempt:1,day:4}),false);assert.equal(ctx.UI.slotAvailable(other,{cycle:1,attempt:1,day:9}),true);
  ctx.UI.renderCalendarDay(other);
  assert.match(detail.textContent,/Sesión 3/);assert.match(detail.textContent,/manualmente/);
@@ -109,3 +110,35 @@ assert.deepEqual([2,4,9,12].map(L.sessionNumber),[1,2,3,4]);
 assert.equal(L.sessionNumber(1),null);
 {const vm=require('node:vm'),fs=require('node:fs'),ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(require.resolve('../trail-plan.js'),'utf8'),ctx);assert.deepEqual([2,4,9,12].map(ctx.window.TrailPlan.sessionNumber),[1,2,3,4]);assert.deepEqual(Array.from(ctx.window.TrailPlan.sessionIds),[2,4,9,12]);const guide=fs.readFileSync(require.resolve('../trail.html'),'utf8');assert.match(guide,/sessionIds\.forEach\(day/);assert.match(guide,/Sesión '\+sessionNumber\(s.day\)/);const script=guide.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);}
 console.log('V111: visible sessions 1–4 map to unchanged IDs 2,4,9,12; guide and calendar consistent.');
+
+assert.equal(L.samePlan({b:{date:'x',day:2},a:[4,9]}, {a:[4,9],b:{day:2,date:'x'}}),true);
+assert.equal(L.samePlan({a:2},{a:4}),false);
+(async()=>{
+ const vm=require('node:vm'),fs=require('node:fs');
+ let server=initial(),reads=0,writes=0,fail=false;
+ const ref={};
+ const ctx={document:{getElementById:()=>null},boyleOwner:'owner',fbUser:{uid:'owner'},navigator:{onLine:true},FB_COL_V2:'usuarios_v2',hoyLocal:()=>day,ActivityUI:{isReady:()=>false},r2Files:{},r2Errors:{},
+  fbDb:{collection:()=>({doc:()=>ref}),runTransaction:async fn=>fn({get:async()=>{reads++;if(fail)throw Error('offline');return {exists:true,data:()=>({trailGarminPlanV1:server})}},update:()=>{writes++;}})}};
+ vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync(require.resolve('../trail-garmin-link.js'),'utf8')+';globalThis.UI=TrailLinkUI;',ctx);
+ ctx.UI.connect('owner');
+ // Primer snapshot provisional: el servidor, no el caché, establece la referencia.
+ ctx.UI.receive({},false);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(reads,1);assert.equal(writes,0);assert.equal(ctx.UI.canPlan(),true);assert.equal(ctx.UI.planForDate(day).day,4);
+ for(let i=0;i<5;i++)ctx.UI.receive(server,false);
+ assert.equal(ctx.UI.canPlan(),true);assert.equal(reads,1);
+ // Una modificación real del campo no habilita acciones desde un dato provisional.
+ const different=initial();different[day]={...different[day],day:9};
+ ctx.UI.receive(different,false);assert.equal(ctx.UI.canPlan(),false);assert.equal(ctx.UI.planForDate(day).day,4);
+ server=different;assert.equal(await ctx.UI.verifyPlan(true),true);
+ assert.equal(reads,2);assert.equal(writes,0);assert.equal(ctx.UI.planForDate(day).day,9);
+ // La transacción comprueba que la asignación del día no cambió realmente.
+ server=initial();
+ assert.equal(await ctx.UI.removePlan(day),false);assert.equal(writes,0);
+ // Si la lectura falla no se confirma la copia provisional.
+ ctx.UI.receive({},false);fail=true;assert.equal(await ctx.UI.verifyPlan(true),false);
+ assert.equal(ctx.UI.canPlan(),false);assert.equal(ctx.UI.planForDate(day).day,9);
+ ctx.boyleOwner=null;ctx.fbUser=null;ctx.UI.connect(null);assert.equal(ctx.UI.planForDate(day),null);
+ console.log('V112: metadata unrelated stays ready, server read-only verification, stale plan write protection, offline and logout verified.');
+})().catch(err=>{console.error(err);process.exitCode=1;});

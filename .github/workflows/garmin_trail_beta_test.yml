@@ -1,13 +1,13 @@
 name: Garmin Trail FIT - pruebas sin escritura
 on:
   push:
-    branches: ['release/calendar-tonnage-v113', 'main']
-    paths: ['.github/workflows/garmin_trail_beta_test.yml', 'sensors/garmin_trail_fit.py', 'sensors/garmin_trail_ingest.py', 'tests/garmin_trail_fit_test.py', 'tests/trail-garmin-link.cjs', 'tests/trail-fit-visual.cjs', 'trail-garmin-link.js', 'trail-fit-ui.js', 'index.html', 'sw.js', 'manifest.json', 'recovery2.js', 'recovery-ui.js', 'tests/recovery-hoy-layout.cjs', 'trail-plan.js', 'trail.html']
+    branches: ['beta/functional-assessment-v114']
+    paths: ['.github/workflows/garmin_trail_beta_test.yml', 'sensors/garmin_trail_fit.py', 'sensors/garmin_trail_ingest.py', 'tests/garmin_trail_fit_test.py', 'tests/trail-garmin-link.cjs', 'tests/trail-fit-visual.cjs', 'trail-garmin-link.js', 'trail-fit-ui.js', 'index.html', 'sw.js', 'manifest.json', 'recovery2.js', 'recovery-ui.js', 'tests/recovery-hoy-layout.cjs', 'trail-plan.js', 'trail.html', 'functional.js', 'functional_catalog.json', 'vault.js', 'warmup.js', 'tests/functional.cjs', 'tests/functional-retest.cjs', 'tests/functional-private.cjs', 'tests/functional-click.js', 'tests/warmup.cjs', 'tests/update-v091.cjs']
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'shumb71/Boyle' && (github.ref == 'refs/heads/release/calendar-tonnage-v113' || github.ref == 'refs/heads/main')
+    if: github.repository == 'shumb71/Boyle' && github.ref == 'refs/heads/beta/functional-assessment-v114'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -23,6 +23,14 @@ jobs:
           node tests/trail-garmin-link.cjs
           node tests/trail-fit-visual.cjs
           node tests/recovery-hoy-layout.cjs
+          node tests/functional.cjs
+          node tests/functional-retest.cjs
+          node tests/functional-private.cjs
+          node tests/warmup.cjs
+          node tests/update-v091.cjs
+          node --check functional.js
+          node --check warmup.js
+          node --check vault.js
           node --check recovery2.js
           node --check trail-plan.js
           node --check trail-fit-ui.js
@@ -36,18 +44,18 @@ jobs:
           html=Path('index.html').read_text()
           sw=Path('sw.js').read_text()
           manifest=json.loads(Path('manifest.json').read_text())
-          assert manifest['name']=='Entreno_V113'
+          assert manifest['name']=='Entreno_V114-beta.1'
           assert manifest['name'] in html and manifest['name'] in sw
-          assert "const APP_VERSION='Entreno_V113', APP_RELEASE_DATE='31/12/2026'" in html
-          assert '<title>Entreno_V113 · 31/12/2026</title>' in html
-          assert "./sw.js?v=113r1" in html
-          assert "entreno-boyle-vEXT_113r1" in sw
+          assert "const APP_VERSION='Entreno_V114-beta.1', APP_RELEASE_DATE='31/12/2026'" in html
+          assert '<title>Entreno_V114-beta.1 · 31/12/2026</title>' in html
+          assert "./sw.js?v=114b1" in html
+          assert "entreno-boyle-v114b1" in sw
           assert 'TrailLinkUI.calendarBadges(fecha)' in html
           assert 'TrailLinkUI.renderCalendarDay(fecha)' in html
           assert 'id="cal-det-trail"' in html
           assert './trail.html?v=16' in html and './trail.html?v=16' in sw
           assert './trail-plan.js?v=111r1' in Path('trail.html').read_text()
-          for script in ('./trail-plan.js?v=111r1','./trail-fit-ui.js?v=106r1','./trail-garmin-link.js?v=112r1','./activity-manager-ui.js?v=105r1','./recovery-ui.js?v=109r1','./recovery2.js?v=109r1'):
+          for script in ('./trail-plan.js?v=111r1','./trail-fit-ui.js?v=106r1','./trail-garmin-link.js?v=112r1','./activity-manager-ui.js?v=105r1','./recovery-ui.js?v=114b1','./functional.js?v=114b1','./warmup.js?v=114b1','./vault.js?v=114b1','./recovery2.js?v=109r1'):
               assert script in html and script in sw
           with tempfile.TemporaryDirectory() as d:
               for i,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>',html,re.S)):

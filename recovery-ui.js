@@ -41,6 +41,10 @@ function boyleRecovery(date=hoyLocal()){
  if(Warmup.halted(date)){
    p.level='low';p.label='Pausa por molestias';p.plan=['Aplaza la fuerza','Detente y reevalúa las molestias'];p.allowImpact=false
  }
+ if(globalThis.Functional?.pause(date)){
+   p.level='low';p.label='Pausa por evaluación';p.allowImpact=false;
+   p.plan=['Aplaza la fuerza por las molestias registradas','Pausa el entrenamiento y revisa cómo evolucionas'];
+ }
  return {...p,model}
 }
 function r2Change(key,value){
@@ -128,7 +132,7 @@ function boyleRecoveryHtml(compact,p=boyleRecovery(),open=[],part='all'){
  }
  const scale=(name,v,tone)=>`<div class="${tone}">${name} <b>${v}/5</b><div class="rv-scale">${Array.from({length:5},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')}</div></div>`
  const notes=[p.cost?'Esfuerzo reciente elevado · −'+p.cost+' puntos':'',p.consecutive?'Tras noches consecutivas':p.night?'Tras turno nocturno':p.transition?'Cambio de turno':'',p.work?'Ajuste por noche · −'+p.work+' puntos':''].filter(Boolean)
- const conclusion=p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para ajustar las recomendaciones.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
+ const conclusion=p.label==='Pausa por evaluación'?'Las molestias registradas en Evaluación tienen prioridad. Pausa el entrenamiento.':p.label==='Pausa por molestias'?'Has registrado molestias en el calentamiento. Aplaza la fuerza.':p.lumbar==='limited'?'El estado lumbar tiene prioridad sobre las puntuaciones.':p.label==='Descanso elegido'?'Has elegido descansar.':p.score==null?'Faltan mediciones fiables para calcular la recuperación.':!c?(date===hoyLocal()?'Completa la valoración para ajustar las recomendaciones.':'Sin valoración para esta fecha.'):p.lumbar==='caution'?'Adapta la sesión a las molestias lumbares.':p.ready<50?'Prioriza el descanso.':p.loss>=r2Target()*.5?'El déficit de los últimos tres días limita la carga.':p.night?'Tras la noche, modera el esfuerzo.':p.level==='good'?'Mantén el plan si los movimientos son cómodos.':'Reduce el esfuerzo y deja más repeticiones en reserva.'
  const planHtml=` <h3>${date===hoyLocal()?'Plan de hoy':'Plan recalculado'}</h3>${boyleActionTiles(p)}
  <small>Movilidad cómoda. Omite cualquier ejercicio que aumente las molestias.</small>`
  const summaryMarkup=`<section class="card br-panel br-${p.level} rv">

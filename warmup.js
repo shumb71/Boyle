@@ -385,6 +385,8 @@ const Warmup = (()=>{
   const days=c.blocks&&!c.easy&&!c.daily
   const out=[]
   const focus=new Set()
+  const testPick=globalThis.Functional?.focus(contextData)?.match
+  if(testPick)focus.add(testPick)
   const target=items=>items.forEach(id=>focus.add(id))
   if(days){
    const names=c.focus||''
@@ -398,7 +400,7 @@ const Warmup = (()=>{
    if(todayOnly&&!active)return ''
    const name=x?.nameEs||catalog[id][0]
    const fig=x?.source.figure
-   const tag=done?'✓ Hecho':chosen?'Incluido':active?(focus.has(id)?'★ Hoy':'Hoy'):optional?'Opcional':!x||!available(x)?'Consulta':x.id.startsWith('ham_')&&c.blocks&&!c.amber?'Alternativa':'Consulta'
+   const tag=done?'✓ Hecho':chosen?'Incluido':active?(id===testPick?'★ Test':focus.has(id)?'★ Hoy':'Hoy'):optional?'Opcional':!x||!available(x)?'Consulta':x.id.startsWith('ham_')&&c.blocks&&!c.amber?'Alternativa':'Consulta'
    const open=el.querySelector('#wu-card-'+id)?.open
    const text=x?x.cue:catalog[id][2]
    const action=active&&!readOnly?'<div class="wu-actions"><button type="button" data-done="'+id+'" aria-pressed="'+!!done+'">'+(done?'✓ Hecho':'Marcar hecho')+'</button><button type="button" data-time="'+id+'">'+(catalog[id][1]?'Iniciar':'Cronómetro')+'</button><button type="button" data-pain="'+id+'">Molesta</button></div>':''
@@ -509,6 +511,7 @@ const Warmup = (()=>{
     }
     if(!c.daily&&!c.easy&&c.actual==='A'&&!ids.some(id=>entries.get(id)?.block==='lateral'))html+='<p>Dirección lateral · los gestos disponibles son opcionales. Abre una ficha en «Todos» para incluirla si la toleras.</p>'
    }
+   if(blocks&&!c.daily)html+=globalThis.Functional?.warm(c)||''
    html+=outline(el,c)
    if(blocks){
     html+='<div id="wu-block-end"></div>'

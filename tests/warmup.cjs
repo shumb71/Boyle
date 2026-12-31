@@ -6,7 +6,7 @@ const {join} = require('node:path')
 
 function loadWarmup(){
   const source = readFileSync(join(__dirname,'../warmup.js'),'utf8')
-  return runInNewContext(source+'\nWarmup',{setInterval(){},document:{querySelector(){return null}}})
+  return runInNewContext(source+'\nWarmup',{setInterval(){},document:{getElementById(){return null},querySelector(){return null}}})
 }
 const recovery = {level:'good',lumbar:'clear',d:{turn:'Libre'}}
 const initial = {before:0,beforePain:0}

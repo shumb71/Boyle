@@ -8,21 +8,22 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V101">
+<meta name="apple-mobile-web-app-title" content="Entreno_V114">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V113 · 31/12/2026</title>
+<title>Entreno_V114 · 31/12/2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="./sync-panel.js?v=092r1"></script>
-<script src="./vault.js?v=089r2"></script>
+<script src="./vault.js?v=114r1"></script>
 <script src="./activity-manager.js?v=85r1"></script>
 <script src="./activity-manager-ui.js?v=105r1"></script>
 <script src="./recovery2.js?v=109r1"></script>
-<script src="./warmup.js?v=099r1"></script>
-<script src="./recovery-ui.js?v=109r1"></script>
+<script src="./functional.js?v=114r1"></script>
+<script src="./warmup.js?v=114r1"></script>
+<script src="./recovery-ui.js?v=114r1"></script>
 <script src="./energy-balance.js?v=85r1"></script>
 <style>
 .eb{font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--text);margin:14px 0}
@@ -728,7 +729,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=113r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=114r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -776,7 +777,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .trail-only p,#trail-program p{margin:6px 0 12px}
 .trail-only summary{cursor:pointer;font-weight:700;color:var(--orange-text)}
 </style></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V101</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V114</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -790,7 +791,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V113 · 31/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V114 · 31/12/2026</div>
       </div>
     </div>
     <style>
@@ -1364,20 +1365,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   <!-- EVALUACION -->
   <div class="screen" id="s-eval">
     <div class="ph"><h1>Evaluacion</h1><span style="font-size:13px;color:var(--text2)" id="eval-fecha-lbl"></span><div id="fb-dot-eval" style="width:9px;height:9px;border-radius:50%;background:#adadad;flex-shrink:0;align-self:center;margin-left:auto" title="Firebase sync"></div></div>
-    <div class="card">
-      <div class="card-lbl">Tests funcionales — puntua cada lado</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:.75rem">0=Dolor · 1=No puede · 2=Compensacion · 3=Perfecto</div>
-      <div id="eval-tests"></div>
-      <button style="width:100%;padding:11px;border:none;background:var(--blue);color:#fff;border-radius:var(--rs);font-size:14px;font-weight:700;cursor:pointer;margin-top:.75rem" onclick="guardarEval()">Guardar evaluacion</button>
-    </div>
-    <div class="card">
-      <div class="card-lbl">Tests especificos de rodilla y tobillo</div>
-      <div id="eval-extra"></div>
-    </div>
-    <div class="card">
-      <div class="card-lbl">Historial de evaluaciones</div>
+    <section hidden id="fx-today" class="fx card" aria-label="Evaluación funcional"></section>
+    <details class="card"><summary style="cursor:pointer;font-weight:700">Historial de evaluaciones anteriores</summary>
+      <p style="font-size:12px;color:var(--text2)">Registros históricos del sistema anterior. No se combinan con los nuevos protocolos.</p>
       <div id="eval-hist"></div>
-    </div>
+    </details>
+    <div hidden><div id="eval-tests"></div><div id="eval-extra"></div></div>
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem">
         <div class="card-lbl" style="margin-bottom:0;color:var(--blue)">Daily Mobility — Starrett</div>
@@ -1439,6 +1432,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
         <textarea id="cal-nota-input" placeholder="Apunta algo para este día…" oninput="guardarNotaCal()" style="width:100%;min-height:60px;padding:10px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:13px;resize:vertical;font-family:inherit"></textarea>
       </div>
       <div id="cal-det-trail" hidden></div>
+      <div id="cal-det-functional" hidden></div>
     </div>
     <!-- Estadísticas mensuales Garmin -->
     <!-- [vEXT_036] Gráfica de tonelaje -->
@@ -5406,6 +5400,7 @@ function boyleRenderCheckinFold(date,historical){
 }
 function boyleRecoveryUI(){
   ActivityUI.render();
+  Functional.paint();
   Warmup.refresh();
   const card = document.getElementById('boyle-hoy');
   const measurements = document.getElementById('boyle-hoy-measurements');
@@ -5942,6 +5937,7 @@ const renders={
     renderExtrasDia();
   },
   eval(){
+    Functional.paint();
     document.getElementById('eval-fecha-lbl').textContent=new Date().toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
     const el=document.getElementById('eval-tests');
     el.innerHTML=EVAL_TESTS.map(t=>{
@@ -11396,7 +11392,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V113', APP_RELEASE_DATE='31/12/2026';
+const APP_VERSION='Entreno_V114', APP_RELEASE_DATE='31/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){
@@ -12537,6 +12533,7 @@ function calSelDia(fecha,scroll=true){
   document.getElementById('cal-det-titulo').textContent=fechaStr.charAt(0).toUpperCase()+fechaStr.slice(1);
   cargarNotaCal(fecha);
   TrailLinkUI.renderCalendarDay(fecha);
+  Functional.paintDate(fecha);
   let htmlG='',htmlE='';
   if(g){
     const suenoh=g.sueno_total_min?Math.floor(g.sueno_total_min/60)+'h '+(g.sueno_total_min%60)+'min':'—';
@@ -12953,7 +12950,7 @@ renders.cal=function(){
   renderCalStats(calYear,calMonth);
   renderCumplimiento(calYear,calMonth);
   const hist=ST.garminHist||{};
-  const tieneHist=Object.keys(hist).length>0 || (ST.historialFechas && Object.keys(ST.historialFechas).length>0) || Array.from({length:new Date(calYear,calMonth+1,0).getDate()},(_,i)=>calFechaKey(calYear,calMonth,i+1)).some(date=>TrailLinkUI.calendarEntries(date).length);
+  const tieneHist=Object.keys(hist).length>0 || (ST.historialFechas && Object.keys(ST.historialFechas).length>0) || Array.from({length:new Date(calYear,calMonth+1,0).getDate()},(_,i)=>calFechaKey(calYear,calMonth,i+1)).some(date=>TrailLinkUI.calendarEntries(date).length||Functional.countDate(date));
   // Título mes
   const meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   document.getElementById('cal-titulo').textContent=meses[calMonth]+' '+calYear;
@@ -13023,6 +13020,8 @@ renders.cal=function(){
     if(circuitosDia.length){
       dots+=`<div style="font-size:8px;font-weight:700;color:var(--blue-text);background:var(--blue-bg);border-radius:4px;padding:1px 3px;margin:0 1px;line-height:1.3">🔄Circuito</div>`;
     }
+    const evalCount=Functional.countDate(fecha);
+    if(evalCount)dots+=' <span title="Evaluaciones funcionales" style="font-size:8px;font-weight:700;color:var(--blue-text);background:var(--blue-bg);border-radius:4px;padding:1px 3px">Test '+evalCount+'</span>';
     // Color fondo
     let bg=esHoy?'var(--bg3)':'var(--bg2)';
     let border=esHoy?'1.5px solid var(--blue)':'1px solid var(--border)';

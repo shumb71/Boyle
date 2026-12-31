@@ -1,0 +1,129 @@
+"""Opt-in per-month sharded private performance history. No raw tracks, no secrets/log IDs."""
+import json,re
+from datetime import datetime,timedelta,timezone
+from .garmin_trail_fit import decode_zip
+from .trail_performance import analyse,VERSION
+
+INDEX='garmin_perf_index';MAX_BYTES=850000;PAGE=50;OVERLAP=8;MAX_RUN=8;SHARDS=4
+
+def enabled(env):return env.get('BOYLE_TRAIL_PERFORMANCE_ENABLED')=='true' and env.get('BOYLE_TRAIL_PERFORMANCE_RULES_VERIFIED')=='true'
+
+def encode(d):
+    p=json.dumps(d,allow_nan=False,ensure_ascii=False,separators=(',',':'))
+    if len(p.encode('utf-8'))>MAX_BYTES:raise ValueError('performance shard capacity')
+    return {'payload':p}
+
+def empty_index():return {'schema':VERSION,'parts':[],'offset':0,'pending':[],'retry':[],'complete':False,'updated_at':None,'seen':{},'rescan_after':None,'skipped_metadata':0}
+
+def read(snap,default):
+    if not snap.exists:return default
+    data=json.loads(snap.get('payload'))
+    if not isinstance(data,dict) or data.get('schema')!=VERSION:raise ValueError('unsupported performance data')
+    return data
+
+def entry(a,fallback=None):
+    ident=str(a.get('activityId',''));kind=str((a.get('activityType') or {}).get('typeKey','')).lower();day=str(a.get('startTimeLocal') or fallback or '')[:10]
+    if not re.fullmatch(r'[0-9]{1,24}',ident) or not re.fullmatch(r'[a-z0-9_]{1,40}',kind) or not ('running' in kind or kind in ('walking','hiking')):return None
+    try:day=datetime.fromisoformat(day).date().isoformat()
+    except ValueError:return None
+    return [ident,day,kind]
+
+def part(e):return 'garmin_perf_'+e[1][:7].replace('-','_')+'_'+str(int(e[0])%SHARDS)
+
+def dedup(rows):
+    d={}
+    for r in rows:d.setdefault(r[0],r)
+    return list(d.values())
+
+def recent(client,today):
+    result=[]
+    for k in range(4):
+        d=(today-timedelta(days=k)).isoformat()
+        for a in client.get_activities_by_date(d,d):
+            x=entry(a,d)
+            if x:result.append(x)
+    return dedup(result)
+
+def pending_page(client,index):
+    if index['complete']:return
+    # Overlap protects ordinary insertions/deletions around a page boundary;
+    # all entries are deduplicated against persisted shards before downloading.
+    raw=client.get_activities(start=index['offset'],limit=PAGE)
+    if not isinstance(raw,list):raise ValueError('invalid activity page')
+    added=[]
+    for a in raw:
+        x=entry(a)
+        if x:added.append(x)
+        elif 'running' in str((a.get('activityType') or {}).get('typeKey','')).lower():index['skipped_metadata']+=1
+    index['pending']=dedup(index['pending']+added)
+    if len(raw)<PAGE:index['complete']=True
+    else:index['offset']+=PAGE-OVERLAP
+
+def update(client,db,base,today,cache=None):
+    """One safe bounded batch. New docs are create-only; existing docs compare update time.
+    Retry queue and history cursor committed atomically with summary shards.
+    """
+    cache=cache or {};index_ref=base.document(INDEX);idx_snap=index_ref.get();idx=read(idx_snap,empty_index());idx={**idx,'parts':list(idx['parts']),'pending':list(idx['pending']),'retry':list(idx['retry']),'seen':dict(idx.get('seen',{}))}
+    if idx['complete'] and idx.get('rescan_after') and today.isoformat()>=idx['rescan_after']:
+        idx['offset']=0;idx['complete']=False;idx['skipped_metadata']=0;idx['rescan_after']=None
+    docs={};changed=set();done=[];fail=[];attempts=0;processed=0
+    def shard(e):
+        k=part(e)
+        if k not in docs:
+            ref=base.document(k);snap=ref.get();data=read(snap,{'schema':VERSION,'part':k,'activities':{}})
+            if data.get('part')!=k:raise ValueError('invalid shard')
+            docs[k]=(ref,snap,{**data,'activities':dict(data['activities'])})
+        return k,docs[k][2]
+    def todo(e):
+        known=idx['seen'].get(e[0]);
+        if known and known!=part(e):return False # preserve the first imported activity date if Garmin date changes
+        k,data=shard(e);return data['activities'].get(e[0],{}).get('v')!=VERSION
+    def try_one(e):
+        nonlocal attempts,processed
+        if not todo(e):done.append(e[0]);return
+        k,data=shard(e)
+        if attempts>=MAX_RUN:return
+        attempts+=1
+        try:
+            x=cache.get(e[0]);x=x if x and x.get('date')==e[1] and x.get('v')==VERSION else None
+            if x is None:x=analyse(decode_zip(client.download_activity(e[0],client.ActivityDownloadFormat.ORIGINAL)),*e)
+            if x['id']!=e[0] or x['date']!=e[1]:raise ValueError('identity mismatch')
+            new={**data,'activities':{**data['activities'],e[0]:x}};encode(new)
+            docs[k]=(docs[k][0],docs[k][1],new);changed.add(k);done.append(e[0]);idx['seen'][e[0]]=k;processed+=1
+            if k not in idx['parts']:idx['parts'].append(k)
+        except Exception:fail.append(e)
+    # Four recent FITs max before making progress on older history.
+    for e in recent(client,today):
+        if attempts>=4:break
+        try_one(e)
+    # Resume previous page before requesting at most two additional pages.
+    retry_ids={r[0] for r in idx['retry']};done_ids=set(done);failed_ids={r[0] for r in fail}
+    idx['pending']=[e for e in idx['pending'] if e[0] not in done_ids|failed_ids|retry_ids and todo(e)]
+    pages=0
+    while len(idx['pending'])<MAX_RUN-attempts and not idx['complete'] and pages<2:
+        pending_page(client,idx);pages+=1
+        idx['pending']=[e for e in idx['pending'] if e[0] not in done_ids|failed_ids|retry_ids and todo(e)]
+    # Old failures are retried on subsequent days without monopolising the backfill.
+    eligible=next((r for r in idx['retry'] if (today-datetime.fromisoformat(r[4]).date()).days>=min(7,max(1,r[3]))),None)
+    if eligible and attempts<MAX_RUN:try_one(eligible[:3])
+    for e in idx['pending']:
+        if attempts>=MAX_RUN:break
+        if e[0] not in set(done)|{q[0] for q in fail}:try_one(e)
+    completed=set(done);failed={r[0] for r in fail}
+    idx['pending']=[e for e in idx['pending'] if e[0] not in completed|failed]
+    retry={r[0]:r for r in idx['retry'] if r[0] not in completed}
+    for r in fail:
+        prior=retry.get(r[0]);retry[r[0]]=[*r,1+(prior[3] if prior else 0),today.isoformat()]
+    idx['retry']=list(retry.values());
+    if idx['complete'] and not idx['pending'] and not idx.get('rescan_after'):idx['rescan_after']=(today+timedelta(days=30)).isoformat()
+    idx['parts']=sorted(set(idx['parts']));idx['updated_at']=datetime.now(timezone.utc).isoformat();idx['last_run']={'download_attempts':attempts,'processed':processed,'pending_files':len(idx['pending'])+len(idx['retry'])}
+    # Validate every payload before any write. Index and new/changed shards share one batch.
+    changes=[(docs[k][0],docs[k][1],encode(docs[k][2])) for k in sorted(changed)]+[(index_ref,idx_snap,encode(idx))]
+    batch=db.batch()
+    for ref,snap,payload in changes:
+        if snap.exists:batch.update(ref,payload,option=db.write_option(last_update_time=snap.update_time))
+        else:batch.create(ref,payload)
+    batch.commit()
+    for ref,_,payload in changes:
+        if ref.get().get('payload')!=payload['payload']:raise ValueError('performance write unverified')
+    return {'processed':processed,'failed':len(fail),'pending':len(idx['pending'])+len(idx['retry']),'complete':idx['complete'] and not idx['pending'] and not idx['retry']}

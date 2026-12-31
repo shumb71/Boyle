@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),C=require('../trail-performance-ui.js');
+const src={key:'native:demo',label:'Ficticio',comparable:true};
+function row(id,date,p,weight=80,s=src){return {v:1,id:String(id),date,type:'running',source:s,seconds:1500,records:1501,weight_kg:weight,weight_source:'synthetic',curve:{'5':{p:p+180,hr:155,g:3},'300':{p,hr:139,g:0},'1200':{p:p-20,hr:140,g:1}},cp:{},terrain:[[-10,'walk',10,{speed:[10,10]},0,0],[0,'run',100,{power:[p*100,100],hr:[14000,100],speed:[300,100],cadence:[17000,100]},0,0],[9,'unknown',20,{power:[p*20,20],speed:[40,20]},3.6,20]],metrics:{power:[p*100,100]},power_hist:[[200,20],[300,80],[400,100]],eff:[{band:'flat',s:1200,power:p,hr:140,speed:3,grade:0,ratio:p/140,drift:2,mode:'run'}],temperature:19};}
+const rows=[row(1,'2026-11-25',270),row(2,'2026-12-07',275),row(3,'2026-12-20',300),row(4,'2026-12-28',310),row(5,'2026-08-03',330,null)];
+let a=C.records(rows,'2026-12-31').find(x=>x.d===300);assert.deepEqual(a.best.map(x=>x.p),[330,310,310]);assert.equal(a.best[0].wkg,null);assert.equal(a.best[2].wkg,3.88);
+assert.equal(C.records([row(1,'2026-01-01',300)],'2026-12-31').find(x=>x.d===300).best[2],null);assert(C.insights(rows,'2026-12-31',true).some(x=>x.includes('incompleto')));assert(C.insights(rows,'2026-12-31',false).some(x=>x.includes('mejor potencia observada')));
+assert.equal(C.insights(rows.slice(0,2),'2026-12-31',false).some(x=>x.includes('pérdida')),true);
+a=C.terrain(rows,C.DEFAULT_GRADES,'run');assert.equal(a[2].s,500);assert.equal(a[1].s,0);assert(C.terrain(rows,C.DEFAULT_GRADES,'unknown')[4].vam>0);assert.equal(C.terrain(rows,[-20,-5,2,10,20],'unknown')[3].s,100);
+assert.deepEqual(C.zones(rows,[200,250,300,350,400]),[0,100,0,400,0,500]);assert.equal(C.zones(rows,[200,150,300,350,400]),null);
+let p=C.stable(rows,'flat');assert(C.compareStable(p,'2026-12-31'));p=p.map(x=>({...x,temperature:null}));assert.equal(C.compareStable(p,'2026-12-31'),null);
+const cpr=[row(11,'2026-12-01',250),row(12,'2026-12-15',250),row(13,'2026-12-28',250)];[180,420,720].forEach((d,i)=>cpr[i].cp[d]={p:250+16000/d,hr:150,g:0});let cp=C.cp(cpr,'2026-12-31');assert.equal(cp.cp,250);assert.equal(cp.wp,16);assert.equal(C.cp(cpr.slice(1),'2026-12-31'),null);cpr[1].source={key:'other',label:'Other',comparable:true};assert.equal(C.cp(cpr,'2026-12-31'),null);
+assert.equal(C.sourceList([rows[0],{...rows[1],source:{key:'unknown:2',label:'Unknown',comparable:false}}]).length,2);
+assert.equal(C.recommendation({level:'good',lumbar:'clear',confidence:'Alta'},true).tone,'red');assert.equal(C.recommendation({level:'good',lumbar:'clear',confidence:'Alta'}).tone,'green');assert.equal(C.recommendation(null).tone,'amber');
+assert.equal(C.packet({schema:1,parts:['garmin_perf_2026_12_1']},[{schema:1,part:'garmin_perf_2026_12_1',activities:{1:rows[0]}}]).rows.length,1);
+assert.throws(()=>C.packet({schema:1,parts:['garmin_fit_ref']},[]));console.log('OK · curves, history, no false regressions, slope, zones, comparable efficiency, CP confidence, source isolation and recovery');

@@ -49,8 +49,8 @@ jobs:
           BOYLE_PROJECT_ID: entreno-pro
           BOYLE_TRAIL_FIT_ENABLED: 'true'
           BOYLE_TRAIL_FIT_RULES_VERIFIED: 'true'
-          BOYLE_TRAIL_PERFORMANCE_ENABLED: 'false'
-          BOYLE_TRAIL_PERFORMANCE_RULES_VERIFIED: 'false'
+          BOYLE_TRAIL_PERFORMANCE_ENABLED: 'true'
+          BOYLE_TRAIL_PERFORMANCE_RULES_VERIFIED: 'true'
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
         run: python -m sensors.garmin_trail_ingest

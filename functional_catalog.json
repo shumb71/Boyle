@@ -1,6 +1,6 @@
 {
   "version": "1.0-beta",
-  "sources": "B26: Boyle, 3.ª edición publicada 26/10/2026 (©2027). RM: Horschig y Sonthana, 2021. SB: Horschig et al., ©2016. UB: McGill, 4.ª ed. 2009 (histórica; 6.ª de 2017 pendiente de cotejo). LD: McGill 2002. LF: traducción francesa de la 3.ª original (2016). LD y LF son históricas frente a la 4.ª original ©2026. No mezclar protocolos distintos.",
+  "sources": "B26: Boyle, 3.ª edición publicada 26/10/2026 (©2027). RM: Horschig y Sonthana, 2021. SB: Horschig et al., ©2016. UB: McGill, 4.ª ed. 2009 (histórica; 6.ª de 2017 pendiente de cotejo). LD: McGill 2002. LF: traducción francesa de la 3.ª original (2016). LD y LF son históricas frente a la 4.ª original ©2026. No mezclar protocolos distintos. BM-ES: El mecánico de la espalda, traducción española del original ©2015, cap. 5 pp. 56–57 y cap. 6 pp. 60–62, cotejados directamente. No equivale a Low Back Disorders 4.ª ed.",
   "tests": [
     {
       "id": "C01",

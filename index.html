@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entreno_V101">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V110 · 31/12/2026</title>
+<title>Entreno_V111-beta.1 · 31/12/2026</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -728,7 +728,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=110r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=111b1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -746,7 +746,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 })();
 </script>
-<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=1"></script><script src="./trail-fit-ui.js?v=106r1"></script><script src="./trail-garmin-link.js?v=110r1"></script>
+<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=111b1"></script><script src="./trail-fit-ui.js?v=106r1"></script><script src="./trail-garmin-link.js?v=111b1"></script>
 <style>
 #s-entreno.trail-mode > :not(.ph,.trail-only,#e-dia-picker,#e-warmup-card),
 #s-entreno.trail-mode #e-warmup-card > :not(.trail-only),
@@ -790,7 +790,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V110 · 31/12/2026</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V111-beta.1 · 31/12/2026</div>
       </div>
     </div>
     <style>
@@ -1421,7 +1421,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       </div>
       <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:2px"></div>
       <div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;align-items:center;font-size:10px;color:var(--text2)">
-        <strong>🏃 Trail</strong><span style="color:var(--green-text)">✓ Realizada</span><span style="color:var(--orange-text)">◐ Parcial</span><span>○ Programada</span><span>MC = microciclo · D = día</span>
+        <strong>🏃 Trail</strong><span style="color:var(--green-text)">✓ Realizada</span><span style="color:var(--orange-text)">◐ Parcial</span><span>○ Programada</span><span>MC = microciclo · S = sesión Trail</span>
       </div>
     </div>
     <!-- Detalle día seleccionado -->
@@ -5136,7 +5136,7 @@ function activeTrail(){
 }
 function loadTrailGuide(){
  const frame=trEl('trail-frame');
- if(!frame.hasAttribute('src')) frame.src='./trail.html?v=15';
+ if(!frame.hasAttribute('src')) frame.src='./trail.html?v=16';
  else frame.contentWindow?.reloadTrail?.();
 }
 // El plan integrado guarda en el mismo origen. Actualizar también al cambiar de microciclo.
@@ -5165,7 +5165,7 @@ function refreshTrailPicker(){
  const done=d=>!!s.completed[[s.cycle,s.attempt,d].join('-')]||TrailLinkUI.done(s.cycle,s.attempt,d);
  const next=days.find(d=>!done(d));
  trEl('trail-label').textContent='Microciclo '+s.cycle+' de 6 · '+days.filter(done).length+' de 4 realizadas';
- pick.replaceChildren(...days.map((d,i)=>new Option('Día '+d+' · '+(i%2?'B · Cuestas':'A · Carrera')+(done(d)?' ✓':next===d?' · Siguiente':''),d)));
+ pick.replaceChildren(...days.map((d,i)=>new Option('Sesión '+TrailLinkCore.sessionNumber(d)+' · '+(i%2?'B · Cuestas':'A · Carrera')+(done(d)?' ✓':next===d?' · Siguiente':''),d)));
  trEl('trail-program').dataset.complete=String(!next);
  pick.value=next||12;
  trEl('trail-progress').textContent=next?'Primera sesión pendiente según tu registro. Puedes cambiarla según tu turno.':'Ciclo completo. Revisa tu recuperación antes de avanzar.';
@@ -5214,7 +5214,7 @@ function renderTrailWorkout(){
  let r;
  try{if(boyleOwner)r=trailRecovery()}catch{}
  const red=r&&(r.level==='low'||r.lumbar==='limited'), green=r&&r.level==='good'&&r.lumbar==='clear'&&r.confidence!=='Baja';
- trEl('e-sem').textContent='Trail · MC '+a.cycle+' · Día '+a.day;
+ trEl('e-sem').textContent='Trail · MC '+a.cycle+' · Sesión '+TrailLinkCore.sessionNumber(a.day);
  trEl('trail-title').textContent=(flat?'A · Carrera aeróbica':'B · Cuestas')+(done?' · ✓ Realizada':'');
  trEl('trail-goal').textContent=goals[i];
  trEl('trail-readiness').textContent=red?'🔴 Aplaza la sesión. Descansa o pasea si lo toleras.':green?'🟢 Sesión prevista si toleras el impacto sin síntomas.':'🟠 Precaución. Camina en terreno fácil y revisa Recuperación antes de trotar.';
@@ -5609,7 +5609,7 @@ function trailRecovery(){const p=boyleRecovery();return {level:p.level,lumbar:p.
 function renderHoySesion(){
  const sesEl=document.getElementById('f-sesion');if(!sesEl)return;
  const trail=activeTrail(),dB=getDiaBoyle();
- const name=trail?'Trail · MC '+trail.cycle+' · D'+trail.day:dB?SES_NOM[dB]||dB:'Descanso / Movilidad';
+ const name=trail?'Trail · MC '+trail.cycle+' · S'+TrailLinkCore.sessionNumber(trail.day):dB?SES_NOM[dB]||dB:'Descanso / Movilidad';
  sesEl.innerHTML=name+' <button onclick="abrirCambiarDia()" style="border:none;background:var(--bg3);color:var(--text2);border-radius:12px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:4px">Cambiar</button>';
 }
 const renders={
@@ -6955,7 +6955,7 @@ function renderCicloBoyle(){
     var dB=getDiaBoyleVal(c.d)||c.b;
     var semDia=getSemDia(c.d);
     var plan=TrailLinkUI.planForDate(trailCycleDate(c.d));
-    var nomB=plan?'🏃 Trail · MC '+plan.cycle+' · D'+plan.day:dB?(SES_NOM[dB]||dB):'Descanso / Movilidad';
+    var nomB=plan?'🏃 Trail · MC '+plan.cycle+' · S'+TrailLinkCore.sessionNumber(plan.day):dB?(SES_NOM[dB]||dB):'Descanso / Movilidad';
     var bc=hoy?'dh':c.d<ST.dia?'dp':'df';
     var eColor={Alta:'var(--blue-text)',Media:'var(--orange)',Baja:'var(--text3)'}[c.e]||'var(--text3)';
     var rowStyle=hoy
@@ -7623,7 +7623,7 @@ function mostrarTrailEnCiclo(numDia){
  const heading=document.createElement('strong');heading.textContent='Trail · '+date;panel.append(heading);
  const msg=document.createElement('p');msg.style.fontSize='12px';panel.append(msg);
  if(existing){
-   msg.textContent='Microciclo '+existing.cycle+' · Día '+existing.day+' · '+(existing.link?'Vinculado a Garmin.':'Sesión prevista.')+' Gestiona el vínculo en Calendario.';
+   msg.textContent='Microciclo '+existing.cycle+' · Sesión '+TrailLinkCore.sessionNumber(existing.day)+' · '+(existing.link?'Vinculado a Garmin.':'Sesión prevista.')+' Gestiona el vínculo en Calendario.';
    return;
  }
  const s=trailState(), pick=document.createElement('select'),days=[2,4,9,12];
@@ -7633,7 +7633,7 @@ function mostrarTrailEnCiclo(numDia){
    const slot={cycle:s.cycle,attempt:s.attempt,day};
    const done=!!s.completed[[s.cycle,s.attempt,day].join('-')]||TrailLinkUI.done(s.cycle,s.attempt,day);
    const free=TrailLinkUI.slotAvailable(date,slot);
-   const opt=new Option('MC '+s.cycle+' · Día '+day+' · '+([4,12].includes(day)?'B Cuestas':'A Carrera')+(done?' · realizada':!free?' · ya prevista':''),day);
+   const opt=new Option('MC '+s.cycle+' · Sesión '+TrailLinkCore.sessionNumber(day)+' · '+([4,12].includes(day)?'B · Cuestas':'A · Carrera')+(done?' · realizada':!free?' · ya prevista':''),day);
    opt.disabled=done||!free;pick.append(opt);
  }
  const first=Array.from(pick.options).find(o=>!o.disabled);
@@ -11396,7 +11396,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V110', APP_RELEASE_DATE='31/12/2026';
+const APP_VERSION='Entreno_V111-beta.1', APP_RELEASE_DATE='31/12/2026';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

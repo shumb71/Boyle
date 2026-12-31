@@ -1,5 +1,5 @@
 // Cada versión conserva juntos el HTML y sus módulos locales.
-const CACHE='entreno-boyle-v113b1';
+const CACHE='entreno-boyle-vEXT_113r1';
 const CATALOG='./warmup_catalog.json?v=099r1';
 const TRAIL='./trail.html?v=16';
 const CORE=['./index.html','./manifest.json',CATALOG,'./trail-plan.js?v=111r1','./trail-fit-ui.js?v=106r1','./trail-garmin-link.js?v=112r1','./sync-panel.js?v=092r1','./vault.js?v=089r2',
@@ -16,9 +16,9 @@ self.addEventListener('install',event=>{
         throw Error('Recurso de actualización no disponible');
       const body=await response.clone().text();
       if(!body.trim()||(/\.js\?/.test(path)&&!/(javascript|ecmascript)/i.test(mime)))throw Error('Módulo no válido');
-      if(path==='./index.html'&&(!body.includes('<title>Entreno_V113-beta.1 · 31/12/2026</title>')||!CORE.slice(3).every(p=>body.includes('src="'+p+'"'))))
+      if(path==='./index.html'&&(!body.includes('<title>Entreno_V113 · 31/12/2026</title>')||!CORE.slice(3).every(p=>body.includes('src="'+p+'"'))))
         throw Error('Versión HTML incompatible');
-      if(path==='./manifest.json'&&JSON.parse(body).name!=='Entreno_V113-beta.1')throw Error('Manifiesto incompatible');
+      if(path==='./manifest.json'&&JSON.parse(body).name!=='Entreno_V113')throw Error('Manifiesto incompatible');
       if(path===TRAIL&&!body.includes('function selectTrailDay('))throw Error('Trail incompatible');
       if(path===CATALOG){
         const d=JSON.parse(body);
@@ -33,7 +33,7 @@ self.addEventListener('install',event=>{
 
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys
-    .filter(key=>key.startsWith('entreno-boyle-v113b')&&key!==CACHE).map(key=>caches.delete(key)))));
+    .filter(key=>key.startsWith('entreno-boyle-')&&key!==CACHE).map(key=>caches.delete(key)))));
 });
 
 self.addEventListener('fetch',event=>{

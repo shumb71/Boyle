@@ -1,7 +1,7 @@
 name: Trail Performance - prueba visual y privacidad
 on:
   push:
-    branches: ['beta/trail-performance-v117', 'beta/trail-performance-v116', 'release/v116-trail-performance', 'fix/v116-performance-fixed-pool', 'main']
+    branches: ['release/v117-trail-performance', 'beta/trail-performance-v117', 'beta/trail-performance-v116', 'release/v116-trail-performance', 'fix/v116-performance-fixed-pool', 'main']
     paths: ['.github/workflows/trail_performance_validation.yml','trail-performance-ui.js','tests/trail-performance-browser.cjs','tests/trail_performance_demo.py','tests/trail_performance_fit_binary.py','sensors/trail_performance.py','sensors/trail_performance_ingest.py','sensors/trail_physiology.py','tests/trail_physiology_test.py','tests/firestore-performance/**']
 permissions:
   contents: read

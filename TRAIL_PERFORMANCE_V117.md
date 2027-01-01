@@ -1,6 +1,6 @@
-# Entreno PRO · Trail Performance 2.0 — V117 beta (01/01/2027)
+# Entreno PRO · Trail Performance 2.0 — V117 (01/01/2027)
  
-Base exacta: main 68a9a759981ff5d75a86239fa027914c28d779a6 (V116). Rama independiente. No despliegue, consultas al Garmin personal ni escrituras Firestore reales desde la beta. Los ejemplos y pruebas son ficticios.
+Base exacta: main 68a9a759981ff5d75a86239fa027914c28d779a6 (V116). Beta y copia independientes. John aprobó publicación el 01/01/2027. La beta no consultó Garmin personal ni escribió en Firestore real. El despliegue conserva reglas y permisos existentes; la importación real se valida mediante marcadores categóricos de disponibilidad. Los ejemplos y pruebas son ficticios.
 
 ## Auditoría y alcance
 | Área | Implementación | Verificación / límite |

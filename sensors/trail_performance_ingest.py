@@ -164,4 +164,4 @@ def update(client,db,base,today,cache=None):
     checked('BATCH_WRITE',batch.commit)
     for ref,_,payload in changes:
         if checked('VERIFY_READ',ref.get).get('payload')!=payload['payload']:raise ValueError('performance write unverified')
-    return {'processed':processed,'power_available':has_power,'failed':len(fail),'pending':len(idx['pending'])+len(idx['retry']),'complete':idx['complete'] and not idx['pending'] and not idx['retry']}
+    return {'processed':processed,'power_available':has_power,'failed':len(fail),'pending':len(idx['pending'])+len(idx['retry']),'complete':idx['complete'] and not idx['pending'] and not idx['retry'],'physiology_state':idx.get('physiology_state'),'vo2_available':any(x.get('key')=='vo2' for x in idx['physiology']),'threshold_available':any(x.get('key','').startswith('garmin_lt_') for x in idx['physiology'])}

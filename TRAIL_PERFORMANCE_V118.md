@@ -1,5 +1,5 @@
-# Entreno PRO · V118 beta — pantalla de rendimiento
-Base: V117 publicada, 973486b9964fe500fb85cab050f6d445e5b7aa56. Solicitado el 01/01/2027.
+# Entreno PRO · V118 — pantalla de rendimiento
+Base: V117 publicada, 973486b9964fe500fb85cab050f6d445e5b7aa56. Solicitado y aprobado para publicar el 01/01/2027; V117 respaldada.
 
 - Programa → Trail: botón Perfil de rendimiento abre una pantalla propia dentro de la aplicación autenticada, sin desplegar las siete pestañas dentro de Programa ni abrir otro navegador.
 - Botón Volver a Trail devuelve al lugar de origen, mantiene desplegado Trail y restaura foco y desplazamiento. Selector, pestaña y entradas del simulador se conservan en la sesión.

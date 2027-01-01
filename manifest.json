@@ -1,6 +1,6 @@
 {
-  "name": "Entreno_V118-beta",
-  "short_name": "Entreno_V118-beta",
+  "name": "Entreno_V118",
+  "short_name": "Entreno_V118",
   "description": "Programa de entrenamiento Boyle",
   "start_url": "./index.html",
   "display": "standalone",

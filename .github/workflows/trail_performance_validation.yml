@@ -1,8 +1,8 @@
 name: Trail Performance - prueba visual y privacidad
 on:
   push:
-    branches: ['release/v117-trail-performance', 'beta/trail-performance-v117', 'beta/trail-performance-v116', 'release/v116-trail-performance', 'fix/v116-performance-fixed-pool', 'main']
-    paths: ['.github/workflows/trail_performance_validation.yml','trail-performance-ui.js','tests/trail-performance-browser.cjs','tests/trail_performance_demo.py','tests/trail_performance_fit_binary.py','sensors/trail_performance.py','sensors/trail_performance_ingest.py','sensors/trail_physiology.py','tests/trail_physiology_test.py','tests/firestore-performance/**']
+    branches: ['release/v118-performance-screen', 'beta/trail-performance-v118', 'release/v117-trail-performance', 'beta/trail-performance-v117', 'beta/trail-performance-v116', 'release/v116-trail-performance', 'fix/v116-performance-fixed-pool', 'main']
+    paths: ['.github/workflows/trail_performance_validation.yml','trail-performance-ui.js','tests/trail-performance-browser.cjs','tests/trail-performance-page.cjs','tests/trail_performance_demo.py','tests/trail_performance_fit_binary.py','sensors/trail_performance.py','sensors/trail_performance_ingest.py','sensors/trail_physiology.py','tests/trail_physiology_test.py','tests/firestore-performance/**']
 permissions:
   contents: read
 jobs:
@@ -28,11 +28,14 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/trail-browser/node_modules"
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           node tests/trail-performance-browser.cjs
+          node tests/trail-performance-page.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: trail-performance-fictitious-screens
-          path: trail-performance-v117-screens/*.png
+          path: |
+            trail-performance-v117-screens/*.png
+            trail-performance-v118-screens/*.png
           if-no-files-found: ignore
   rules:
     runs-on: ubuntu-latest

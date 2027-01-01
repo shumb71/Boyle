@@ -1,13 +1,13 @@
 name: Garmin Trail FIT - pruebas sin escritura
 on:
   push:
-    branches: ['release/v117-trail-performance', 'beta/trail-performance-v117', 'release/v116-trail-performance', 'activation/v116-trail-performance', 'diagnostic/v116-performance-iam', 'fix/v116-performance-fixed-pool', 'main']
+    branches: ['release/v118-performance-screen', 'beta/trail-performance-v118', 'release/v117-trail-performance', 'beta/trail-performance-v117', 'release/v116-trail-performance', 'activation/v116-trail-performance', 'diagnostic/v116-performance-iam', 'fix/v116-performance-fixed-pool', 'main']
     paths: ['.github/workflows/garmin_trail_beta_test.yml', 'sensors/garmin_trail_fit.py', 'sensors/garmin_trail_ingest.py', 'tests/garmin_trail_fit_test.py', 'tests/trail-garmin-link.cjs', 'tests/trail-fit-visual.cjs', 'trail-garmin-link.js', 'trail-fit-ui.js', 'index.html', 'sw.js', 'manifest.json', 'recovery2.js', 'recovery-ui.js', 'tests/recovery-hoy-layout.cjs', 'trail-plan.js', 'trail.html', 'functional.js', 'functional_catalog.json', 'vault.js', 'warmup.js', 'tests/functional.cjs', 'tests/functional-retest.cjs', 'tests/functional-private.cjs', 'tests/functional-click.js', 'tests/warmup.cjs', 'tests/update-v091.cjs', 'sensors/trail_performance.py', 'sensors/trail_performance_ingest.py','sensors/trail_physiology.py','tests/trail_physiology_test.py', 'trail-performance-ui.js', 'tests/trail_performance_test.py','tests/trail-performance-core.cjs']
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository == 'shumb71/Boyle' && (github.ref == 'refs/heads/release/v117-trail-performance' || github.ref == 'refs/heads/beta/trail-performance-v117' || github.ref == 'refs/heads/release/v116-trail-performance' || github.ref == 'refs/heads/activation/v116-trail-performance' || github.ref == 'refs/heads/diagnostic/v116-performance-iam' || github.ref == 'refs/heads/fix/v116-performance-fixed-pool' || github.ref == 'refs/heads/main')
+    if: github.repository == 'shumb71/Boyle' && (github.ref == 'refs/heads/release/v118-performance-screen' || github.ref == 'refs/heads/beta/trail-performance-v118' || github.ref == 'refs/heads/release/v117-trail-performance' || github.ref == 'refs/heads/beta/trail-performance-v117' || github.ref == 'refs/heads/release/v116-trail-performance' || github.ref == 'refs/heads/activation/v116-trail-performance' || github.ref == 'refs/heads/diagnostic/v116-performance-iam' || github.ref == 'refs/heads/fix/v116-performance-fixed-pool' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -47,22 +47,24 @@ jobs:
           html=Path('index.html').read_text()
           sw=Path('sw.js').read_text()
           manifest=json.loads(Path('manifest.json').read_text())
-          assert manifest['name']=='Entreno_V117'
+          assert manifest['name']=='Entreno_V118'
           assert manifest['name'] in html and manifest['name'] in sw
-          assert "const APP_VERSION='Entreno_V117', APP_RELEASE_DATE='01/01/2027'" in html
-          assert '<title>Entreno_V117 · 01/01/2027</title>' in html
-          assert "./sw.js?v=117r1" in html
-          assert "entreno-boyle-vEXT_117r1" in sw
+          assert "const APP_VERSION='Entreno_V118', APP_RELEASE_DATE='01/01/2027'" in html
+          assert '<title>Entreno_V118 · 01/01/2027</title>' in html
+          assert "./sw.js?v=118r1" in html
+          assert "entreno-boyle-vEXT_118r1" in sw
           assert 'TrailLinkUI.calendarBadges(fecha)' in html
           assert 'TrailLinkUI.renderCalendarDay(fecha)' in html
           assert 'id="cal-det-trail"' in html
           assert 'id="trail-performance-output"' in html
+          assert 'id="s-trail-performance"' in html and 'id="trail-performance-entry"' in html
+          assert 'TrailPerformanceUI.suspend()' in html
           assert 'TrailPerformanceUI.calendarBadge(fecha)' in html and 'TrailPerformanceUI.paintCalendar(fecha)' in html
           assert 'id="tp2-program"' in html
           assert 'TrailPerformanceUI.clear()' in html
           assert './trail.html?v=16' in html and './trail.html?v=16' in sw
           assert './trail-plan.js?v=111r1' in Path('trail.html').read_text()
-          for script in ('./trail-plan.js?v=111r1','./trail-fit-ui.js?v=106r1','./trail-performance-ui.js?v=117r1','./trail-garmin-link.js?v=112r1','./activity-manager-ui.js?v=105r1','./recovery-ui.js?v=114r1','./functional.js?v=115r1','./warmup.js?v=114r1','./vault.js?v=114r1','./recovery2.js?v=109r1'):
+          for script in ('./trail-plan.js?v=111r1','./trail-fit-ui.js?v=106r1','./trail-performance-ui.js?v=118r1','./trail-garmin-link.js?v=112r1','./activity-manager-ui.js?v=105r1','./recovery-ui.js?v=114r1','./functional.js?v=115r1','./warmup.js?v=114r1','./vault.js?v=114r1','./recovery2.js?v=109r1'):
               assert script in html and script in sw
           with tempfile.TemporaryDirectory() as d:
               for i,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>',html,re.S)):

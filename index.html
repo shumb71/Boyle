@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Entreno_V117">
+<meta name="apple-mobile-web-app-title" content="Entreno_V118">
 <link rel="manifest" id="pwa-manifest" href="./manifest.json">
-<title>Entreno_V117 · 01/01/2027</title>
+<title>Entreno_V118 · 01/01/2027</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -147,6 +147,7 @@ function initFirebase() {
           reconcile.forEach(fecha=>saveSesionV2(fecha));
           if(uploadLegacy)saveFirebase();
           boyleGate(true);
+          if(trEl('s-trail-performance')?.classList.contains('active'))TrailPerformanceUI.open();
         }catch(error){
           if(!active())return;
           _fbLoadReady=false;
@@ -503,6 +504,16 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .app{display:flex;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;background:var(--bg);position:relative}
 .screen{display:none;flex:1;overflow-y:auto;padding:1rem;padding-top:4rem;padding-bottom:1.5rem}
 .screen.active{display:block}
+/* V118 · La ficha Trail ocupa una pantalla propia sin crear otra sesión. */
+#s-trail-performance{min-width:0}
+#tp-page-heading{position:sticky;top:calc(3.75rem + env(safe-area-inset-top));z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);padding:8px 0 10px;margin-bottom:12px;border-bottom:1px solid var(--border2)}
+#tp-page-heading h1{font-size:22px;line-height:1.15;margin:2px 0 0;color:var(--text)}
+#tp-page-heading button{min-height:44px;font-weight:650;flex-shrink:0}
+#tp-page-heading>div{flex:1;min-width:140px}
+#s-trail-performance .tp-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:350px){#s-trail-performance .tp-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:700px){.app:has(>#s-trail-performance.active){max-width:980px}.app:has(>#s-trail-performance.active) .topbar{max-width:980px}#s-trail-performance .tp-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
 /* TOP BAR */
 .topbar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:60;background:var(--bg);border-bottom:.5px solid var(--border);display:flex;align-items:center;padding:.75rem 1rem;padding-top:calc(.75rem + env(safe-area-inset-top));gap:.75rem}
 .topbar-title{font-size:17px;font-weight:700;color:var(--text);flex:1}
@@ -729,7 +740,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
   // Activación natural cuando no queden pestañas bajo el controlador anterior.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=117r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+    navigator.serviceWorker.register('./sw.js?v=118r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
       const notice=()=>{
         const el=document.getElementById('update-091');
         if(el)el.hidden=!reg.waiting;
@@ -747,7 +758,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   }
 })();
 </script>
-<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=111r1"></script><script src="./trail-fit-ui.js?v=106r1"></script><script src="./trail-performance-ui.js?v=117r1"></script><script src="./trail-garmin-link.js?v=112r1"></script>
+<style>html.boyle-locked body > :not(#boyle-auth-gate):not(script){visibility:hidden!important}#boyle-auth-gate{position:fixed;inset:0;z-index:2147483647;background:#111827;color:white;display:grid;place-content:center;text-align:center;padding:24px}#boyle-auth-gate[hidden]{display:none}#boyle-auth-gate button{padding:14px;color:#172554;background:white;border:0;border-radius:8px;font-size:16px}</style><script>document.documentElement.classList.add('boyle-locked');</script><script src="./trail-plan.js?v=111r1"></script><script src="./trail-fit-ui.js?v=106r1"></script><script src="./trail-performance-ui.js?v=118r1"></script><script src="./trail-garmin-link.js?v=112r1"></script>
 <style>
 #s-entreno.trail-mode > :not(.ph,.trail-only,#e-dia-picker,#e-warmup-card),
 #s-entreno.trail-mode #e-warmup-card > :not(.trail-only),
@@ -777,7 +788,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .trail-only p,#trail-program p{margin:6px 0 12px}
 .trail-only summary{cursor:pointer;font-weight:700;color:var(--orange-text)}
 </style></head>
-<body><section id="boyle-auth-gate"><h1>Entreno_V117</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
+<body><section id="boyle-auth-gate"><h1>Entreno_V118</h1><p>Comprobando identidad…</p><button onclick="loginFirebase()">Acceder con Google</button></section>
 <div class="app">
 
   <!-- HOY -->
@@ -791,7 +802,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           <button id="br-date-next" type="button" aria-label="Día siguiente" onclick="boyleMoveDate(1)">›</button>
         </div>
         <button id="br-date-today" class="br-date-today" type="button" onclick="boyleMoveDate(0)" hidden>Volver a hoy</button>
-        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V117 · 01/01/2027</div>
+        <div id="f-version" style="font-size:10px;color:var(--text3);margin-top:1px">Entreno_V118 · 01/01/2027</div>
       </div>
     </div>
     <style>
@@ -1059,7 +1070,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
         <iframe id="trail-frame" title="Trail PRO · Plan y técnica" style="width:100%;height:72vh;border:0;border-radius:12px"></iframe>
       </details>
       <hr><h3>Garmin · Comparar cuestas</h3><button class="bkbtn" onclick="TrailFitUI.open()">Consultar mis tramos</button><div id="trail-fit-output" aria-live="polite"></div>
-      <details id="trail-performance" ontoggle="if(this.open) TrailPerformanceUI.open()" style="margin:14px 0"><summary style="font-weight:700;cursor:pointer;padding:12px 0">📊 Perfil de rendimiento</summary><div id="trail-performance-output" aria-live="polite"></div></details>
+      <button id="trail-performance-entry" type="button" class="bkbtn bkexp" aria-controls="s-trail-performance" onclick="openTrailPerformance()" style="margin-top:14px">📊 Perfil de rendimiento <span aria-hidden="true">→</span></button><small style="display:block;color:var(--text2);font-size:12px">Abre el panel completo de rendimiento Trail.</small>
     </details>
 
     <!-- PROGRESION SEMANA -->
@@ -1081,6 +1092,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <div id="p-fases"></div>
     </div>
 
+  </div>
+
+  <!-- TRAIL PERFORMANCE · PANTALLA INDEPENDIENTE -->
+  <div class="screen" id="s-trail-performance" aria-labelledby="tp-page-title">
+    <header id="tp-page-heading"><button id="trail-performance-back" type="button" class="cb" onclick="backTrailPerformance()" aria-controls="s-ciclo">‹ Volver a Trail</button><div><div style="font-size:12px;color:var(--text2)">Programa · Trail</div><h1 id="tp-page-title" tabindex="-1">Perfil de rendimiento</h1></div></header>
+    <div id="trail-performance-output"></div>
   </div>
 
   <!-- PROGRAMA COMPLETO (12 semanas, override por dia) -->
@@ -5220,6 +5237,26 @@ function renderTrailWorkout(){
  trEl('trail-mark').textContent=linked?'Gestionar vínculo Garmin en calendario':done?'Desmarcar sesión realizada':'Marcar sesión realizada';
  return true;
 }
+let trailPerformanceReturnScroll=0;
+function highlightTrailProgram(title){
+ const header=trEl('topbar-title');if(header)header.textContent=title;
+ document.querySelectorAll('.dnav-item').forEach(b=>b.classList.remove('active'));
+ trEl('dnav-ciclo')?.classList.add('active');
+}
+function openTrailPerformance(){
+ const program=trEl('s-ciclo');if(program?.classList.contains('active'))trailPerformanceReturnScroll=program.scrollTop;
+ highlightTrailProgram('Perfil de rendimiento');
+ goTo('trail-performance',null);
+ trEl('s-trail-performance').scrollTop=0;
+ trEl('tp-page-title')?.focus({preventScroll:true});
+}
+function backTrailPerformance(){
+ const trail=trEl('trail-program');if(trail)trail.open=true;
+ highlightTrailProgram('Programa');
+ goTo('ciclo',null);
+ const program=trEl('s-ciclo');if(program)program.scrollTop=trailPerformanceReturnScroll;
+ trEl('trail-performance-entry')?.focus({preventScroll:true});
+}
 function navTo(id,title){
   if(id==='ciclo') setTimeout(renderPrograma,50);
   if(id==='ejercicios') setTimeout(renderEjercicios,50);
@@ -5233,6 +5270,7 @@ function navTo(id,title){
   if(btn) btn.classList.add('active');
 }
 function goTo(id,btn,fromHoy){
+  if(id!=='trail-performance'&&trEl('s-trail-performance')?.classList.contains('active'))TrailPerformanceUI.suspend();
   if(id==='ciclo'&&trEl('trail-program').dataset.review==='true'){trEl('trail-program').open=true;programTab(true);}
   if(id==='cal'){
     calDiaSeleccionado=hoyLocal();
@@ -5610,6 +5648,7 @@ function renderHoySesion(){
  sesEl.innerHTML=name+' <button onclick="abrirCambiarDia()" style="border:none;background:var(--bg3);color:var(--text2);border-radius:12px;padding:1px 8px;font-size:11px;cursor:pointer;margin-left:4px">Cambiar</button>';
 }
 const renders={
+  'trail-performance'(){TrailPerformanceUI.open();},
   recup(){ renderRecup(); },
   hoy(){
     // Autocorregir el día del ciclo desde la fecha de anclaje SIEMPRE que se muestre Hoy —
@@ -11394,7 +11433,7 @@ function cSem(d){
 
 // DRIVE
 const GDRIVE_CLIENT_ID='906920921997-av6s253ivqb13i6jqtn5opkkdd983qgg.apps.googleusercontent.com';
-const APP_VERSION='Entreno_V117', APP_RELEASE_DATE='01/01/2027';
+const APP_VERSION='Entreno_V118', APP_RELEASE_DATE='01/01/2027';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
 
 function exportarJSON(){

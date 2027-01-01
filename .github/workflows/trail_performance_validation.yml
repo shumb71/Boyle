@@ -1,8 +1,8 @@
 name: Trail Performance - prueba visual y privacidad
 on:
   push:
-    branches: ['beta/trail-performance-v116', 'release/v116-trail-performance', 'fix/v116-performance-fixed-pool', 'main']
-    paths: ['.github/workflows/trail_performance_validation.yml','trail-performance-ui.js','tests/trail-performance-browser.cjs','tests/trail_performance_demo.py','tests/trail_performance_fit_binary.py','sensors/trail_performance.py','sensors/trail_performance_ingest.py','tests/firestore-performance/**']
+    branches: ['beta/trail-performance-v117', 'beta/trail-performance-v116', 'release/v116-trail-performance', 'fix/v116-performance-fixed-pool', 'main']
+    paths: ['.github/workflows/trail_performance_validation.yml','trail-performance-ui.js','tests/trail-performance-browser.cjs','tests/trail_performance_demo.py','tests/trail_performance_fit_binary.py','sensors/trail_performance.py','sensors/trail_performance_ingest.py','sensors/trail_physiology.py','tests/trail_physiology_test.py','tests/firestore-performance/**']
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
           PYTHONPATH=. python tests/trail_performance_fit_binary.py
       - name: Construir demo segura
         run: python tests/trail_performance_demo.py
-      - name: Navegador real y seis vistas
+      - name: Navegador real y siete vistas
         run: |
           npm install --prefix "$RUNNER_TEMP/trail-browser" --no-save --ignore-scripts playwright@1.58.2
           export NODE_PATH="$RUNNER_TEMP/trail-browser/node_modules"
@@ -32,7 +32,7 @@ jobs:
         if: always()
         with:
           name: trail-performance-fictitious-screens
-          path: trail-performance-screens/*.png
+          path: trail-performance-v117-screens/*.png
           if-no-files-found: ignore
   rules:
     runs-on: ubuntu-latest

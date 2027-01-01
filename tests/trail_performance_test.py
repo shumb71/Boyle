@@ -14,8 +14,11 @@ def a(msg,ident='1',kind='trail_running'):return analyse(msg,ident,'2026-12-31',
 
 class PerformanceTest(unittest.TestCase):
     def test_constant_duration_dynamics_grade_and_no_gps(self):
-        x=a(fixture(3601));self.assertEqual(x['seconds'],3600);self.assertEqual(set(x['curve']),{str(d) for d in DURATIONS});self.assertEqual(x['curve']['3600']['p'],300);self.assertEqual(x['curve']['5']['hr'],140);self.assertEqual(x['weight_kg'],80);self.assertEqual(x['metrics']['cadence'][0]/x['metrics']['cadence'][1],171);self.assertEqual(x['metrics']['step'][0]/x['metrics']['step'][1],1.2);self.assertEqual(x['eff'][0]['drift'],0);self.assertEqual(x['eff'][0]['power'],300);self.assertEqual(x['cp']['420']['p'],300);self.assertEqual(x['gps_samples'],3601)
+        x=a(fixture(3601));self.assertEqual(x['seconds'],3600);self.assertEqual(set(x['curve']),{str(d) for d in DURATIONS if d<=3600});self.assertEqual(x['curve']['3600']['p'],300);self.assertEqual(x['curve']['5']['hr'],140);self.assertEqual(x['weight_kg'],80);self.assertEqual(x['metrics']['cadence'][0]/x['metrics']['cadence'][1],171);self.assertEqual(x['metrics']['step'][0]/x['metrics']['step'][1],1.2);self.assertEqual(x['eff'][0]['drift'],0);self.assertEqual(x['eff'][0]['power'],300);self.assertEqual(x['cp']['420']['p'],300);self.assertEqual(x['gps_samples'],3601)
         for forbidden in ('position_lat','position_long','serial_number','123456','nodes'):self.assertNotIn(forbidden,json.dumps(x))
+    def test_extended_and_hill(self):
+        x=a(fixture(7201));self.assertEqual(set(x['curve']),{str(d) for d in DURATIONS});self.assertEqual(x['curve']['7200']['p'],300);self.assertEqual(x['curve_revision'],2);self.assertEqual(x['hr_max_recorded'],140)
+        y=a(fixture(601,grade=7));self.assertIn('30',y['hill_curve']);self.assertAlmostEqual(y['hill_curve']['30']['g'],7,1);self.assertFalse(y['cp'])
     def test_exact_best_windows(self):
         x=a(fixture(61,power=lambda t:400 if 20<=t<25 else 200));self.assertEqual(x['curve']['5']['p'],400);self.assertEqual(x['curve']['10']['p'],300);self.assertAlmostEqual(x['curve']['30']['p'],233.3,1)
     def test_pauses_and_missing(self):
@@ -71,6 +74,14 @@ class ImportTest(unittest.TestCase):
             g.fail.clear();r=update(g,db,db,today+datetime.timedelta(days=1));self.assertEqual(r['failed'],0)
             idx=json.loads(db.data[INDEX]['payload']);self.assertEqual(len(idx['seen']),11);self.assertTrue(r['complete']);before=len(g.downloaded);update(g,db,db,today+datetime.timedelta(days=2));self.assertEqual(len(g.downloaded),before)
             rows=[r for k in idx['parts'] for r in json.loads(db.data[k]['payload'])['activities']];self.assertEqual(len(rows),len(set(rows)));self.assertEqual(set(rows),{str(i) for i in range(1,12)})
+    def test_upgrade_v1_preserves_pool_and_history(self):
+        g=Garmin();g.fail.clear();db=DB();today=datetime.date(2026,12,31)
+        for j in range(SHARDS):
+            k=pool_part(j);db.data[k]=encode({'schema':1,'part':k,'activities':{}})
+        old=a(fixture(61),'1');old.pop('curve_revision');k=part(['1',old['date'],old['type']]);db.data[k]=encode({'schema':1,'part':k,'activities':{'1':old}})
+        idx=empty_index();idx.update({'parts':[k],'seen':{'1':k},'offset':500,'complete':True});db.data[INDEX]=encode(idx)
+        with patch('sensors.trail_performance_ingest.decode_zip',return_value=fixture(61)):
+            r=update(g,db,db,today);self.assertLessEqual(len(g.downloaded),8);self.assertIn('1',g.downloaded);new=json.loads(db.data[k]['payload'])['activities']['1'];self.assertEqual(new['curve_revision'],2);self.assertEqual(new['date'],old['date']);self.assertEqual(new['curve']['5'],old['curve']['5']);self.assertEqual(len(db.data),SHARDS+1)
     def test_gate_metadata(self):
         self.assertFalse(enabled({}));self.assertFalse(enabled({'BOYLE_TRAIL_PERFORMANCE_ENABLED':'true'}));self.assertTrue(enabled({'BOYLE_TRAIL_PERFORMANCE_ENABLED':'true','BOYLE_TRAIL_PERFORMANCE_RULES_VERIFIED':'true'}));self.assertIsNone(entry({'activityId':1,'activityType':{'typeKey':'cycling'}},'2026-12-31'))
 if __name__=='__main__':unittest.main()

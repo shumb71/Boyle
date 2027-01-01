@@ -7,8 +7,9 @@ from statistics import median
 from bisect import bisect_left
 from .garmin_trail_fit import number
 
-VERSION=1
-DURATIONS=(5,10,30,60,180,300,600,1200,1800,3600)
+VERSION=1 # unchanged private container schema
+CURVE_REVISION=2
+DURATIONS=(5,10,15,20,30,45,60,120,180,300,420,600,720,900,1200,1800,2700,3600,5400,7200)
 CP_DURATIONS=(180,420,720)
 # Values beyond deliberately broad plausibility bounds are treated as missing,
 # never as zero; zeros are preserved for power and speed when recorded.
@@ -154,12 +155,12 @@ def prefix(block,key):
 def average(pr,a,b,quality=.8):
     s,n=pr;count=n[b]-n[a];return rnd((s[b]-s[a])/count) if count and count>=quality*(b-a) else None
 
-def best_windows(bins,durations,flat_only=False):
+def best_windows(bins,durations,flat_only=False,hill_only=False):
     best={}
     for dur in durations:
         gap=2 if dur<=30 else 5
         for block in bins:
-            for seq in ranges(block,lambda r:r['power'] is not None and r['dt']<=gap and r['motion']!='walk' and (not flat_only or (r.get('grade_method')=='calculated' and number(r.get('grade')) and -3<=r['grade']<3))):
+            for seq in ranges(block,lambda r:r['power'] is not None and r['dt']<=gap and r['motion']!='walk' and (not flat_only or (r.get('grade_method')=='calculated' and number(r.get('grade')) and -3<=r['grade']<3)) and (not hill_only or (r.get('grade_method')=='calculated' and number(r.get('grade')) and 3<=r['grade']<25))):
                 if len(seq)<dur:continue
                 p,_=prefix(seq,'power');i=max(range(len(seq)-dur+1),key=lambda j:p[j+dur]-p[j]);v=(p[i+dur]-p[i])/dur
                 if v<=0 or (dur in best and v<=best[dur]['p']):continue
@@ -233,5 +234,5 @@ def analyse(messages,ident,day,kind):
     alt=[r['alt'] for r in rows if r['alt'] is not None];asc=session.get('total_ascent');desc=session.get('total_descent')
     activity={'distance_m':rnd(measured_dist if measured_dist is not None else dist_calc),'distance_source':'FIT sesión' if measured_dist is not None else 'Integración de velocidad' if dist_calc is not None else None,'ascent_m':rnd(asc) if number(asc) and 0<=asc<=100000 else None,'descent_m':rnd(desc) if number(desc) and 0<=desc<=100000 else None,'alt_min_m':rnd(min(alt)) if alt else None,'alt_max_m':rnd(max(alt)) if alt else None}
     # Coordinate-free. GPS is read only by the existing hill match; do not copy raw positions.
-    return {'v':VERSION,'id':str(ident),'date':day,'type':kind,'source':source,'weight_kg':weight,'weight_source':'FIT user_profile (ajuste del dispositivo)' if weight else None,
+    return {'v':VERSION,'curve_revision':CURVE_REVISION,'hr_max_recorded':rnd(max((r['hr'] for r in rows if r['hr'] is not None),default=None)),'hill_curve':best_windows(bins,(30,60,180,300),hill_only=True) if usable else {},'id':str(ident),'date':day,'type':kind,'source':source,'weight_kg':weight,'weight_source':'FIT user_profile (ajuste del dispositivo)' if weight else None,
             'records':len(rows),'gps_samples':sum(bool(r.get('gps_ok')) for r in rows),'seconds':seconds,'timer_events':timer,'quality':'paused_without_events' if ambiguous_timer else 'mixed_sport' if mixed else 'ok','grade_missing_s':unknown,'grade_recorded_s':sum(q['grade_method']=='recorded' for b in bins for q in b),'curve':curve,'cp':cp,'terrain':terrain,'metrics':total,'power_hist':hist,'eff':efficiency(bins,kind) if usable else [],'temperature':temp,'activity':activity}

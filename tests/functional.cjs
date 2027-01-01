@@ -48,7 +48,7 @@ for(const p of paths){
  const f=p.split('?')[0];assert(src(f).length);
  if(f.endsWith('.js')){assert(index.includes('src="'+p+'"'));new vm.Script(src(f))}
 }
-assert(index.includes('<title>'+JSON.parse(src('manifest.json')).name+' · 31/12/2026</title>'));
+const releaseDate=index.match(/APP_RELEASE_DATE='(\d{2}\/\d{2}\/\d{4})'/)?.[1];assert(releaseDate);assert(index.includes('<title>'+JSON.parse(src('manifest.json')).name+' · '+releaseDate+'</title>'));
 assert(src('trail.html').includes('function selectTrailDay('));
 const catalog=JSON.parse(src('warmup_catalog.json'));assert.equal(catalog.exercises.length,43);assert.equal(catalog.ladder.length,10);
 console.log('OK · Accesos, seguimiento, aislamiento, prioridad, pausa, enfriamiento, scripts y recursos de instalación');

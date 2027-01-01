@@ -2,7 +2,8 @@
 import json,re
 from datetime import datetime,timedelta,timezone
 from .garmin_trail_fit import decode_zip
-from .trail_performance import analyse,VERSION
+from .trail_performance import analyse,VERSION,CURVE_REVISION
+from .trail_physiology import collect
 
 INDEX='garmin_perf_index';MAX_BYTES=850000;PAGE=50;OVERLAP=8;MAX_RUN=8;SHARDS=48;STORAGE='fixed_pool_48'
 
@@ -80,6 +81,8 @@ def update(client,db,base,today,cache=None):
     idx=read(idx_snap,empty_index())
     if idx.get('storage')!=STORAGE:raise SeedRequired('incompatible or unseeded fixed pool')
     idx={**idx,'parts':list(idx['parts']),'pending':list(idx['pending']),'retry':list(idx['retry']),'seen':dict(idx.get('seen',{}))}
+    if idx.get('curve_revision')!=CURVE_REVISION:
+        idx['curve_revision']=CURVE_REVISION;idx['offset']=0;idx['complete']=False;idx['rescan_after']=None;idx['skipped_metadata']=0
     if idx['complete'] and idx.get('rescan_after') and today.isoformat()>=idx['rescan_after']:
         idx['offset']=0;idx['complete']=False;idx['skipped_metadata']=0;idx['rescan_after']=None
     docs={};changed=set();done=[];fail=[];attempts=0;processed=0;has_power=False
@@ -95,7 +98,7 @@ def update(client,db,base,today,cache=None):
     def todo(e):
         known=idx['seen'].get(e[0]);
         if known and known!=part(e):return False # preserve the first imported activity date if Garmin date changes
-        k,data=shard(e);return data['activities'].get(e[0],{}).get('v')!=VERSION
+        k,data=shard(e);r=data['activities'].get(e[0],{});return r.get('v')!=VERSION or r.get('curve_revision')!=CURVE_REVISION
     def try_one(e):
         nonlocal attempts,processed,has_power
         if not todo(e):done.append(e[0]);return
@@ -103,9 +106,12 @@ def update(client,db,base,today,cache=None):
         if attempts>=MAX_RUN:return
         attempts+=1
         try:
-            x=cache.get(e[0]);x=x if x and x.get('date')==e[1] and x.get('v')==VERSION else None
+            x=cache.get(e[0]);x=x if x and x.get('date')==e[1] and x.get('v')==VERSION and x.get('curve_revision')==CURVE_REVISION else None
             if x is None:x=analyse(decode_zip(client.download_activity(e[0],client.ActivityDownloadFormat.ORIGINAL)),*e)
             if x['id']!=e[0] or x['date']!=e[1]:raise ValueError('identity mismatch')
+            old=data['activities'].get(e[0]);
+            if old and old.get('date')!=x['date']:x['date']=old['date']
+            if old and any(k not in x.get('curve',{}) for k in old.get('curve',{})):raise ValueError('reprocess would lose existing curve')
             new={**data,'activities':{**data['activities'],e[0]:x}};encode(new)
             docs[k]=(docs[k][0],docs[k][1],new);changed.add(k);done.append(e[0]);idx['seen'][e[0]]=k;processed+=1;has_power=has_power or bool(x.get('curve'))
             if k not in idx['parts']:idx['parts'].append(k)
@@ -135,6 +141,20 @@ def update(client,db,base,today,cache=None):
     idx['retry']=list(retry.values());
     if idx['complete'] and not idx['pending'] and not idx.get('rescan_after'):idx['rescan_after']=(today+timedelta(days=30)).isoformat()
     idx['parts']=sorted(set(idx['parts']));idx['updated_at']=datetime.now(timezone.utc).isoformat();idx['last_run']={'download_attempts':attempts,'processed':processed,'pending_files':len(idx['pending'])+len(idx['retry'])}
+    prior_phys=idx.get('physiology',[])
+    # One rolling 90-day refresh and at most one older 90-day page per run.
+    # This optional import does not alter the FIT cursor or completion semantics.
+    hist_end=idx.get('physiology_cursor',(today-timedelta(days=90)).isoformat())
+    if isinstance(hist_end,str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}',hist_end) and hist_end>=(today-timedelta(days=1095)).isoformat():
+        readings,state,hist_ok=collect(client,today,prior_phys,hist_end)
+        if hist_ok and state!='capacity':idx['physiology_cursor']=(datetime.fromisoformat(hist_end).date()-timedelta(days=90)).isoformat()
+    else:readings,state=collect(client,today,prior_phys)
+    idx['physiology'],idx['physiology_state']=readings,state
+    try:encode(idx)
+    except ValueError:
+        idx['physiology'],idx['physiology_state']=prior_phys,'capacity'
+        if hist_end:idx['physiology_cursor']=hist_end
+        else:idx.pop('physiology_cursor',None)
     # Validate every payload before any write. Index and new/changed shards share one batch.
     changes=[(docs[k][0],docs[k][1],encode(docs[k][2])) for k in sorted(changed)]+[(index_ref,idx_snap,encode(idx))]
     batch=db.batch()
@@ -144,4 +164,4 @@ def update(client,db,base,today,cache=None):
     checked('BATCH_WRITE',batch.commit)
     for ref,_,payload in changes:
         if checked('VERIFY_READ',ref.get).get('payload')!=payload['payload']:raise ValueError('performance write unverified')
-    return {'processed':processed,'power_available':has_power,'failed':len(fail),'pending':len(idx['pending'])+len(idx['retry']),'complete':idx['complete'] and not idx['pending'] and not idx['retry']}
+    return {'processed':processed,'power_available':has_power,'failed':len(fail),'pending':len(idx['pending'])+len(idx['retry']),'complete':idx['complete'] and not idx['pending'] and not idx['retry'],'physiology_state':idx.get('physiology_state'),'vo2_available':any(x.get('key')=='vo2' for x in idx['physiology']),'threshold_available':any(x.get('key','').startswith('garmin_lt_') for x in idx['physiology'])}

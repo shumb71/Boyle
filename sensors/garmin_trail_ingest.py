@@ -169,6 +169,10 @@ def run():
         if perf_status["processed"]:
             print("TRAIL_PERFORMANCE_REAL_FIT_SUMMARY_VERIFIED")
             if perf_status["power_available"]:print("TRAIL_PERFORMANCE_REAL_POWER_CURVE_AVAILABLE")
+        if perf_status.get("physiology_state") in ("available","retained","unavailable","unverified","capacity"):
+            print("TRAIL_PERFORMANCE_PHYSIOLOGY_"+perf_status["physiology_state"].upper())
+        if perf_status.get("vo2_available"):print("TRAIL_PERFORMANCE_VO2_ESTIMATE_AVAILABLE")
+        if perf_status.get("threshold_available"):print("TRAIL_PERFORMANCE_THRESHOLD_ESTIMATE_AVAILABLE")
         if perf_status["complete"]:print("TRAIL_PERFORMANCE_BACKFILL_COMPLETE")
     if failed:
         print("TRAIL_FIT_SYNC_PARTIAL")
